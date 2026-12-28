@@ -1,9 +1,8 @@
 import Math.FourBounds.MainTables
 import Math.FourBounds.DivisionTables
-import Math.NinetyOne.Reduction
 
 namespace ThreeFours.Batch
-open QDomain QDomain.Checks QDomain.Depth NinetyOne
+open QDomain QDomain.Checks QDomain.Depth
 set_option autoImplicit false
 set_option maxHeartbeats 6000000
 set_option maxRecDepth 8192
@@ -108,7 +107,7 @@ theorem sumBlock {x y : ℚ} {t : R} (hr : Rep |x+y| t) (tr : free t)
   obtain ⟨i,mi,xi⟩ := unsigned a
   obtain ⟨j,mj,yj⟩ := unsigned b
   have f := tr.1
-  rcases Geo.signs x y with eq|eq
+  rcases SingleDigit.signs x y with eq|eq
   · rw [eq] at hr
     rw [hr.unique (xi.add yj),(blocks i mi j mj).1] at f
     contradiction
@@ -152,8 +151,8 @@ theorem divBlock (lo : 14 ≤ n) (hi : n ≤ 2000000) (ok : DivOK n)
   have eq := (div_eq_iff hy.ne').mp e
   have hx : 0 < |x| := by rw [eq]; exact mul_pos (pow_pos pos _) hy
   have big (d : Rep |y| (0:ZMod 31)) :=
-    noHigh (by omega : 1 < n) (by positivity : 0 < (2:ℕ)^k) hi ⟨hx,(magnitude_digit a).2⟩
-      ⟨hy,(magnitude_digit b).2⟩ (Growth.high (magnitude_digit b) hy d) eq
+    noHigh (by omega : 1 < n) (by positivity : 0 < (2:ℕ)^k) hi ⟨hx,(SingleDigit.magnitude_digit a).2⟩
+      ⟨hy,(SingleDigit.magnitude_digit b).2⟩ (Growth.high (SingleDigit.magnitude_digit b) hy d) eq
   rcases ok with f|s
   · obtain ⟨i,mi,xi⟩ := firstClosed.digit a
     obtain ⟨j,mj,yj⟩ := firstClosed.digit b
@@ -186,11 +185,11 @@ def Tested (n : ℕ) : Prop :=
   14 ≤ n ∧ n ≤ 2000000 ∧ n ≠ 44 ∧ n ∉ unarySet ∧ MainOK n ∧ DivOK n
 instance (n) : Decidable (Tested n) := by unfold Tested; infer_instance
 
-theorem Tested.exclude (h : Tested n) : ¬Writes 2 (n:ℝ) := by
+theorem Tested.exclude_of_schanuel (h : Tested n) (sc : Schanuel) : ¬Writes 2 (n:ℝ) := by
   obtain ⟨lo,hi,ne,leaf,mo,do'⟩ := h
   intro w
   have w' : Writes 2 ((n:ℚ):ℝ) := by simpa using w
-  obtain ⟨k,u,g,e⟩ := A₂.shadow OAI.NumberTheory.Transcendence.schanuel (w'.surface rfl)
+  obtain ⟨k,u,g,e⟩ := A₂.shadow sc (w'.surface rfl)
   rw [Nat.abs_cast] at e
   have hr : Rep |u| ((n:R)^(2^k:ℕ)) := by rw [e]; exact (Rep.nat _).pow _
   have tr := mo.all k
@@ -211,13 +210,4 @@ theorem Tested.exclude (h : Tested n) : ¬Writes 2 (n:ℝ) := by
     rw [abs_of_nonneg z] at hr
     exact powerBlock hr tr a b pos eq
 
-theorem Tested.lower (h : Tested n) {j : ℕ} (w : Writes j (n:ℝ)) : 3 ≤ j := by
-  have pos := w.positive
-  by_contra! e
-  obtain rfl|rfl : j = 1 ∨ j = 2 := by omega
-  · apply h.exclude
-    simpa using w.mul one_digit_one
-  exact h.exclude w
-
-#print axioms Tested.lower
 end ThreeFours.Batch

@@ -1,6 +1,6 @@
-import Math
+import Proofs
 
-/-! Reject extra axiom dependencies throughout the main library, including helper theorems. -/
+/-! Reject extra axiom dependencies throughout the library and proofs, including helper theorems. -/
 open Lean
 
 set_option maxHeartbeats 0 in
@@ -8,8 +8,23 @@ run_cmd do
   let env ← getEnv
   let permitted : Array Name := #[``propext, ``Classical.choice, ``Quot.sound]
   let mut checked : Nat := 0
+  let mut results : Nat := 0
   for mod in env.header.moduleNames, data in env.header.moduleData do
-    unless (`Math).isPrefixOf mod do continue
+    let library := (`Math).isPrefixOf mod
+    unless library || (`Proofs).isPrefixOf mod do continue
+    -- Libraries and standalone statements cannot depend on a solved problem.
+    if library || mod.getString! == "Statement" then
+      for dep in data.imports do
+        if (`Proofs).isPrefixOf dep.module || dep.module == `VerifiedSchanuel then
+          throwError "{mod} has an unexpected dependency on {dep.module}"
+    if let .str parent "Proof" := mod then
+      let thmName := parent ++ `proof
+      let statement := parent ++ `Statement
+      let some (.thmInfo thm) := env.find? thmName
+        | throwError "Missing theorem {thmName}"
+      unless thm.type == mkConst statement (thm.levelParams.map Level.param) do
+        throwError "Expected {thmName} to prove {statement}"
+      results := results + 1
     for info in data.constants do
       match info with
       | .axiomInfo ax => throwError "Unexpected axiom {ax.name} in {mod}"
@@ -20,7 +35,8 @@ run_cmd do
         checked := checked + 1
       | _ => pure ()
   if checked = 0 then throwError "No Math theorems found"
-  logInfo m!"Checked the axiom dependencies of {checked} theorems in Math"
+  if results = 0 then throwError "No proof directories imported"
+  logInfo m!"Checked {results} proof interfaces and the axiom dependencies of {checked} theorems"
 
 /- Check that the topic imports still expose the advertised conclusions. -/
 example (n : ℕ) (hn : 0 < n) : OMA.S_oeis_a242465.Reachable (n : ℝ) :=

@@ -1,56 +1,16 @@
-import Math.Shared.Graded
+import Math.Decimal.Grammar
 import Math.Decimal.Separation
 
 set_option autoImplicit false
 
-/-! ## The real grammar and the uniform obstruction -/
+/-! ## Reachability with one digit and separation at cost two -/
 
 namespace ThreeFours.Decimal
 open ThreeFours.Graded
 
-inductive Unary : ℝ → ℝ → Prop where
-  | neg {x} : Unary x (-x)
-  | sqrt {x} : 0 ≤ x → Unary x (Real.sqrt x)
-  | fact {n : ℕ} : Unary n n.factorial
-  | der {n : ℕ} : Unary n (numDerangements n)
-
-inductive Binary : ℝ → ℝ → ℝ → Prop where
-  | add {x y} : Binary x y (x+y)
-  | sub {x y} : Binary x y (x-y)
-  | mul {x y} : Binary x y (x*y)
-  | div {x y} : y ≠ 0 → Binary x y (x/y)
-  | pow {x y} : PowOK x y → Binary x y (|x|^y)
-
-/-- The union of the ten single-digit conventions. For longer literals
-we deliberately allow every real in the corresponding magnitude range. -/
-def Allowed (i : ℕ) (x : ℝ) : Prop :=
-  (i=1 ∧ ∃ d : ℕ, d ≤ 9 ∧ (x=d ∨ x=d/10 ∨ x=d/9)) ∨
-  (2 ≤ i ∧ |x| < (10:ℝ)^i)
-
-abbrev Expr := Build Allowed Unary Binary
 def Hit (x : ℝ) : Prop := ∃ n : ℕ, Goal n ∧ |x| = (n:ℝ)
 
 variable {i n : ℕ} {x y z : ℝ}
-
-/-- The original puzzle embeds without changing any operation or cost. -/
-theorem of_four (w : ThreeFours.Writes i x) : Expr i x := by
-  induction w with
-  | lit h =>
-    apply Build.lit
-    rcases h with ⟨rfl,h⟩|⟨rfl,h⟩|⟨rfl,h⟩
-    · left; refine ⟨rfl,4,by decide,?_⟩
-      rcases h with rfl|rfl|rfl <;> norm_num
-    · right; rcases h with rfl|rfl|rfl|rfl|rfl <;> norm_num [abs_of_nonneg]
-    right; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> norm_num [abs_of_nonneg]
-  | neg _ a => exact a.unary .neg
-  | sqrt _ h a => exact a.unary (.sqrt h)
-  | fact _ a => exact a.unary .fact
-  | der _ a => exact a.unary .der
-  | add _ _ a b => exact a.binary b .add
-  | sub _ _ a b => exact a.binary b .sub
-  | mul _ _ a b => exact a.binary b .mul
-  | div _ _ h a b => exact a.binary b (.div h)
-  | pow _ _ h a b => exact a.binary b (.pow h)
 
 private theorem small (h : |x| < 100) : ¬Hit x := by
   rintro ⟨m,t,e⟩

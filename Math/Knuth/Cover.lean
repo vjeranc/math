@@ -1,4 +1,6 @@
 import Math.Knuth.Grid
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.Field.GeomSum
 
 /-! A variable-length covering bound. Near records replace a measure of
 maximal entropy and also handle the loss at ambiguous binary endpoints. -/

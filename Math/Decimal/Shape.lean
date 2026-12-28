@@ -1,4 +1,4 @@
-import Math.Decimal.Result
+import Math.Decimal.Grammar
 
 /-!
 # An exact two-digit description for arbitrary decimal inventories

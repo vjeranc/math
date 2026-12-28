@@ -1,7 +1,8 @@
-import Math.NinetyOne.Spacing
+import Math.ThreeFours.SingleDigit
+import Math.ThreeFours.Exclusion
 
 namespace ThreeFours.Batch
-open QDomain QDomain.Checks QDomain.Depth NinetyOne NinetyOne.Geo Cancel
+open QDomain QDomain.Checks QDomain.Depth SingleDigit Cancel
 set_option autoImplicit false
 set_option maxHeartbeats 2400000
 set_option maxRecDepth 8192
@@ -37,7 +38,7 @@ local instance : Fact (Nat.Prime 7) := ⟨by decide⟩
     target between 2 and two million. Comparing 7 and 199 handles
     targets which are themselves multiples of 199. -/
 theorem noHigh {n d : ℕ} (hn : 1 < n) (hd : 0 < d) (hiN : n ≤ 2000000)
-    {X Y : ℚ} (x : Digit X) (y : Digit Y)
+    {X Y : ℚ} (x : 0 < X ∧ Atom X) (y : 0 < Y ∧ Atom Y)
     (hi : 0 < p Y) (e : X = (n:ℚ)^d * Y) : False := by
   have np : 0 < (n:ℚ) := by exact_mod_cast (show 0 < n by omega)
   have pe : p X = (d:ℤ)*padicValNat 199 n + p Y := by

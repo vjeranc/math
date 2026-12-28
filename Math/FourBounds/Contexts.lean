@@ -1,7 +1,8 @@
 import Math.ThreeFours.Radicals
-/-! An obstruction even for state systems on syntax, without assuming
-    equal values have equal states. Only the fixed expression D(√4), addition
-    and legal real square roots are used. -/
+
+/-! Syntax for the legal fragment generated from D(√4) by addition and square roots.
+A state summary may depend on the syntax as well as on the value. -/
+
 namespace ThreeFours.Contexts
 set_option autoImplicit false
 set_option maxHeartbeats 2600000
@@ -71,28 +72,5 @@ theorem preserve (h : Reads q n) (eq : q a = q b) (c k : ℕ) :
     | succ k ih => exact ih _ _ (h.root _ _ e)
   exact v _ _ u
 
-theorem separate (hn : 2 ≤ n) (h : Reads q n) (eq : q a = q b)
-    (va : val a = i) (vb : val b = j) : i = j := by
-  have le : i ≤ n^(2^i) :=
-    Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_right (by omega : 0 < (2:ℕ))
-      Nat.lt_two_pow_self.le |>.trans (Nat.pow_le_pow_left hn _))
-  let c := n^(2^i)-i
-  have ca : val (roots i (shift a c)) = n := by
-    rw [test,shift_val,va,← Nat.cast_add]
-    exact_mod_cast (Nat.add_sub_of_le le)
-  have cb := h.accepts _ _ (preserve h eq c i) ca
-  rw [test,shift_val,vb,← Nat.cast_add] at cb
-  have u : j+c=n^(2^i) := by exact_mod_cast cb
-  unfold c at u
-  omega
-
-theorem no_finite_recognizer [Finite S] (hn : 2 ≤ n) (q : Expr → S) : ¬Reads q n := by
-  intro h
-  obtain ⟨i,j,dif,e⟩ := Finite.exists_ne_map_eq_of_infinite (fun k : ℕ => q (shift .one k))
-  have p (k : ℕ) : val (shift .one k) = ((1+k:ℕ):ℝ) := by simp [shift_val,val]
-  exact dif (Nat.add_left_cancel (separate hn h e (p i) (p j)))
-
 #print axioms legal
-#print axioms separate
-#print axioms no_finite_recognizer
 end ThreeFours.Contexts

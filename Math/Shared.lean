@@ -7,3 +7,5 @@ import Math.Shared.Projection
 import Math.Shared.RealFours
 import Math.Shared.RealTrees
 import Math.Shared.Trees
+import Math.Shared.Minima
+import Math.Shared.NaturalExpressions.Realization

@@ -22,6 +22,11 @@ theorem Rep.add (u : Rep b k d i) (v : Rep b j e r) : Rep b (k+j) (d+e) (i+r) :=
 
 def Good (b k d t : ℕ) := ∀ i, t.testBit i = true → Rep b k d i
 
+theorem Good.weaken {b k d t e} (g : Good b k d t) (h : d ≤ e) : Good b k e t := by
+  intro i ht
+  obtain ⟨z,l,w,f⟩ := g i ht
+  exact ⟨z,l.trans h,w,f⟩
+
 theorem Good.join (p : Good b k d s) (q : Good b k d t) : Good b k d (s ||| t) := by
   intro i h
   rw [Nat.testBit_or,Bool.or_eq_true] at h
@@ -102,6 +107,19 @@ theorem Good.complete (p : Good b k d t) (u : full b t = true) : Complete b k d 
 
 def Range (k n : ℕ) := ∀ x ≤ n, Writes k (x:ℝ)
 
+/-- The interval of integers from -n through n, using exactly k fours. -/
+def SignedRange (k n : ℕ) := ∀ x : ℤ, x.natAbs ≤ n → Writes k (x:ℝ)
+
+/-- Negation is free in the real grammar. -/
+theorem Range.signed (h : Range k n) : SignedRange k n := by
+  intro x hx
+  have w := h _ hx
+  rw [show (x.natAbs:ℝ) = |(x:ℝ)| by simp] at w
+  rcases abs_choice (x:ℝ) with e|e
+  · rwa [e] at w
+  rw [e] at w
+  simpa using w.neg
+
 theorem Good.range (p : Good b k d t) (h : (t % 2^(n+1)) == 2^(n+1)-1)
     (sm : d+n < b) : Range k n := by
   intro x hx
@@ -132,13 +150,7 @@ theorem Complete.lift (hb : 0 < b) (base : Writes j (b:ℝ)) (digits : Complete 
     have t := Int.natAbs_sub_le (x:ℤ) z
     rw [e,Int.natAbs_mul,Int.natAbs_natCast,Int.natAbs_natCast] at t
     omega
-  have a : Writes r (q:ℝ) := by
-    have q0 := low _ short
-    rw [show (q.natAbs:ℝ) = |(q:ℝ)| by simp] at q0
-    rcases abs_choice (q:ℝ) with u|u
-    · rwa [u] at q0
-    rw [u] at q0
-    simpa using q0.neg
+  have a := low.signed q short
   have ex : (x:ℝ) = (q:ℝ)*b+(z:ℝ) := by
     have eq : (x:ℤ) = q*b+z := by rw [mul_comm]; exact sub_eq_iff_eq_add.mp e
     exact_mod_cast eq

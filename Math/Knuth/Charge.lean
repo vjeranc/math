@@ -1,4 +1,7 @@
-import Math.Knuth.Bridge
+import Math.Knuth.Prediction
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Analysis.MeanInequalities
+import Mathlib.Algebra.BigOperators.Intervals
 
 /-! A decoder can put a large weight on a single predicted child
 and still afford a uniform lower bound on every other child. -/

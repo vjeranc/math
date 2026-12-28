@@ -1,4 +1,5 @@
 import Math.Shared.NaturalExpressions.Leaves
+import Math.Shared.Minima
 
 namespace ThreeFours.Quotient.Letters.Variety
 set_option autoImplicit false
@@ -21,26 +22,40 @@ def a5 : Tree digits 1 := .atom 5 1 (by unfold digits; decide)
 def a7 : Tree digits 1 := .atom 7 1 (by unfold digits; decide)
 def a8 : Tree digits 1 := .atom 8 1 (by unfold digits; decide)
 
-theorem reduce (e : Tree digits k) :
-    ∃ t : Tree digits k, run id t=run id e ∧ used t ⊆ basis := by
-  apply subst_leaves
-  rintro a j _ ⟨ha,rfl⟩
-  interval_cases a
-  · exact ⟨.der (.der (.der a3)),by decide,by decide⟩
-  · exact ⟨.der (.der a3),by decide,by decide⟩
-  · exact ⟨.der a3,by decide,by decide⟩
-  · exact ⟨a3,rfl,by decide⟩
-  · exact ⟨a4,rfl,by decide⟩
-  · exact ⟨a5,rfl,by decide⟩
-  · exact ⟨.fact a3,by decide,by decide⟩
-  · exact ⟨a7,rfl,by decide⟩
-  · exact ⟨a8,rfl,by decide⟩
-  exact ⟨.der a4,by decide,by decide⟩
+def available (S : Finset ℕ) (n k : ℕ) :=
+  ∃ e : Tree digits k, run id e = n ∧ used e ⊆ S
 
-theorem five_suffice (n k : ℕ) (h : k ∈ costs digits id n) :
-    ∃ e : Tree digits k, run id e = n ∧ (used e).card ≤ 5 := by
-  obtain ⟨a,rfl⟩ := h
-  obtain ⟨t,u,w⟩ := reduce a
-  exact ⟨t,u,(Finset.card_le_card w).trans (by decide : basis.card ≤ 5)⟩
+def preserves (S : Finset ℕ) :=
+  ∀ n k, IsLeast (costs digits id n) k → available S n k
+
+def covers (S : Finset ℕ) := ∀ n, ∃ k, available S n k
+
+theorem positive (e : Tree digits k) : 0 < k := by
+  induction e with
+  | atom _ _ h => exact h.2.symm ▸ Nat.zero_lt_one
+  | der _ h | fact _ h => exact h
+  | add _ _ h _ | mul _ _ h _ | pow _ _ h _ => omega
+
+/-- Cost spectrum for a fixed alphabet of decimal digits. -/
+def restricted (S : Finset ℕ) (n : ℕ) := {k : ℕ | available S n k}
+
+theorem restricted_subset (S : Finset ℕ) (n : ℕ) :
+    restricted S n ⊆ costs digits id n := by
+  rintro k ⟨e, he, _⟩
+  exact ⟨e, he⟩
+
+theorem preserves_iff_minima (S : Finset ℕ) :
+    preserves S ↔ ∀ n k, IsLeast (costs digits id n) k → IsLeast (restricted S n) k := by
+  constructor
+  · intro h n k m
+    exact (ExpressionCost.restrict_iff (restricted_subset S n) m).mpr (h n k m)
+  · intro h n k m
+    exact (h n k m).1
+
+theorem digit_minimum {n : ℕ} (h : n ≤ 9) : IsLeast (costs digits id n) 1 := by
+  apply ExpressionCost.unit_minimum
+  · exact ⟨.atom n 1 ⟨h,rfl⟩,rfl⟩
+  rintro i ⟨e,_⟩
+  exact positive e
 
 end ThreeFours.Quotient.Letters.Variety

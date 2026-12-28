@@ -1,8 +1,10 @@
 import Math.Digits.Semigroup
-/-! Mathematical identification of the support with OEIS A078137. -/
+
+/-! Nonempty sums of squares greater than one are exactly the nonempty sums of 4 and 9. -/
 namespace ThreeFours.Quotient.Simple
 set_option autoImplicit false
 set_option maxHeartbeats 2400000
+
 inductive Squares : ℕ → Prop
   | square (r : ℕ) (h : 2 ≤ r) : Squares (r^2)
   | add {a b} : Squares a → Squares b → Squares (a+b)
@@ -44,8 +46,5 @@ theorem to_squares {n : ℕ} (h : InS n) : Squares n := by
       exact nine
     rw [show 4*a+9*(b+1) = 4*a+9*b+9 by omega]
     exact (ih (by omega)).add nine
-
-theorem A078137 (n : ℕ) : (∃ k, k ∈ costs Lit id n) ↔ Squares n :=
-  (support n).trans ⟨to_squares,sq_support⟩
 
 end ThreeFours.Quotient.Simple

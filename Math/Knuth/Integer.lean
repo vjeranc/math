@@ -1,4 +1,4 @@
-import Math.Knuth.Conclusion
+import Math.Knuth.Reachable
 
 /-! On natural number targets the two formulations agree. Rounding
 after each square root does not cost any reachable integers. -/
@@ -38,9 +38,5 @@ theorem integer_iff (n : ℕ) : IntegerReachable n ↔ Reachable (n:ℝ) := by
     | factorial _ ih => exact Reachable.factorial ih
   intro hn
   simpa only [Nat.floor_natCast] using (round_reachable hn).2
-
-/-- The version using factorial and integer square root alone. -/
-theorem integer_universal (n : ℕ) (hn : 0 < n) : IntegerReachable n :=
-  (integer_iff n).mpr (OMA.S_oeis_a242465.main n hn)
 
 end Knuth

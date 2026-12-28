@@ -1,11 +1,11 @@
-import Math.ThreeFours.Family
+import Math.ThreeTest.ThreeForms
 
 /-!
 # An exact rational projection for two fours
 
 This refines the two-digit analysis in `Math.ThreeFours.Family`.
 `Inner` records a two-four expression for each factorial or derangement
-input, so the projection can be inverted in `Math.ThreeTest.ThreeForms`.
+input, so the projection can be inverted.
 -/
 namespace ThreeFours.ThreeTest
 open QDomain
@@ -15,19 +15,6 @@ set_option maxRecDepth 8192
 
 private theorem wzero : Writes 2 ((0:ℕ):ℝ) := by simpa using four.sub four
 private theorem wone : Writes 2 ((1:ℕ):ℝ) := by simpa using four.div four (by norm_num)
-
-inductive Inner : ℚ → Prop where
-  | lit {x : ℚ} : Literal 2 x → Inner x
-  | fact (m : ℕ) : Writes 2 (m:ℝ) → Inner m.factorial
-  | der (m : ℕ) : Writes 2 (m:ℝ) → Inner (numDerangements m)
-  | sum {x y : ℚ} : Atom x → Atom y → Inner (x+y)
-  | mul {x y : ℚ} : Atom x → Atom y → Inner (x*y)
-  | div {x y : ℚ} : Atom x → Atom y → y ≠ 0 → Inner (x/y)
-  | pow {x y z : ℚ} : Atom x → Atom y → 0 < x → 0 ≤ z →
-      z^y.den = x^y.num → Inner z
-
-/-- The rational projection of the two-digit set. -/
-def Projection (x : ℚ) : Prop := ∃ (s : ℕ) (u : ℚ), Inner u ∧ |u| = |x|^(2^s : ℕ)
 
 inductive Layer : ℝ → Prop where
   | point {x : ℝ} {a : ℚ} : Inner a → |x| = |(a:ℝ)| → Layer x
@@ -179,18 +166,17 @@ theorem Layer.toFace (h : Layer z) : Face z := by
   | scale u v f => exact .scale u v f
   | power u p n v e => exact .power u p n v e
 
+theorem Layer.dyadic (sc : Schanuel) (h : Layer z) (iz : Irrational z) (dz : DyadicRoot z) :
+    (∃ u v : ℝ, Writes 1 u ∧ Writes 1 v ∧ z = u+v) ∨
+    (∃ (u : ℝ) (b : ℚ), Writes 1 u ∧ Atom b ∧ Factor u b z) :=
+  h.toFace.dyadic sc iz dz
+
 theorem Surface.abs {x : ℝ} (w : Surface x) : Surface |x| := by
   rcases abs_choice x with h|h
   · rwa [h]
   rw [h]; exact w.neg
 
-def RationalCut (n : ℕ) : Prop :=
-  ∃ x y : ℚ, Atom x ∧ Projection y ∧ (Outer n (x+y) ∨ Join n x y)
-
 variable {n k : ℕ}
-def Split (n : ℕ) : Prop :=
-  RationalCut n ∨ (∃ (k : ℕ) (x y : ℝ), Writes 1 x ∧ Irrational x ∧ AlignedSum y ∧
-    Factor x y ((n:ℝ)^(2^k : ℕ)))
 
 private theorem rational_factor (sc : Schanuel) (hx : Atom a) (hy : Surface (b:ℝ))
     (f : Factor a b ((n:ℝ)^(2^k:ℕ))) : Split n := by
@@ -228,7 +214,7 @@ theorem dilate (sc : Schanuel) (hn : n ≠ 0) (hx : Writes 1 x) (hy : Surface y)
           exact rational_factor sc hb (Surface.factor hx ha u) v.swap
         have single (v : Writes 1 y) : Split n :=
           mix v (b:=1) (by simpa [Atom] using one_digit_one) (.inl (by simp))
-        rcases w.toFace.dyadic sc iy hd with ⟨a,b,ha,hb,e⟩|⟨a,b,ha,hb,g⟩
+        rcases w.dyadic sc iy hd with ⟨a,b,ha,hb,e⟩|⟨a,b,ha,hb,g⟩
         · subst y
           by_cases na : a = 0
           · exact single (by simpa [na] using hb)
@@ -252,5 +238,31 @@ theorem dilate (sc : Schanuel) (hn : n ≠ 0) (hx : Writes 1 x) (hy : Surface y)
     obtain ⟨b,rfl⟩ := (f.rat_iff nz r).mp (not_not.mp ix)
     obtain ⟨a,rfl⟩ := not_not.mp ix
     exact rational_factor sc (a:=a) (b:=b) hx ⟨j,w⟩ f
+
+theorem Inner.writes (g : Inner q) : Writes 2 (q:ℝ) := by
+  cases g with
+  | lit t => exact .lit t
+  | fact _ w => rw [Rat.cast_natCast]; exact w.fact
+  | der _ w => rw [Rat.cast_natCast]; exact w.der
+  | sum u v => rw [Rat.cast_add]; exact u.real.add v.real
+  | mul u v => rw [Rat.cast_mul]; exact u.real.mul v.real
+  | div u v e => rw [Rat.cast_div]; exact u.real.div v.real (by exact_mod_cast e)
+  | @pow a b _ u v ha hc e =>
+    have pos := (Rat.cast_pos (K := ℝ)).mpr ha
+    have eq : (q:ℝ) = (a:ℝ)^(b:ℝ) := by
+      apply (pow_left_inj₀ (Rat.cast_nonneg.mpr hc) (Real.rpow_nonneg pos.le _)
+        b.den_pos.ne').mp
+      rw [clear_rpow pos.le]
+      exact_mod_cast e
+    rw [eq]
+    simpa only [abs_of_pos pos] using u.real.pow v.real (.inl pos)
+
+theorem descend {i : ℕ} (h : Writes i (x^(2^k:ℕ))) (hx : 0 ≤ x) : Writes i x := by
+  induction k with
+  | zero => simpa using h
+  | succ k ih =>
+    rw [pow_succ,pow_mul] at h
+    apply ih
+    simpa only [Real.sqrt_sq (pow_nonneg hx (2^k:ℕ))] using h.sqrt (sq_nonneg _)
 
 end ThreeFours.ThreeTest

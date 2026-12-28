@@ -1,4 +1,5 @@
-import Math.Knuth.Growth
+import Math.Knuth.Dynamics
+import Mathlib.Data.Int.Interval
 
 /-! Dyadic counting for arbitrary invariant subsets of the unit interval. -/
 namespace Knuth.Box

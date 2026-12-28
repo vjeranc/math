@@ -1,41 +1,74 @@
 # Math
 
-Lean proofs by @vjeranc with Codex. Each guide states the rules, points to the main theorems and explains how the proof fits together.
+Lean proofs by @vjeranc with Codex. The [mathematical library](Math/README.md) contains reusable objects and lemmas. Each result in [Proofs](Proofs/) has its own statement, proof and guide. [Fixed ordered forests](OpenProblems/FixedRTRT/STATUS.md) remains open.
 
-## Results
+## Proof index
 
-| Proof guide | What Lean proves |
+### Knuth’s conjecture
+
+| Guide | Result |
 |---|---|
-| [Knuth’s conjecture from 4 and 3](Math/Knuth/README.md) | Square root, floor and factorial reach every positive integer from 4. With integer square root and factorial, a natural starting value works exactly when it is at least 3. |
-| [Relaxed Collatz and OEIS variants](Math/Collatz/README.md) | Allowing 3x+1 at every input lets every positive integer reach 1. The proof covers A125731 and the related inverse rules A109732 and A261414. The A166549 count assumes termination of the ordinary path. |
-| [Three fours](Math/ThreeFours/README.md) | Infinitely many positive integers have no three-four expression, even with arbitrary real intermediate values. The proof gives an explicit family. |
-| [Why 91 needs four fours](Math/NinetyOne/README.md) | The minimum for 91 is four. Every other positive integer through 100 has an expression with exactly three fours. |
-| [The digit set {3, 4, 5, 7, 8}](Math/Digits/README.md) | In the natural-number grammar, this is the unique smallest alphabet preserving **every** ten-digit minimum. A shortest expression for 8,567 needs five distinct digits. |
+| [From 4](Proofs/KnuthFour/README.md) | Every positive integer is reachable by square root, floor and factorial. The integer-square-root formulation is equivalent. |
+| [From 3](Proofs/KnuthThree/README.md) | A path from 3 to 4 gives universality from 3. |
+| [Universal starting values](Proofs/KnuthUniversal/README.md) | With factorial and integer square root, a natural starting value works exactly when it is at least 3. |
 
-The two digit problems use different operations. The [real four puzzle](Math/ThreeFours/README.md#rules) permits division, square roots and decimal notation. The [natural-number grammar](Math/Digits/README.md) uses addition, multiplication, exponentiation, factorial and derangement. The five-digit result concerns the **alphabet**, with repeated use allowed.
+### Collatz and related sequences
 
-### Further results
+| Guide | Result |
+|---|---|
+| [Relaxed Collatz](Proofs/RelaxedCollatz/README.md) | Allowing 3x+1 at every input and halving at even inputs lets every positive integer reach 1. |
+| [A125731](Proofs/A125731/README.md) | Reachability from 1 and the sign of the minimum step count |
+| [A109732](Proofs/A109732/README.md) | The inverse rules generate every positive odd number. |
+| [A261414](Proofs/A261414/README.md) | Generation of every 2ⁿ + 1 for n ≥ 1 |
+| [A166549](Proofs/A166549/README.md) | The halving count along an ordinary Collatz path **assuming it reaches 1** |
 
-- [Reducing three-four expressions](Math/ThreeTest/README.md) gives exact equivalences for arbitrary positive targets and a descending unary step above 100. Deciding every binary case remains open here.
-- [Coverage and minimum costs](Math/FourBounds/README.md) gives bounds for whole intervals and a verified lookup table for 2,944 targets. The entries include 2,763 proofs of minimum three. The four-four witnesses for 101 and 113 establish upper bounds only.
-- [Freely chosen decimal digits](Math/Decimal/README.md) proves that 284 needs three digits and gives an infinite arithmetic progression requiring at least three.
+### Real four puzzle
 
-## Open problem
+[The rules](Math/Shared/RealFours.lean) permit real intermediate values, decimal notation, signs, square roots, factorial, derangement, arithmetic and powers. No bound is placed on the depth of unary operations.
 
-**[Fixed ordered forests (fixed-rtrt)](fixed-rtrt/STATUS.md)** asks which forests satisfy RTRT(f) = f. The classification of primitive trees is conditional on `NoReturn`. The directory preserves the original sources and Git history as a separate Lean project.
+| Guide | Result |
+|---|---|
+| [Three fours are insufficient](Proofs/ThreeFoursNonUniversal/README.md) | An explicit infinite family of missing positive integers |
+| [Minimum for 91](Proofs/NinetyOne/README.md) | Exactly four fours are necessary and sufficient. |
+| [First hundred](Proofs/FirstHundred/README.md) | 91 is the first positive gap and the only one through 100. |
+| [Arbitrary targets](Proofs/ThreeFoursReduction/README.md) | Exact reductions for three fours. The binary cases still prevent a general decision procedure here. |
+| [Minimum table](Proofs/MinimumTable/README.md) | 2,944 certified minima, including 2,763 targets of minimum three |
+| [Coverage bounds](Proofs/FourCoverage/README.md) | Guaranteed coverage of growing intervals. The four-four witnesses for 101 and 113 give upper bounds only. |
+| [Limits of finite summaries](Proofs/FourStateLimits/README.md) | Which information about a target is insufficient to determine its minimum |
+| [Freely chosen digits](Proofs/ThreeDigits284/README.md) | 284 requires three digits, and an infinite progression requires at least three. |
 
-## Library
+### Natural expressions and digit sets
 
-The [shared library](Math/Shared/README.md) covers [graded expression trees](Math/Shared/Graded.lean), [halfway tests](Math/Shared/Trees/README.md), [natural-expression costs](Math/Shared/NaturalExpressions/README.md), [real expressions](Math/Shared/RealFours.lean), derangements, factorial ratios and the [signed Collatz certificate](Math/Shared/CollatzStaircase.lean).
+[The natural grammar](Math/Digits/README.md) uses addition, multiplication, exponentiation, factorial and derangement. An alphabet specifies which digits can be repeated.
 
-Import [`Math`](Math.lean) for the complete library, or import a topic alone.
+| Guide | Result |
+|---|---|
+| [Minimal alphabet {3, 4, 5, 7, 8}](Proofs/MinimalAlphabet34578/README.md) | The unique smallest digit set preserving every minimum from the full alphabet |
+| [Digit coverage](Proofs/DigitCoverage/README.md) | Exactly which alphabets reach every natural number |
+| [Five distinct digits for 8,567](Proofs/FiveDigits8567/README.md) | Every shortest expression needs all five digit classes. |
+| [91 across grammars](Proofs/NinetyOneGrammars/README.md) | The minimum is three with the five-digit alphabet, four in the real four puzzle and six with only 4 in the natural grammar. |
+| [Literal prices for 91](Proofs/LiteralPrices91/README.md) | Exact cost for every pair of nonnegative prices of 4 and 7 |
+| [The target x² + y](Proofs/Parabola/README.md) | When two literals suffice under the small-target hypothesis |
+| [Sums of squares](Proofs/SumsOfSquares/README.md) | A078137 and reachability with the literals 4, 44 and 444 |
+
+## Open problems
+
+**[Fixed ordered forests](OpenProblems/FixedRTRT/STATUS.md)** asks which forests satisfy RTRT(f) = f. The classification of primitive trees is conditional on `NoReturn`. The [original project](OpenProblems/FixedRTRT/README.md) retains its own toolchain and Git history.
+
+## Using the library
+
+- Import [`Math`](Math.lean) for the reusable library. It has no dependency on the proof directories or the external Schanuel module.
+- Import [`Proofs`](Proofs.lean) for the library and every completed result.
+- To use one result, import `Proofs.<Name>.Proof`. The corresponding `Statement.lean` can be loaded on its own.
 
 ```lean
-import Math.NinetyOne
+import Proofs.MinimalAlphabet34578.Proof
 
-#check ThreeFours.NinetyOne.cost
-#check ThreeFours.NinetyOne.first_hundred_iff
+#print Proofs.MinimalAlphabet34578.Statement
+#check Proofs.MinimalAlphabet34578.proof
 ```
+
+[The shared library guide](Math/Shared/README.md) covers expression trees, cost bounds and the mathematical objects used by multiple projects. In particular, [the comparison for 91](Proofs/NinetyOneGrammars/README.md) combines the real minimum, the alphabet classification and the literal price formula.
 
 ## Checking the proofs
 
@@ -45,22 +78,22 @@ Use Elan, Git, Bash, curl, zstd, sha256sum and a C toolchain. The root project p
 ./check.sh
 ```
 
-This gets the Mathlib cache on a fresh checkout, prepares the external proof described below, builds `Math` and runs the [axiom audit](scripts/Audit.lean). The audit checks every theorem in the imported `Math` modules and accepts only `propext`, `Classical.choice` and `Quot.sound`. The first run downloads large files and checks several lengthy finite certificates. On a machine with limited RAM, use `LEAN_NUM_THREADS=1 ./check.sh` to reduce parallel work.
+The script gets the Mathlib cache, prepares the external proof, builds both `Math` and `Proofs`, and runs the [audit](scripts/Audit.lean). The audit checks that each `proof` has the advertised `Statement`, enforces the dependency boundary and permits only `propext`, `Classical.choice` and `Quot.sound` as theorem dependencies. The first run downloads large files and checks lengthy finite certificates. For limited RAM, use `LEAN_NUM_THREADS=1 ./check.sh`.
 
-For the additional forest project, run `./check.sh --with-forest`. It uses Lean 4.28.0 and includes `native_decide` checks. It is outside the root library and its axiom audit.
+For the separate forest project, run `./check.sh --with-forest`. It uses Lean 4.28.0 and includes `native_decide` checks outside the main axiom audit.
 
 ### Checking selected results
 
-The following targets work independently of the external proof.
+The library and individual statements need only the Mathlib cache. For example, the following commands also check three complete proofs without the external export.
 
 ```sh
 lake exe cache get
-lake build Math.Knuth
-lake build Math.Collatz
-lake build Math.Digits
+lake build Math
+lake build Proofs.NinetyOne.Statement
+lake build Proofs.KnuthThree.Proof Proofs.RelaxedCollatz.Proof Proofs.MinimalAlphabet34578.Proof
 ```
 
-For the real-valued results, run `./scripts/schanuel.sh` after obtaining the Mathlib cache, then build a topic such as `lake build Math.NinetyOne`.
+For proofs that require the transcendence result, run `./scripts/schanuel.sh` after obtaining the cache. Then use `lake build Proofs.NinetyOne.Proof` or the corresponding target for the result of interest.
 
 ### Transcendence dependency
 
@@ -68,4 +101,4 @@ The real-valued arguments use [Schanuel’s theorem](https://github.com/openai/m
 
 ## Attribution
 
-The [Knuth](Math/Knuth/README.md#sources-and-acknowledgments) and [Collatz](Math/Collatz/README.md) guides credit the original statements, proofs and discussions. Adapted Left to Solve sources retain the upstream [Apache 2.0 license](Math/Collatz/LICENSE) and [notice](Math/Collatz/NOTICE). The forest project keeps its original [GPL-3.0-only license](fixed-rtrt/LICENSE).
+The [Knuth](Math/Knuth/README.md) and [Collatz](Math/Collatz/README.md) guides credit the original statements, proofs and discussions. Adapted Left to Solve sources retain the upstream [Apache 2.0 license](Math/Collatz/LICENSE) and [notice](Math/Collatz/NOTICE). The forest project keeps its original [GPL-3.0-only license](OpenProblems/FixedRTRT/LICENSE).
