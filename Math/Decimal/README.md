@@ -21,7 +21,7 @@ A tree with at most two digits has at most one binary operation. The [shared sep
 2. [Targets](Targets.lean) tracks magnitudes above 99 in four residue classes modulo 338954. Squaring preserves these classes, so they cover every step backward through a square root. No factorial or subfactorial lands in them.
 3. [Separation](Separation.lean) excludes all binary combinations. For sums and differences the proof clears decimal denominators by scaling by 90 and checks a finite residue table. For products, quotients and rational powers it also compares [prime exponents at 31 and 71](Valuations.lean). The irrational exponent case uses the transcendence consequence of Schanuel's theorem supplied by `VerifiedSchanuel`.
 
-Run `lake build Math.Decimal` from the repository root for the [full proof](../Decimal.lean). The one-digit results can be checked separately with `lake build Math.Decimal.Rules`.
+After [preparing the external proof](../../README.md#checking-the-proofs), run `lake build Math.Decimal` from the repository root for the [full proof](../Decimal.lean). The one-digit results can be checked separately with `lake build Math.Decimal.Rules`.
 
 ## Exact inventories
 
