@@ -52,5 +52,42 @@ jobs:
           restore-keys: |
             proofs-v1-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml', 'Exports/Schanuel/**') }}-
 
-      - name: Check all proofs, axioms and export dependencies
+      # Warm the same Lake build in stages. The final check still covers
+      # every project, including results added after this workflow was written.
+      - name: Build the shared library and check the Collatz table
+        timeout-minutes: 60
+        run: |
+          ulimit -s 262144
+          lake build Math.Shared
+
+      - name: Build the rest of the mathematical library
+        timeout-minutes: 90
+        run: |
+          ulimit -s 262144
+          lake build Math
+
+      - name: Check Knuth, Collatz and natural expressions
+        timeout-minutes: 60
+        run: |
+          ulimit -s 262144
+          lake build Proofs.Knuth Proofs.Collatz Proofs.Expressions.Natural
+
+      - name: Replay the Schanuel export
+        timeout-minutes: 60
+        run: ./Exports/Schanuel/prepare.sh
+
+      - name: Check the minimum for 91
+        timeout-minutes: 120
+        run: |
+          ulimit -s 262144
+          lake build Proofs.Expressions.Real.MinimumFor91.Proof
+
+      - name: Check the remaining expressions and open problems
+        timeout-minutes: 90
+        run: |
+          ulimit -s 262144
+          lake build Proofs.Expressions OpenProblems
+
+      - name: Verify the full build, axioms and export dependencies
+        timeout-minutes: 60
         run: ./check.sh
