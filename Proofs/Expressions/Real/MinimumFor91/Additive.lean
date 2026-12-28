@@ -1,5 +1,5 @@
 import Math.ThreeFours.AdditiveCut
-import Proofs.Expressions.Real.MinimumFor91.LargeDiv
+import Math.ThreeFours.QuotientGeometry
 import Proofs.Expressions.Real.MinimumFor91.DerSum
 import Proofs.Expressions.Real.MinimumFor91.Scale
 
@@ -26,7 +26,7 @@ theorem no_additive {x y : ℚ} (wx : Atom x) (wy : Shadow y) (h : Outer 91 (x+y
     ((joint QuotientSieve.ok (by decide +kernel)).hit k)
     (fun {_ _ _ _} => DerSum.excludes) wx wy ny eq
   rw [← abs_abs y] at out
-  exact LargeDiv.excludes (s:=s) wz (abs_pos.mpr ny) out hx hy pos d py
+  exact QuotientGeometry.excludes91 (s:=s) wz (abs_pos.mpr ny) out hx hy pos d py
 
 def ProductCase : Prop := ∃ (k s : ℕ) (Z B u : ℚ),
   Digit Z ∧ 0 < B ∧ Pair u ∧ |u| = B^(2^s:ℕ) ∧ Table.Scale (T k) Z B

@@ -536,51 +536,11 @@ theorem cancel_high (hx : Table.Digit X) (hy : Table.Digit Y)
 
 end ThreeFours.QDomain.Growth
 
+/-! Positive valuation at 199 puts a digit on a factorial orbit.
+Equality of the valuations pins down the factorial seed. -/
 namespace ThreeFours.QDomain.HSet
-open Checks Depth
-set_option maxHeartbeats 60000000
-set_option maxRecDepth 8192
-def ps := [2,11,13,131]
-def atlas : Chart := ⟨ps,eval% edges ps,eval% Depth.targets ps,
-    eval% frac ps 2 5,eval% frac ps 4 9,eval% frac ps 2 3⟩
-theorem ok : atlas.Good := by decide +kernel
-abbrev M := atlas.M
-abbrev mag := atlas.mag
-abbrev V := ZMod M
-abbrev ts := atlas.ts
-
-end ThreeFours.QDomain.HSet
-
-/-! Division of two high one-digit values. Removing the factorial
-leaves a factor divisible by 11 after every nonempty pair of steps,
-and in fixed subgroups at 13 and 131. -/
-namespace ThreeFours.QDomain.HSet
-open Nat Checks
-open Cancel (hop hop_iter)
-
-def Normal (c : ℕ) : Prop :=
-  (c=1 ∨ (c:ZMod 11)=0) ∧ (c:ZMod 13)^4=1 ∧ (c:ZMod 131)^10=1
-
-theorem advance {t : ℕ} (ht : 265 ≤ t) (div : M ∣ t) :
-    ∃ c : ℕ, hop t = t*c ∧ (c:ZMod 11)=0 ∧ (c:ZMod 13)^4=1 ∧ (c:ZMod 131)^10=1 := by
-  obtain ⟨c,h,_,v⟩ := Cancel.multiplier ht (dvd_trans (by decide : 2 ∣ M) div)
-  refine ⟨c,h,?_⟩
-  have get (q : ℕ) (hq : 0 < q) (d : 2*q ∣ M) := v q hq (dvd_trans d div)
-  rw [get 11 (by decide) (by decide),get 13 (by decide) (by decide),
-    get 131 (by decide) (by decide)]
-  decide +kernel
-
-theorem factor {t : ℕ} (ht : 265 ≤ t) (dv : M ∣ t) (k : ℕ) :
-    ∃ c : ℕ, (hop^[k]) t = t*c ∧ Normal c := by
-  induction k with
-  | zero => exact ⟨1,by simp,by simp [Normal]⟩
-  | succ k ih =>
-    obtain ⟨c,e,_,a,b⟩ := ih
-    have big := (hop_iter ht (dvd_trans (by decide : 2 ∣ M) dv) k).1
-    obtain ⟨u,f,g,h,i⟩ := advance big (by rw [e]; exact dvd_mul_of_dvd_left dv _)
-    refine ⟨c*u,?_,?_⟩
-    · rw [Function.iterate_succ_apply',f,e,mul_assoc]
-    · simp [Normal,Nat.cast_mul,g,mul_pow,a,b,h,i]
+open Nat Cancel
+set_option maxHeartbeats 6000000
 
 theorem normal {X : ℚ} (hx : Table.Digit X) (hp : 0 < p X) :
     ∃ b c : ℕ, Writes 1 b ∧ 265 ≤ b ∧ p X = f199 b ∧
@@ -605,70 +565,5 @@ theorem same_orbit {X Y : ℚ} (hx : Table.Digit X) (hy : Table.Digit Y)
     · exact l
     · have := seed_gap wd wa hd l; omega
   exact ⟨a,i,j,ha,eq,er⟩
-
-private def f11 := ZMod.castHom (by decide : 11 ∣ M) (ZMod 11)
-private def f13 := ZMod.castHom (by decide : 13 ∣ M) (ZMod 13)
-private def f131 := ZMod.castHom (by decide : 131 ∣ M) (ZMod 131)
-
-private def Pass (b : V) : Prop :=
-  b ≠ 1 ∧ b ≠ -1 ∧ (f11 b = 0 → f13 b ^ 4 = 1 → f131 b ^ 10 = 1 → False)
-
-private instance : DecidablePred Pass := fun b => by unfold Pass; infer_instance
-
-private theorem flip {b : V} (h : Pass b) : Pass (-b) := by
-  refine ⟨by simpa [neg_eq_iff_eq_neg] using h.2.1,by simpa using h.1,?_⟩
-  simp only [map_neg,neg_eq_zero,(by decide : Even 4).neg_pow,(by decide : Even 10).neg_pow]
-  exact h.2.2
-
-private theorem check : ∀ t ∈ ts, ∀ z ∈ mag,
-    Depth.Fibre Pass ((t:V)+z) ∧ Depth.Fibre Pass ((t:V)-z) := by
-  iterate 4 all_goals apply List.forall_mem_of_halves
-  all_goals decide +kernel
-
-private theorem reject {U : ℚ} {b : V} {c : ℕ} (h : Pass b) (hb : Rep U b)
-    (nc : Normal c) (eq : U = c ∨ U*c = 1) : False := by
-  obtain ⟨one|zero,u,v⟩ := nc
-  · have e : U = 1 := by simpa [one] using eq
-    rw [e] at hb
-    exact h.1 (hb.unique (by simpa using (Rep.nat (M:=M) 1)))
-  rcases eq with e|e
-  · rw [e] at hb
-    have f := hb.unique (Rep.nat _)
-    apply h.2.2
-    · rw [f,map_natCast,zero]
-    · rwa [f,map_natCast]
-    · rwa [f,map_natCast]
-  · have p := hb.mul (Rep.nat c)
-    rw [e] at p
-    have f := congrArg f11 (p.unique (by simpa using (Rep.nat (M:=M) 1) : Rep 1 (1:V)))
-    rw [map_mul,map_natCast,zero,mul_zero,map_one] at f
-    exact (by decide : (0:ZMod 11) ≠ 1) f
-
-private theorem compare {a i j : ℕ} (ha : 265 ≤ a) (le : i ≤ j) :
-    ∃ c : ℕ, (hop^[j]) a.factorial = (hop^[i]) a.factorial * c ∧ Normal c := by
-  obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le le
-  have n : 265 ≤ a.factorial := ha.trans (Nat.self_le_factorial _)
-  have dvd := dvd_trans (by decide +kernel : M ∣ (265:ℕ).factorial) (Nat.factorial_dvd_factorial ha)
-  obtain ⟨c,e,_⟩ := factor n dvd i
-  rw [add_comm,Function.iterate_add_apply]
-  exact factor (hop_iter n (dvd_trans (by decide : 2 ∣ M) dvd) i).1
-    (by rw [e]; exact dvd_mul_of_dvd_left dvd _) _
-
-theorem same {L k s : ℕ} {Z B X Y : ℚ} (hl : 9 ≤ L) (hz : Table.Digit Z) (hb : 0 < B)
-    (sg : Table.EitherSign B ((Family.N L:ℚ)^(2^k:ℕ)) Z)
-    (hx : Table.Digit X) (hy : Table.Digit Y) (ny : 0 < Y) (e : B^(2^s:ℕ) = X/Y)
-    (py : 0 < p Y) (pe : p X = p Y) : False := by
-  obtain ⟨z,wz,cut⟩ := sg.cut hz
-  obtain ⟨b,rep,hv⟩ := Depth.rectangle ok.1 (ok.hit hl k) (test:=Pass) (fun _ => flip) check s wz cut
-  have rv := rep.pow (2^s:ℕ)
-  obtain ⟨a,i,j,ha,eq,er⟩ := same_orbit hx hy py pe
-  have nx := (div_pos_iff_of_pos_right ny).mp ((pow_pos hb (2^s:ℕ)).trans_eq e)
-  rcases le_total j i with l|l
-  · obtain ⟨c,f,g⟩ := compare ha l
-    have F : X = Y*c := by rw [eq,er,f,Nat.cast_mul]
-    exact reject hv rv g (.inl (by rw [e,F,mul_div_cancel_left₀ _ ny.ne']))
-  · obtain ⟨c,f,g⟩ := compare ha l
-    have F : Y = X*c := by rw [eq,er,f,Nat.cast_mul]
-    exact reject hv rv g (.inr (by rw [e,div_mul_eq_mul_div,← F,div_self ny.ne']))
 
 end ThreeFours.QDomain.HSet

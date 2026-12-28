@@ -44,7 +44,7 @@ Import [`Proofs.Expressions.Real.MinimumFor91.Proof`](Proof.lean) after [setting
 
 ## Checking the residue tables
 
-The [shared translation](../../../../Math/ThreeFours/README.md#one-translation-for-91-and-the-infinite-family) moves the one-four operand to the target side. [Additive](Additive.lean) verifies that 91 belongs to both shared charts. Squaring then covers every target $91^{2^k}$. The [derangement check](DerSum.lean) and [large-denominator argument](LargeDiv.lean) supply the remaining arithmetic for 91.
+The [shared translation](../../../../Math/ThreeFours/README.md#one-translation-for-91-and-the-infinite-family) moves the one-four operand to the target side. [Additive](Additive.lean) verifies that 91 belongs to both shared charts. Squaring then covers every target $91^{2^k}$. The [derangement check](DerSum.lean) supplies the certificate for 91. The [shared quotient argument](../../../../Math/ThreeFours/QuotientGeometry.lean) applies because 91 is odd, is 3 modulo 11, vanishes modulo 13 and is $-1$ modulo 23. See [why these primes work](../../../../Math/ThreeFours/README.md#why-these-primes-work) for the exact squaring periods and the role of each prime.
 
 The [additive](../../../../Math/ThreeFours/AdditiveSieve.lean) and [product](ProdRight.lean) checks use [`unordered_pairs`](../../../../Math/ThreeFours/ResidueSieve.lean). Swapping the two residues preserves their sum and product and negates their difference. The label is unchanged by negation. For 106 magnitudes, checking $106\cdot107/2=5{,}671$ pairs therefore covers both orders, including equal operands.
 

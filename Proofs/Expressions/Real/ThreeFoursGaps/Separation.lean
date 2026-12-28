@@ -1,6 +1,7 @@
 import Math.ThreeFours.AdditiveCut
 import Math.ThreeFours.DerangementSieve
 import Math.ThreeFours.PowerAxes
+import Math.ThreeFours.QuotientGeometry
 import Math.ThreeFours.Translation
 
 set_option autoImplicit false
@@ -32,67 +33,6 @@ theorem excludes {L k m s : ℕ} {Z B : ℚ} (hl : 9 ≤ L) (hz : Atom Z) (hb : 
   Der.excludes good.1 (good.hit hl k) (by decide) (image m) finite hz hb sg e
 
 end ThreeFours.QDomain.DSet
-
-/-! No final addition or subtraction can produce a target after the
-rational reduction. The bound is uniform in both root depths. -/
-namespace ThreeFours.QDomain
-local instance prime199 : Fact (Nat.Prime 199) := ⟨by norm_num⟩
-local instance prime59 : Fact (Nat.Prime 59) := ⟨by decide⟩
-
-namespace Table
-
-theorem EitherSign.pair {T Z B : ℚ} (e : EitherSign B T Z) (hz : Digit Z)
-    (ht : 0 < T) (hb : 0 < B) (pt : p T = 0) (rt : 0 < r T) :
-    0 ≤ p B ∧ (0 < p B → r B = 0) := by
-  obtain ⟨z,w,eq⟩ := e.cut hz
-  rw [abs_of_pos hb] at eq
-  have nz : T+z ≠ 0 := abs_ne_zero.mp (eq ▸ hb.ne')
-  have lv := level w
-  unfold p r at *
-  rw [eq,val_abs,val_abs]
-  have low := padicValRat.min_le_padicValRat_add (p:=199) nz
-  have h := lv.nonneg
-  refine ⟨by omega,fun big => ?_⟩
-  by_cases z0 : z = 0
-  · rw [z0,add_zero,pt] at big; omega
-  have sz : padicValRat 199 z = 0 := by
-    by_contra v
-    rw [padicValRat.add_eq_of_lt nz ht.ne' z0 (by omega)] at big
-    omega
-  have f := lv.zero sz
-  rw [padicValRat.add_eq_min nz ht.ne' z0 (by omega)]
-  omega
-
-theorem no_ratio {L k s : ℕ} {Z B X Y : ℚ} (hl : 9 ≤ L) (hz : Digit Z) (hb : 0 < B)
-    (sg : EitherSign B ((Family.N L:ℚ)^(2^k:ℕ)) Z) (hx : Digit X) (hy : Digit Y)
-    (ny : 0 < Y) (e : B^(2^s:ℕ) = X/Y) (py : 0 < p Y) : False := by
-  have nx := (div_pos_iff_of_pos_right ny).mp ((pow_pos hb (2^s:ℕ)).trans_eq e)
-  have ht : 0 < (Family.N L:ℚ)^(2^k:ℕ) :=
-    pow_pos (by exact_mod_cast (show 0 < Family.N L from lt_of_le_of_lt (Nat.zero_le _) (Family.grows L))) _
-  have pt := (show Outer (Family.N L) ((Family.N L:ℚ)^(2^k:ℕ)) from
-    ⟨k,abs_of_pos ht⟩).hit.values (family_test hl)
-  have rt : 0 < r ((Family.N L:ℚ)^(2^k:ℕ)) := by
-    unfold r
-    rw [padicValRat.pow,padicValRat.of_nat]
-    have := (family_test hl).high
-    positivity
-  obtain ⟨p0,p1⟩ := sg.pair hz ht hb pt.1 rt
-  have a : (↑(2^s:ℕ):ℤ)*p B = p X - p Y := by
-    unfold p
-    rw [← padicValRat.pow,e,padicValRat.div nx.ne' ny.ne']
-  have b : (↑(2^s:ℕ):ℤ)*r B = r X - r Y := by
-    unfold r
-    rw [← padicValRat.pow,e,padicValRat.div nx.ne' ny.ne']
-  rcases p0.eq_or_lt with h|h
-  · rw [← h,mul_zero] at a
-    exact HSet.same hl hz hb sg hx hy ny e py (by omega)
-  have u := mul_pos (by positivity : 0 < (↑(2^s:ℕ):ℤ)) h
-  have := (level hy.2).strict (level hx.2) (by omega)
-  rw [p1 h,mul_zero] at b
-  omega
-
-end Table
-end ThreeFours.QDomain
 
 /-! ## Entries of the rational shadow -/
 namespace ThreeFours.QDomain.Growth
@@ -198,9 +138,8 @@ theorem no_cut {L : ℕ} (hl : A 6 ≤ L) : ¬ Cut (Family.N L) := by
     obtain ⟨s,z,X,Y,wz,out,hx,hy,pos,d,py⟩ := high_quotient
       (Sieve.ok.hit low k) (QuotientSieve.ok.hit low k)
       (fun {_ _ _ _} => DSet.excludes low) wx wy ny eq
-    have sg := signs ((Family.N L:ℚ)^(2^k:ℕ)) z
-    rw [abs_of_nonneg (by positivity : 0 ≤ (Family.N L:ℚ)^(2^k:ℕ)),← out] at sg
-    exact no_ratio (s:=s) low (magnitude_digit wz) (abs_pos.mpr ny) sg hx hy pos d py
+    rw [← abs_abs y] at out
+    exact QuotientGeometry.excludesFamily (s:=s) (by omega) wz (abs_pos.mpr ny) out hx hy pos d py
   obtain ⟨s,u,g,e⟩ := wy
   obtain ⟨nx,ny⟩ := h.ne t
   obtain ⟨k,out⟩ := scale h t

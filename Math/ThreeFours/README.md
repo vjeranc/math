@@ -28,6 +28,9 @@
 | [SumOrbits](SumOrbits.lean) | The exceptional exponent pair when the output orbit varies |
 | [Family](Family.lean) | Target tests and the Chinese remainder construction for infinitely many gaps |
 | [ResidueCharts](ResidueCharts.lean), [ResidueSieve](ResidueSieve.lean) | Rational residues modulo composite numbers, repeated squaring and finite tests for whole families of powers |
+| [SquaringPeriods](SquaringPeriods.lean) | Exact conditions for a whole residue ring to repeat under squaring and sharpness at the translated target $T-4$ |
+| [OnePrime](OnePrime.lean) | Integer witnesses for every output residue at every prime up to 265 |
+| [QuotientGeometry](QuotientGeometry.lean), [QuotientWitnesses](QuotientWitnesses.lean) | A single obstruction to large denominators for two regions closed under squaring and a witness for each necessary prime |
 | [ScalingResidues](ScalingResidues.lean), [DerangementMasks](DerangementMasks.lean) | Products and ratios of possible residues, and the period of the signed derangement sequence |
 | [AdditiveCut](AdditiveCut.lean), [AdditiveSieve](AdditiveSieve.lean), [QuotientSieve](QuotientSieve.lean) | Translate the last sum and force its two-four part into a quotient with a positive valuation at 199 |
 | [DerangementSieve](DerangementSieve.lean), [Residues](Residues.lean) | Square residues of derangements, consequences of divisibility by 31 and the remaining tests for the infinite family |
@@ -115,8 +118,81 @@ Here $u$ is a two-four value before the last $s$ square roots. The same equation
 1. [`Sieve.remaining`](AdditiveSieve.lean) rules out a literal, factorial, sum, product or power. Its chart uses $4,11,13,19,31,37,43,61$ as coprime factors. The two orbits together give 26 target residues. The inner check uses $j=2$.
 2. [`Der.excludes`](DerangementSieve.lean) rules out a derangement using a separate certificate for each target set. A nontrivial square derangement must be 9 modulo 16. The same proof of this restriction serves both certificates.
 3. For $|u|=X/Y$, the [quotient chart](QuotientSieve.lean) uses $2,7,31,61,73,127,131,97$ and $j=5$. If $Y$ is nonzero modulo 31 the certificate finds $c$ with $Yc=g$, where $g$ is 854 or 1834. Then $Xc=g|u|$ would have two incompatible labels. Thus $Y$ vanishes modulo 31, and [`Growth.high`](Residues.lean) gives $v_{199}(Y)>0$ for this one-four denominator.
+4. [`QuotientGeometry.excludes`](QuotientGeometry.lean) now rules out that last quotient for both proofs. It works for all $k,s$ and every target in either of the regions described below.
 
-The [91 proof](../../Proofs/Expressions/Real/MinimumFor91/LargeDiv.lean) and [family proof](../../Proofs/Expressions/Real/ThreeFoursGaps/Separation.lean) finish the quotient case separately. The reduction needs the two residue memberships and the derangement obstruction for the chosen target. It places no bound on $k$ or $s$.
+## Why these primes work
+
+### What a single prime can see
+
+For **every prime** $p\le265$ and every residue $r$, [`OnePrime.onto`](OnePrime.lean) constructs an integer congruent to $r$ using two fours. It suffices to add two signed one-four integers, each obtained from one of eleven seeds by at most four applications of the derangement operation $D$. Lean checks coverage and lifts each modular calculation to an actual expression. Adding a sufficiently large one-four factorial divisible by $p$ gives [`OnePrime.unbounded`](OnePrime.lean).
+
+$$\forall L\ \exists n>L,\qquad \mathrm{Writes}(3,n)\ \land\ n\equiv r\pmod p.$$
+
+For example, even for the missing number 91 each prime separately sees arbitrarily large possible outputs congruent to 91. The witness may change with the prime. A joint modulus forces the **same expression** to supply every coordinate. A test on an internal operand can also impose constraints invisible in the final residue.
+
+### Exact periods of the two remaining charts
+
+Write $S(x)=x^2$. For a prime $q$ and $d>0$, [`wrap_prime_iff`](SquaringPeriods.lean) proves
+
+$$S^{j+d}=S^j\text{ on }\mathbb F_q
+\quad\Longleftrightarrow\quad q-1\mid 2^j(2^d-1).$$
+
+Zero is fixed. For nonzero residues, sufficiency follows from Fermat's theorem and necessity by taking a generator of the multiplicative group. The Chinese remainder theorem combines all prime factors. A factor 4 needs one initial squaring, after which every residue is 0 or 1.
+
+Let $E$ be the least common multiple of the orders of the component unit groups. Writing $E=2^a b$ with $b$ odd, the exact condition becomes $j\ge a$ and $\operatorname{ord}_b(2)\mid d$. This gives a way to choose prime factors for an intended window. For period 12 the odd part of each $q-1$ must divide $4095=2^{12}-1$. The residue tests still have to separate the two sides of the equation.
+
+| Chart | $E$ | Least start $j$ | Least period $d$ | Distinct points before the first repeat at $T-4$ |
+|---|---|---|---|---|
+| [Additive](AdditiveSieve.lean) | $2^2\cdot315$ | 2 | 12 | 14 |
+| [Quotient](QuotientSieve.lean) | $2^5\cdot4095$ | 5 | 12 | 17 |
+
+The same bounds are sharp for one actual input to each chart. For **both** $T=91$ and $T=N(L)$, [`additive_shift_iff` and `quotient_shift_iff`](SquaringPeriods.lean) prove that $S^{j+d}(T-4)=S^j(T-4)$ holds exactly for the starts and positive periods specified above. For instance, $91-4=87$ has orders 96 and 130 modulo 97 and 131. Their least common multiple $6240=2^5\cdot195$ already forces the full quotient window. This sharpness concerns equality of residues. Checking a coarser property can take less work.
+
+### Avoiding the depth table for large denominators
+
+Let $B=|T+z|>0$ with $z$ a signed rational one-four value. Suppose $B^{2^s}=X/Y$ with $X,Y$ positive rational one-four values and $v_{199}(Y)>0$. Then $v_{199}(X)\ge v_{199}(Y)$. [`HSet.normal`](Residues.lean) places both operands on orbits starting at factorials and advancing by $H(t)=D(D(t))$.
+
+For a large even $t$ on such an orbit, [`Cancel.multiplier`](Unary.lean) gives $H(t)=tw$. Whenever $2q\mid t$,
+
+$$w\equiv u_q(u_q+1)\pmod q,\qquad u_q=D(2q-1)\bmod q.$$
+
+The multiplier is even. At $q=7,11,13,23$ its residues are $2,0,-1,6$ respectively. These facts persist in a useful form under multiplication.
+
+- **Same factorial seed.** The ratio is a product of consecutive multipliers or its reciprocal. An empty product gives $B=1$. A nonempty product vanishes modulo 2 and 11, is nonzero modulo 7 and has fourth power 1 modulo 13. The reciprocal case would give $0=1$ modulo 11.
+- **Different seeds.** Valuation orders the seeds. Their spacing forces the larger factorial divided by the smaller to vanish modulo both 13 and 23. The multiplier on the smaller side stays invertible at those primes, so $B$ would vanish at both.
+
+Why does the fourth-power condition descend to $B$ at every depth? If $q-1=ed$ with $d$ odd, [`dyadic_subgroup`](QuotientGeometry.lean) proves
+
+$$(x^{2^s})^e=1\quad\Longleftrightarrow\quad x^e=1\quad\text{in }\mathbb F_q.$$
+
+Indeed the order of $x^e$ must divide both $d$ and $2^s$. At 13 we have $12=4\cdot3$. The earlier choices $78=26\cdot3$ at 79 and $130=10\cdot13$ at 131 used the same principle. The smaller primes suffice together for this branch.
+
+[The proof](QuotientGeometry.lean) checks a single list of **35 one-four magnitudes** modulo $2\cdot7\cdot11\cdot13\cdot23=46046$, with both signs. The resulting implications about $z$ exclude the conditions above for any $T$ in either region.
+
+- `OddTarget` consists of odd $T$ with $T\not\equiv0,\pm1\pmod{11}$, $T\equiv0\pmod{13}$ and $T\equiv\pm1\pmod{23}$. It contains 91 and is closed under squaring.
+- `EvenTarget` consists of even $T\equiv1\pmod{23}$ whose residues modulo $(7,13,11)$ have the form $(2,9,r)$ with $r\in\{5,9\}$ or $(4,3,r)$ with $r\in\{3,4\}$. Squaring exchanges the two forms. For $L>0$, $N(L)$ starts at $(2,9,5)$.
+
+For example, in the odd region an even $B$ vanishing modulo 11 forces $z$ to be odd and $z\not\equiv0,\pm1\pmod{11}$. The one-four check then gives $z^4\ne1$ modulo 13. Since $13\mid T$, this also gives $B^4\ne1$ there.
+
+The region theorem excludes this quotient branch only. The full proofs still use the earlier finite tests, including their separate derangement certificates.
+
+### Can any of the five primes be dropped?
+
+Let $M=46046$. [`avoids`](QuotientGeometry.lean) separates translated targets from the residues still compatible with the multiplier conditions. [`no_proper_projection`](QuotientWitnesses.lean) proves that for any $L>0$, **no predicate** on residues modulo a proper divisor of $M$ can make this same separation for 91 and $N(L)$ together.
+
+Each row below gives a genuine translation $a$ and a competing residue $b$ with $a\equiv b\pmod{M/q}$. In the first three rows, $b$ meets the necessary conditions for a nonempty product of multipliers. In the last two it vanishes modulo 13 and 23.
+
+| Omitted prime $q$ | Translation $a$ | $a\bmod M$ | Competing $b$ |
+|---|---|---|---|
+| 2 | $91^8-720$ | 20119 | 43142 |
+| 7 | $N(L)^8-4$ | 1078 | 7656 |
+| 11 | $91-1$ | 90 | 29392 |
+| 13 | $91+1$ | 92 | 7176 |
+| 23 | $91+0$ | 91 | 2093 |
+
+For example, $90$ is even, nonzero modulo 7 and has fourth power 1 modulo 13. Only the test modulo 11 distinguishes it from the candidate 29392. The translation by 720 is legal since $3=\sqrt{D(4)}$ and $720=(3!)!$.
+
+This proves minimality under divisibility for these two sets of residues. The competing points need only satisfy the local conditions. A stronger condition on actual quotients or another choice of primes could lead to a smaller certificate.
 
 ## Additional geometric results
 
