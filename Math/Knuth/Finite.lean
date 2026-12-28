@@ -178,4 +178,3 @@ theorem dyadic (hf : FinitePhases) {x : ℝ} (hx : x ∈ phases) :
 
 end
 end Knuth
-

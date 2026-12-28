@@ -107,4 +107,3 @@ theorem branching (start : P.Nonempty) (inv : Invariant E) (av : Available P E c
 
 end
 end Knuth
-

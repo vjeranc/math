@@ -8,9 +8,9 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
 
 /-!
-The endpoint calculation from §5 of TwoMoments.tex.
+Endpoint coordinates for a sequence of moves on the two-dimensional torus.
 Real lifts are normalized by Int.fract at each move. We track the
-integer carries explicitly. Logarithms in the paper have base two.
+integer carries explicitly.
 -/
 namespace Knuth
 open Finset
@@ -264,4 +264,3 @@ theorem recover_bit {E : Set ℝ} {d i r m : ℕ} {bad : ℝ → Prop}
 
 end
 end Knuth
-

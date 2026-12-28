@@ -105,4 +105,3 @@ theorem cancelling_sequences {b : ℝ} (hb : 0 < b) (c : ℕ → ℝ) (d : ℕ) 
 
 end
 end Knuth
-

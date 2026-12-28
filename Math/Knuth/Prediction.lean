@@ -188,4 +188,3 @@ theorem count_bad (hw : W.card ≤ 2^B) (r n : ℕ) {i : ℕ} (hi : n ≤ i) (L 
 
 end
 end Knuth
-

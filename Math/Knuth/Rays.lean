@@ -153,4 +153,3 @@ theorem ray_magnitudes {t a : ℝ} {p : ℕ} (ha : a ≠ 0) (hp : 0 < p)
 
 end
 end Knuth
-

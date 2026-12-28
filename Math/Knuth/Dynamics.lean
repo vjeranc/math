@@ -165,4 +165,3 @@ theorem no_sparse_walk (start : P.Nonempty) (av : Available P E c)
 
 end
 end Knuth
-

@@ -186,4 +186,3 @@ theorem unit_increments (nr : NoRay) : increments ⊆ Ico (0:ℝ) 1 := by
 
 end
 end Knuth
-

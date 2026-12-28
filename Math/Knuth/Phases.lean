@@ -117,4 +117,3 @@ theorem universal_of_full (full : phases = Set.univ) :
 
 end
 end Knuth
-

@@ -93,4 +93,3 @@ theorem resolution (h : Large d k) (lo : depth k ≤ i) (hi : i < depth (k+1)) :
 
 end
 end Knuth
-

@@ -141,4 +141,3 @@ theorem reachable_growth (N : ℕ) :
 
 end
 end Knuth
-

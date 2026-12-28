@@ -194,4 +194,3 @@ theorem choices (inv : Invariant E) (av : Available P E c) (hl : Large d l)
 
 end
 end Knuth
-

@@ -190,4 +190,3 @@ theorem no_ray (pb : PrefixBound) : NoRay := by
 
 end
 end Knuth
-

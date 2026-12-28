@@ -145,4 +145,3 @@ theorem transfer {t : ℕ → ℝ} {k : ℕ → ℕ} {a : ℕ → ℤ} {x y : �
 
 end
 end Knuth
-

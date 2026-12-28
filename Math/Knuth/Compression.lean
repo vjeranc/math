@@ -173,4 +173,3 @@ theorem finite_contradiction (margin : Margin E d) (inv : Invariant E)
 
 end
 end Knuth
-

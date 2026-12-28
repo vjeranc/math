@@ -5,7 +5,7 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
 
 /-!
-Local copy of the reachability and integer-root lemmas from one-four/OneFour.lean.
+Reachability and integer square roots.
 The definition below is copied from the Left to Solve statement credited to @lwcfr.
 https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a242465.lean
 No conjecture is imported as a theorem.

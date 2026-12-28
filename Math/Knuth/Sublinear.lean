@@ -80,4 +80,3 @@ theorem finite_sublinear (h : phases ≠ Set.univ) : Sublinear := by
 
 end
 end Knuth.Box
-

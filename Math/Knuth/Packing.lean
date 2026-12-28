@@ -6,7 +6,7 @@ namespace Knuth
 open Real Set
 noncomputable section
 
-/-- An integer version of a single exponent in the appendix. -/
+/-- A bound on the number of cells meeting the phase set in [0, 6]. -/
 def PrefixBound : Prop := ∃ m₀ : ℕ, ∀ m ≥ m₀, ∃ s : Finset ℤ,
   (Nat.log 2 s.card)^32 ≤ m ∧ ∀ x ∈ phases ∩ Icc 0 6, cell m x ∈ s
 
@@ -185,4 +185,3 @@ theorem phase_contradiction (inf : (phases ∩ Icc 0 1).Infinite)
 
 end
 end Knuth
-

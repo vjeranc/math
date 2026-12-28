@@ -230,4 +230,3 @@ theorem one_four_of_prefix (sparse : phases ≠ univ → PrefixBound) :
 
 end
 end Knuth
-

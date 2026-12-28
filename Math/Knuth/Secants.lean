@@ -193,4 +193,3 @@ theorem transport : Available states increments offset := by
 
 end
 end Knuth
-
