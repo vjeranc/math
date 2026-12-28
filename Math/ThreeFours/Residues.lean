@@ -1,3 +1,4 @@
+import Math.Shared.FiniteChecks
 import Math.ThreeFours.Family
 
 set_option autoImplicit false
@@ -410,7 +411,9 @@ def Pass (x : R) : Prop := side x = true
 instance : DecidablePred Pass := fun x => by unfold Pass; infer_instance
 
 theorem left : ∀ t ∈ atlas.ts, ∀ z ∈ atlas.mag,
-    Fibre Pass ((t:R)+z) ∧ Fibre Pass ((t:R)-z) := by decide +kernel
+    Fibre Pass ((t:R)+z) ∧ Fibre Pass ((t:R)-z) := by
+  iterate 4 all_goals apply List.forall_mem_of_halves
+  all_goals decide +kernel
 
 variable {x y : ℚ}
 theorem unsigned (w : Atom x) : ∃ t ∈ mag, Rep |x| (t:R) := ok.1.digit w
@@ -1239,7 +1242,9 @@ private theorem flip {b : V} (h : Pass b) : Pass (-b) := by
   exact h.2.2
 
 private theorem check : ∀ t ∈ ts, ∀ z ∈ mag,
-    Depth.Fibre Pass ((t:V)+z) ∧ Depth.Fibre Pass ((t:V)-z) := by decide +kernel
+    Depth.Fibre Pass ((t:V)+z) ∧ Depth.Fibre Pass ((t:V)-z) := by
+  iterate 4 all_goals apply List.forall_mem_of_halves
+  all_goals decide +kernel
 
 private theorem reject {U : ℚ} {b : V} {c : ℕ} (h : Pass b) (hb : Rep U b)
     (nc : Normal c) (eq : U = c ∨ U*c = 1) : False := by

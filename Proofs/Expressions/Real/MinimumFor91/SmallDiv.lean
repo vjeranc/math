@@ -1,3 +1,4 @@
+import Math.Shared.FiniteChecks
 import Proofs.Expressions.Real.MinimumFor91.Residues
 
 namespace ThreeFours.NinetyOne.SmallDiv
@@ -13,7 +14,6 @@ abbrev M := atlas.M
 abbrev V := ZMod M
 abbrev mag := atlas.mag
 abbrev ts := atlas.ts
-
 
 /-! Each denominator y which is a unit at 31 is assigned c and g with
 y*c = g modulo M. This turns the division into a residue test on c*x. -/
@@ -43,7 +43,9 @@ theorem side_neg (g : ℕ) (x : V) : side g (-x) = side g x := by
   rw [side,neg_neg,min_comm,side]
 
 theorem right : ∀ a ∈ cert, a.2.1 ∈ gains ∧ (a.1:V)*a.2.2 = a.2.1 ∧
-    ∀ x ∈ mag, side a.2.1 ((x:V)*a.2.2) = false := by decide +kernel
+    ∀ x ∈ mag, side a.2.1 ((x:V)*a.2.2) = false := by
+  iterate 2 all_goals apply List.forall_mem_of_halves
+  all_goals decide +kernel
 
 theorem cover : ∀ y ∈ mag, y%31 ≠ 0 → y ∈ cert.map Prod.fst := by decide +kernel
 
@@ -76,27 +78,11 @@ set_option Elab.async false
 private def Check (t : ℕ) := ∀ a ∈ mag, Good ((t:V)+a) ∧ Good ((t:V)-a)
 private instance (t : ℕ) : Decidable (Check t) := by unfold Check; infer_instance
 
-
-private theorem c0 : Check 22538592262056325 := by decide +kernel
-private theorem c1 : Check 190346416584846795 := by decide +kernel
-private theorem c2 : Check 3577843285102177 := by decide +kernel
-private theorem c3 : Check 165186176466854361 := by decide +kernel
-private theorem c4 : Check 287000236961568585 := by decide +kernel
-private theorem c5 : Check 414421041546540301 := by decide +kernel
-private theorem c6 : Check 336164650475175613 := by decide +kernel
-private theorem c7 : Check 159740785034581569 := by decide +kernel
-private theorem c8 : Check 188955069233513037 := by decide +kernel
-private theorem c9 : Check 105063938169568651 := by decide +kernel
-private theorem c10 : Check 312241280302115255 := by decide +kernel
-private theorem c11 : Check 4702525276151521 := by decide +kernel
-private theorem c12 : Check 68574961 := by decide +kernel
-private theorem c13 : Check 8281 := by decide +kernel
-private theorem c14 : Check 91 := by decide +kernel
 theorem left : ∀ t ∈ ts, ∀ a ∈ mag, Good ((t:V)+a) ∧ Good ((t:V)-a) := by
   change ∀ t ∈ ts, Check t
-  simp only [ts,atlas,List.forall_mem_cons,List.not_mem_nil,false_implies,implies_true,and_true]
-  exact ⟨c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12,c13,c14⟩
-
+  simp only [ts, atlas, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
+  repeat' apply And.intro
+  all_goals decide +kernel
 
 theorem vanishes {k s : ℕ} {Z B X Y : ℚ} (hz : Atom Z)
     (sg : |B| = |(91:ℚ)^(2^k:ℕ) + Z|) (hx : Table.Digit X) (hy : Table.Digit Y)
@@ -126,6 +112,5 @@ theorem vanishes {k s : ℕ} {Z B X Y : ℚ} (hz : Atom Z)
     rw [rx.unique r,mul_assoc,eq]
   rw [aux hb,h g hg] at hh
   contradiction
-
 
 end ThreeFours.NinetyOne.SmallDiv

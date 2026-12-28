@@ -1,6 +1,7 @@
 import Math.Shared.CollatzStaircase
 import Math.Shared.Derangements
 import Math.Shared.FactorialRatio
+import Math.Shared.FiniteChecks
 import Math.Shared.Graded
 import Math.Shared.NaturalExpressions
 import Math.Shared.Projection

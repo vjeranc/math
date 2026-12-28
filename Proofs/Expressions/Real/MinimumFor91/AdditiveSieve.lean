@@ -65,8 +65,17 @@ theorem fact_right : ∀ a : Fin 74, side ((a.val.factorial : ℕ):R) = false :=
 def Pass (x : R) : Prop := side x = true
 instance : DecidablePred Pass := fun x => by unfold Pass; infer_instance
 
+-- Check one target residue per kernel call so the reductions for all
+-- fourteen rows do not have to be kept in memory at the same time.
+private abbrev TargetRow (t : ℕ) : Prop :=
+  ∀ z ∈ atlas.mag, Fibre Pass ((t:R)+z) ∧ Fibre Pass ((t:R)-z)
+
 theorem left : ∀ t ∈ atlas.ts, ∀ z ∈ atlas.mag,
-    Fibre Pass ((t:R)+z) ∧ Fibre Pass ((t:R)-z) := by decide +kernel
+    Fibre Pass ((t:R)+z) ∧ Fibre Pass ((t:R)-z) := by
+  change ∀ t ∈ atlas.ts, TargetRow t
+  simp only [atlas, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
+  repeat' apply And.intro
+  all_goals decide +kernel
 
 variable {x y : ℚ}
 theorem unsigned (w : Atom x) : ∃ t ∈ mag, Rep |x| (t:R) := ok.1.digit w

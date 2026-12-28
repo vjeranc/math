@@ -1,3 +1,4 @@
+import Math.Shared.FiniteChecks
 import Proofs.Expressions.Real.MinimumFor91.LowDiv
 
 namespace ThreeFours.NinetyOne.Orbit
@@ -101,7 +102,8 @@ private def Check (t : ℕ) (u : V) := Pass ((t:V)*u)
 private instance (t : ℕ) : DecidablePred (Check t) := fun b => by unfold Check; infer_instance
 
 private theorem check : ∀ t ∈ ts ++ ti, ∀ z ∈ zs, Depth.Fibre (Check t) (z:V) := by
-  decide +kernel
+  iterate 2 all_goals apply List.forall_mem_of_halves
+  all_goals decide +kernel
 
 private theorem reject {U : ℚ} {b : V} {c : ℕ} (h : Pass b) (hb : Rep U b)
     (nc : Normal c) (eq : U = c ∨ U*c = 1) : False := by

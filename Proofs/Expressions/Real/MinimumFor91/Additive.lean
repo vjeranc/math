@@ -1,5 +1,5 @@
 import Math.ThreeFours.SingleDigit
-import Proofs.Expressions.Real.MinimumFor91.Simple
+import Proofs.Expressions.Real.MinimumFor91.AdditiveSieve
 import Proofs.Expressions.Real.MinimumFor91.LargeDiv
 import Proofs.Expressions.Real.MinimumFor91.SmallDiv
 import Proofs.Expressions.Real.MinimumFor91.DerSum

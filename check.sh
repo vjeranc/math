@@ -48,7 +48,8 @@ if [[ ${1:-} == --smoke ]]; then
     # Keep the shared VPS on the small Mathlib dependency graph.
     lake exe cache get Mathlib.Algebra.Group.Hom.Defs Mathlib.Algebra.Group.Nat.Defs \
         Mathlib.Data.Nat.Basic Mathlib.Order.Bounds.Basic Mathlib.Tactic.Eval
-    lake build Math.Shared.Graded Math.Shared.Minima Math.Shared.CollatzStaircase.Construction
+    lake build Math.Shared.Graded Math.Shared.Minima Math.Shared.FiniteChecks \
+        Math.Shared.CollatzStaircase.Construction
     lake env lean scripts/Smoke.lean
     exit 0
 fi

@@ -35,3 +35,11 @@ open ThreeFours.NinetyOne
 ```
 
 Import [`Proofs.Expressions.Real.MinimumFor91.Proof`](Proof.lean) after [setting up the project](../../../../README.md#checking-the-proofs). The related [4 and 7 price formula](../../Natural/LiteralPrices91/README.md) uses a different grammar. See also the [comparison across grammars](../../CompareGrammars91/README.md).
+
+## Checking the residue tables
+
+A residue table is a finite list of obligations. For example, [the additive sieve](AdditiveSieve.lean) must check every one of 14 possible target residues against every candidate one-four magnitude, for both signs. The theorem `Simple.left` splits the outer list into rows. Each call to `decide +kernel` checks a single row, so Lean can release intermediate reductions before starting the next one.
+
+The [product](ProdCheck.lean) and [division](LowDiv.lean) checks use the same method. Lean reads the target values from the lists computed for each modulus. A change to a list changes the obligations automatically.
+
+For larger tables, the shared lemma [`List.forall_mem_of_halves`](../../../../Math/Shared/FiniteChecks.lean) splits the rows into two consecutive groups. The [joint radical check](SharedRadicalResidues.lean) applies it twice, giving four smaller checks. The proof that the halves concatenate to the original list ensures every row is covered, including the middle row of an odd-length list.

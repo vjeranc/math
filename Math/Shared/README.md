@@ -4,6 +4,7 @@ Import [`Math.Shared`](../Shared.lean) for the full library, or import a module 
 
 | Module | What it provides | Used in |
 |---|---|---|
+| [FiniteChecks](FiniteChecks.lean) | Split a list into halves for independent kernel checks | [Three-four residue filters](../ThreeFours/Residues.lean), [certificates for 91](../../Proofs/Expressions/Real/MinimumFor91/README.md#checking-the-residue-tables) |
 | [Minima](Minima.lean) | Least attainable costs, transfer of lower bounds, restriction to a subgrammar | [91](../../Proofs/Expressions/Real/MinimumFor91/Cost.lean), [digit alphabets](../Digits/Basis.lean), [certified minima](../../Proofs/Expressions/Real/MinimumTable/BatchMinima.lean) |
 | [Realization](NaturalExpressions/Realization.lean) | Lift natural trees to real expressions by checking only their leaves | [Comparing costs for 91](../../Proofs/Expressions/CompareGrammars91/README.md) |
 | [Graded](Graded.lean) | Expression trees over any additive resource, maps between cost systems and a separation criterion for lower bounds | [Decimal digits](../Decimal/README.md), [halfway test](Trees/Center.lean) |

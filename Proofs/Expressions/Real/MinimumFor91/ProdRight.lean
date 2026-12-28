@@ -1,3 +1,4 @@
+import Math.Shared.FiniteChecks
 import Proofs.Expressions.Real.MinimumFor91.ProdCheck
 
 namespace ThreeFours.NinetyOne.Low
@@ -10,13 +11,10 @@ set_option Elab.async false
 def label (x : V) := tag (min x.val (-x).val)
 theorem label_neg (x : V) : label (-x) = label x := by rw [label,neg_neg,min_comm,label]
 
-private theorem sums : ∀ a ∈ mag, ∀ b ∈ mag, label ((a:R)+b) = false := by decide +kernel
-private theorem differences : ∀ a ∈ mag, ∀ b ∈ mag, label ((a:R)-b) = false := by decide +kernel
-private theorem products : ∀ a ∈ mag, ∀ b ∈ mag, label ((a:R)*b) = false := by decide +kernel
-
 theorem right : ∀ a ∈ mag, ∀ b ∈ mag,
-    label ((a:R)+b) = false ∧ label ((a:R)-b) = false ∧ label ((a:R)*b) = false :=
-  fun a h b g => ⟨sums a h b g,differences a h b g,products a h b g⟩
+    label ((a:R)+b) = false ∧ label ((a:R)-b) = false ∧ label ((a:R)*b) = false := by
+  iterate 3 all_goals apply List.forall_mem_of_halves
+  all_goals decide +kernel
 
 theorem units : ∀ a ∈ mag, Nat.Coprime a M → ∃ d ∈ zi, (a:R)*d = 1 := by
   decide +kernel
@@ -49,7 +47,8 @@ theorem Mark.of_abs {c : Bool} (h : Mark x c) (e : |y| = |x|) : Mark y c := by
   exact ⟨-a,u.neg,by rw [label_neg,v]⟩
 
 private theorem table : ∀ a ∈ bases, ∀ n ∈ reps, label (fast a 17 n) = false := by
-  decide +kernel
+  iterate 2 all_goals apply List.forall_mem_of_halves
+  all_goals decide +kernel
 
 private theorem fractions : ∀ a ∈ bases, small ((a:R)^2) = true ∧ small ((a:R)^4) = true := by
   decide +kernel

@@ -1,3 +1,4 @@
+import Math.Shared.FiniteChecks
 import Proofs.Expressions.Real.MinimumFor91.RadicalCertificates.Mod31
 import Proofs.Expressions.Real.MinimumFor91.RadicalCertificates.Mod43
 import Proofs.Expressions.Real.MinimumFor91.RadicalCertificates.Mod127
@@ -27,7 +28,9 @@ def mask (x y : ℕ) :=
   pick P37.table (x%37) (y%37) &&&
   pick P101.table (x%101) (y%101)
 
-theorem joint_residue_mask_eq_zero : ∀ x ∈ mag, ∀ y ∈ mag, mask x y = 0 := by decide +kernel
+theorem joint_residue_mask_eq_zero : ∀ x ∈ mag, ∀ y ∈ mag, mask x y = 0 := by
+  iterate 2 all_goals apply List.forall_mem_of_halves
+  all_goals decide +kernel
 
 alias empty := joint_residue_mask_eq_zero
 

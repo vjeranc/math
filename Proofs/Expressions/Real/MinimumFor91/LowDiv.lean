@@ -1,3 +1,4 @@
+import Math.Shared.FiniteChecks
 import Proofs.Expressions.Real.MinimumFor91.Finite
 
 namespace ThreeFours.NinetyOne.Low.Division
@@ -27,49 +28,23 @@ def tag (x : ℕ) : Bool :=
 
 def side (g : ℕ) (x : V) : Bool := tag (M*g + x.val)
 theorem right : ∀ a ∈ cert, a.2.1 ∈ gains ∧ (a.1:V)*a.2.2 = a.2.1 ∧
-    ∀ x ∈ mag, side a.2.1 ((x:V)*a.2.2) = false := by decide +kernel
+    ∀ x ∈ mag, side a.2.1 ((x:V)*a.2.2) = false := by
+  iterate 2 all_goals apply List.forall_mem_of_halves
+  all_goals decide +kernel
 
 theorem cover : ∀ y ∈ mag, y%31 ≠ 0 → y ∈ cert.map Prod.fst := by decide +kernel
 
 def Pass (b : V) : Prop := ∀ g ∈ gains, side g (b*(g:V)) = true
 instance : DecidablePred Pass := fun b => by unfold Pass; infer_instance
 
-
 def test (t : ℕ) := ∀ z ∈ zs, Word Pass t z
 instance (t : ℕ) : Decidable (test t) := by unfold test; infer_instance
 
-private theorem test0 : test 7162145589473 := by decide +kernel
-private theorem test1 : test 3514956190455 := by decide +kernel
-private theorem test2 : test 2119277243651 := by decide +kernel
-private theorem test3 : test 3220429820505 := by decide +kernel
-private theorem test4 : test 612530638695 := by decide +kernel
-private theorem test5 : test 6349363878377 := by decide +kernel
-private theorem test6 : test 4828227614443 := by decide +kernel
-private theorem test7 : test 4306154826495 := by decide +kernel
-private theorem test8 : test 1161873793463 := by decide +kernel
-private theorem test9 : test 3544933362505 := by decide +kernel
-private theorem test10 : test 3578198009355 := by decide +kernel
-private theorem test11 : test 68574961 := by decide +kernel
-private theorem test12 : test 8281 := by decide +kernel
-private theorem test13 : test 91 := by decide +kernel
-private theorem test14 : test 2980530954769 := by decide +kernel
-private theorem test15 : test 4559222563461 := by decide +kernel
-private theorem test16 : test 4877283684347 := by decide +kernel
-private theorem test17 : test 1498149491607 := by decide +kernel
-private theorem test18 : test 1070786636625 := by decide +kernel
-private theorem test19 : test 6076515503821 := by decide +kernel
-private theorem test20 : test 7111461044429 := by decide +kernel
-private theorem test21 : test 653202928729 := by decide +kernel
-private theorem test22 : test 4037675019905 := by decide +kernel
-private theorem test23 : test 4288466948299 := by decide +kernel
-private theorem test24 : test 7209980646757 := by decide +kernel
-private theorem test25 : test 2003140542383 := by decide +kernel
-private theorem test26 : test 6496846552045 := by decide +kernel
-private theorem test27 : test 6585094943135 := by decide +kernel
-
 theorem test_all : ∀ t ∈ ts ++ ti, test t := by
-  simp only [ts,ti,c,List.cons_append,List.nil_append,List.forall_mem_cons,List.not_mem_nil,false_implies,implies_true,and_true]
-  exact ⟨test0,test1,test2,test3,test4,test5,test6,test7,test8,test9,test10,test11,test12,test13,test14,test15,test16,test17,test18,test19,test20,test21,test22,test23,test24,test25,test26,test27⟩
+  simp only [ts, ti, c, List.cons_append, List.nil_append,
+    List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
+  repeat' apply And.intro
+  all_goals decide +kernel
 
 theorem large {Z X Y : ℚ} (w : Digit Z) (l : p Z ≤ 0) (hx : Digit X) (hy : Digit Y)
     (e : Stretch Z (X/Y)) : 0 < p Y := by
