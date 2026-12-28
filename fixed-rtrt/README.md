@@ -1,4 +1,6 @@
 # fixed-rtrt
+**Open problem.** The classification still depends on the A-orbit no-return conjecture. See [proof status](STATUS.md) for the precise remaining statement.
+
 
 ## Introduction
 
