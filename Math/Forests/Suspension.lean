@@ -1,6 +1,14 @@
-import M2.Tree
+import Math.Forests.Tree
 
-namespace Primitive
+/-!
+# Suspension of ordered forests
+
+Suspending a forest appends a leaf to it and recursively to every child list.
+The operation is injective. After `r` suspensions, applying `rList ∘ tList`
+a total of `3^r` times corresponds to `2^r` applications before suspension.
+-/
+
+namespace Forests
 namespace Tree
 
 mutual
@@ -31,11 +39,11 @@ def suspendIter : Nat → List Tree → List Tree
   | 0, ts => ts
   | n + 1, ts => suspendList (suspendIter n ts)
 
-def wList (ts : List Tree) : List Tree :=
-  rList (tList ts)
+/-- Alias for the forest operator in the suspension identities. -/
+abbrev wList := W
 
 def wListIter (n : Nat) : List Tree → List Tree :=
-  Nat.iterate wList n
+  Nat.iterate W n
 
 @[simp] theorem suspendTree_node (ts : List Tree) :
     suspendTree (.node ts) = .node (suspendList ts) := rfl
@@ -68,15 +76,15 @@ def wListIter (n : Nat) : List Tree → List Tree :=
     suspendIter (n + 1) ts = suspendList (suspendIter n ts) := rfl
 
 @[simp] theorem wList_nil :
-    wList [] = [] := by
-  simp [wList]
+    W [] = [] := by
+  simp [W]
 
 @[simp] theorem wList_cons_node (cs ts : List Tree) :
-    wList (.node cs :: ts) = wList cs ++ [.node (wList ts)] := by
-  simp [wList, rList, tList]
+    W (.node cs :: ts) = W cs ++ [.node (W ts)] := by
+  simp [W, rList, tList]
 
 @[simp] theorem wList_cons_leaf (ts : List Tree) :
-    wList (leaf :: ts) = [.node (wList ts)] := by
+    W (leaf :: ts) = [.node (W ts)] := by
   simp [leaf]
 
 @[simp] theorem suspendBody_append (xs ys : List Tree) :
@@ -217,42 +225,42 @@ theorem rList_leftSuspendList_right (ts : List Tree) :
   simp [leftSuspendList, suspendList, rList, rList_leftSuspendBody_right, leaf]
 
 theorem w_suspendList_left (ts : List Tree) :
-    wList (suspendList ts) = leftSuspendList (wList ts) := by
-  rw [wList, tList_suspendList, rList_suspendList_left]
+    W (suspendList ts) = leftSuspendList (W ts) := by
+  rw [W, tList_suspendList, rList_suspendList_left]
   rfl
 
 mutual
   theorem w_leftSuspendBody_tList (ts : List Tree) :
-      wList (leftSuspendBody ts) = tList (leftSuspendBody (tList ts)) := by
+      W (leftSuspendBody ts) = tList (leftSuspendBody (tList ts)) := by
     cases ts with
     | nil =>
-        simp [leftSuspendBody, wList]
+        simp [leftSuspendBody, W]
     | cons t ts =>
         cases t with
         | node cs =>
             have hcs := w_leftSuspendBody_tList cs
             have hts := w_leftSuspendBody_tList ts
-            simpa [leftSuspendBody, leftSuspendList, wList, tList, rList, leaf]
+            simpa [leftSuspendBody, leftSuspendList, W, tList, rList, leaf]
               using And.intro hcs hts
 
   theorem w_leftSuspendList_tList (ts : List Tree) :
-      wList (leftSuspendList ts) = tList (leftSuspendList (tList ts)) := by
+      W (leftSuspendList ts) = tList (leftSuspendList (tList ts)) := by
     simp [leftSuspendList, w_leftSuspendBody_tList, tList, leaf]
 end
 
 theorem w2_leftSuspendList (ts : List Tree) :
-    wList (wList (leftSuspendList ts)) = suspendList (wList ts) := by
+    W (W (leftSuspendList ts)) = suspendList (W ts) := by
   rw [w_leftSuspendList_tList]
-  change rList (tList (tList (leftSuspendList (tList ts)))) = suspendList (wList ts)
+  change rList (tList (tList (leftSuspendList (tList ts)))) = suspendList (W ts)
   rw [tList_involutive]
   rw [rList_leftSuspendList_right]
   rfl
 
 theorem w3_suspendList (ts : List Tree) :
-    wList (wList (wList (suspendList ts))) =
-      suspendList (wList (wList ts)) := by
+    W (W (W (suspendList ts))) =
+      suspendList (W (W ts)) := by
   rw [w_suspendList_left]
-  exact w2_leftSuspendList (wList ts)
+  exact w2_leftSuspendList (W ts)
 
 theorem wListIter_three_suspendList (ts : List Tree) :
     wListIter 3 (suspendList ts) = suspendList (wListIter 2 ts) := by
@@ -308,4 +316,4 @@ theorem wListIter_pow_three_suspendIter (r : Nat) (ts : List Tree) :
         _ = suspendIter (Nat.succ r) (wListIter (2 ^ Nat.succ r) ts) := rfl
 
 end Tree
-end Primitive
+end Forests

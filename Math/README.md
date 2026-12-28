@@ -1,6 +1,6 @@
 # Reusable mathematics
 
-Import [`Math`](../Math.lean) for the library alone. Individual modules keep prerequisites smaller. Everything in this directory builds from Lean and Mathlib without importing any project in [Proofs](../README.md#proof-index).
+Import [`Math`](../Math.lean) for the library alone. Individual modules keep prerequisites smaller. Everything in this directory builds from Lean and Mathlib independently of [Proofs](../README.md#proof-index) and [OpenProblems](../README.md#open-problems).
 
 | Library | Objects and lemmas |
 |---|---|
@@ -8,6 +8,7 @@ Import [`Math`](../Math.lean) for the library alone. Individual modules keep pre
 | [Natural expressions](Shared/NaturalExpressions/README.md) | Priced literals, substitution, finite cost summaries, Pareto frontiers and specialization |
 | [Knuth](Knuth/README.md) | Reachability, integer square roots and phase-counting tools |
 | [Collatz](Collatz/README.md) | Integer walks, a signed staircase certificate, conversions and step counts |
+| [Ordered forests](Forests/README.md) | Tree involutions, primitive reduction, symmetric lifts, the A-orbit and composition families |
 | [Digits](Digits/README.md) | Restricted alphabets, reinterpreting a tree and repricing its leaves |
 | [Three fours](ThreeFours/README.md) | Real and rational grammar, root depths, residue checks, growth estimates and cancellation |
 | [Real reductions](ThreeTest/README.md) | Rational projection and forms of the final operation |

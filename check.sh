@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Check the main library, then optionally the independent forest project.
+# Check all three libraries. The old --with-forest flag remains accepted.
 set -euo pipefail
 cd "$(dirname "$0")"
 if (( $# > 1 )) || [[ $# -eq 1 && $1 != --with-forest ]]; then
@@ -13,25 +13,18 @@ ensure_mathlib() {
         lake exe cache get
     fi
 }
-for dir in Proofs/*/; do
+for dir in Proofs/*/ OpenProblems/*/; do
+    group=${dir%%/*}
     for file in Statement.lean Proof.lean README.md; do
         [[ -s "$dir$file" ]] || { echo "Missing $dir$file" >&2; exit 1; }
     done
     topic=$(basename "$dir")
-    grep -Fxq "import Proofs.$topic.Proof" Proofs.lean || {
-        echo "Missing import for $topic in Proofs.lean" >&2
+    grep -Fxq "import $group.$topic.Proof" "$group.lean" || {
+        echo "Missing import for $topic in $group.lean" >&2
         exit 1
     }
 done
 ensure_mathlib
 ./scripts/schanuel.sh
-lake build Math Proofs
+lake build Math Proofs OpenProblems
 lake env lean scripts/Audit.lean
-
-if [[ ${1:-} == --with-forest ]]; then
-    (
-        cd OpenProblems/FixedRTRT
-        ensure_mathlib
-        lake build
-    )
-fi

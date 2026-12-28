@@ -1,9 +1,15 @@
-import M2.Orbits
+import Math.Forests.Orbits
 
-namespace Primitive
+/-!
+# The A-orbit and reversal symmetry
+
+At each step reverse the transpose of the previous forest and append a leaf.
+The forest at step `n` has size `n`. From step two onward consecutive forests
+cannot both be symmetric. The stronger conjecture `NoReturn` remains open.
+-/
+
+namespace Forests
 namespace Tree
-
-def W (f : List Tree) : List Tree := rList (tList f)
 
 def A : Nat → List Tree
   | 0 => []
@@ -32,20 +38,12 @@ theorem hForest_eq_tList_A_succ (n : Nat) :
 
 theorem hForest_fixed_iff_A_palindrome (n : Nat) :
     hForest [.node (A n)] = [.node (A n)] ↔ rList (A (n + 1)) = A (n + 1) := by
-  unfold hForest
-  have h1 : tList (rList (tList [node (A n)])) = tList (A (n + 1)) := by
-    apply hForest_eq_tList_A_succ
-  have h2 : tList (A (n + 1)) = [node (A n)] ↔ A (n + 1) = leaf :: tList (A n) := by
-    constructor <;> intro h <;> simp_all +decide
-    cases h' : A (n + 1) <;> simp_all +decide
-    cases ‹Tree›
-    simp_all +decide
-    cases ‹List Tree› <;> simp_all +decide
-    · rw [← h, tList_involutive]
-    · cases ‹Tree›
-      simp_all +decide [tList]
-  rw [h1, h2, rList_A_succ]
-  exact eq_comm
+  rw [hForest_eq_tList_A_succ, rList_A_succ]
+  constructor
+  · intro h
+    simpa only [tList_involutive, tList_singleton_node] using (congrArg tList h).symm
+  · intro h
+    rw [← h, tList_cons_leaf, tList_involutive]
 
 theorem forestSize_A (n : Nat) : forestSize (A n) = n := by
   induction n with
@@ -68,9 +66,7 @@ theorem A_succ_length_eq_leftSpine (n : Nat) :
 private theorem A_succ_starts_leaf_of_rfixed (n : Nat)
     (hfix : rList (A (n + 1)) = A (n + 1)) :
     ∃ rest, A (n + 1) = leaf :: rest := by
-  have hstart : ∃ rest, rList (A (n + 1)) = leaf :: rest := by
-    simp [A, W, rList_append, leaf]
-  simpa [hfix] using hstart
+  exact ⟨tList (A n), hfix.symm.trans (rList_A_succ n)⟩
 
 private theorem A_rest_ne_nil_of_starts_leaf_ge_two {n : Nat} {rest : List Tree}
     (hn : n ≥ 2) (hA : A n = leaf :: rest) : rest ≠ [] := by
@@ -120,34 +116,18 @@ theorem A_depth_one_bounded_gap (n : Nat) (hn : n ≥ 2) :
   · exact Or.inl ⟨h, A_ends_leaf_of_pos (by omega)⟩
   · exact Or.inr ⟨h, A_ends_leaf_of_pos (by omega)⟩
 
-theorem A_no_consecutive_rfixed_ge_two (n : Nat) (hn : n ≥ 2) :
-    ¬ (rList (A n) = A n ∧ rList (A (n + 1)) = A (n + 1)) := by
-  rintro ⟨hfix, hfix_next⟩
+theorem A_rfixed_bounded_gap_depth_one (n : Nat) (hn : n ≥ 2) :
+    rList (A n) ≠ A n ∨ rList (A (n + 1)) ≠ A (n + 1) := by
   cases n with
   | zero => omega
   | succ m =>
-      have hstart := A_succ_starts_leaf_of_rfixed m hfix
-      rcases hstart with ⟨rest, hA⟩
-      have hrest : rest ≠ [] := A_rest_ne_nil_of_starts_leaf_ge_two hn hA
-      have htail_ne : rList (tList rest) ≠ [] :=
-        rList_ne_nil (tList_ne_nil_of_ne_nil hrest)
-      have hshape : A (m + 1 + 1) = .node (rList (tList rest)) :: [leaf] := by
-        change W (A (m + 1)) ++ [leaf] = .node (rList (tList rest)) :: [leaf]
-        rw [hA]
-        simp [W, rList, leaf]
-      have hstart_next := A_succ_starts_leaf_of_rfixed (m + 1) hfix_next
-      rcases hstart_next with ⟨rest_next, hnext⟩
-      rw [hshape] at hnext
-      injection hnext with hhead _
-      have hnil : rList (tList rest) = [] := by
-        simpa [leaf] using hhead
-      exact htail_ne hnil
+    exact (A_startsNonleaf_or_next_startsNonleaf (m + 1) hn).imp
+      A_startsNonleaf_not_rfixed A_startsNonleaf_not_rfixed
 
-theorem A_rfixed_bounded_gap_depth_one (n : Nat) (hn : n ≥ 2) :
-    rList (A n) ≠ A n ∨ rList (A (n + 1)) ≠ A (n + 1) := by
-  by_contra h
-  push_neg at h
-  exact A_no_consecutive_rfixed_ge_two n hn ⟨h.1, h.2⟩
+theorem A_no_consecutive_rfixed_ge_two (n : Nat) (hn : n ≥ 2) :
+    ¬ (rList (A n) = A n ∧ rList (A (n + 1)) = A (n + 1)) := by
+  rintro ⟨h, h'⟩
+  exact (A_rfixed_bounded_gap_depth_one n hn).elim (fun ne => ne h) (fun ne => ne h')
 
 end Tree
-end Primitive
+end Forests

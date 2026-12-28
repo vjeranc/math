@@ -1,6 +1,15 @@
-import M2.Prim
+import Math.Forests.Prim
 
-namespace Primitive
+/-!
+# Trees fixed by the square of transpose after reversal
+
+The examples give primitive pairs exchanged by `m = t ∘ r`.
+The structural lemmas restrict the possible boundary trees. The padding
+argument proves that `m (m x) = x` forces both `x` and `t x` to be invariant
+under reversal. This gives a decidable test for `PrimFixedM2`.
+-/
+
+namespace Forests
 namespace Tree
 
 def FixedM2 (x : Tree) : Prop := m (m x) = x
@@ -21,19 +30,13 @@ def orbit2a : Tree := .node [leaf, leaf]
 def orbit2b : Tree := .node [.node [leaf]]
 
 theorem m_orbit2a : m orbit2a = orbit2b := by
-  unfold orbit2a orbit2b;
-  simp +decide [ Primitive.Tree.rList, Primitive.Tree.tList ]
+  simp [orbit2a, orbit2b, rList, tList]
 
 theorem m_orbit2b : m orbit2b = orbit2a := by
-  apply Eq.symm; exact (by
-  fapply congr_arg;
-  simp [rList, tList])
+  simp [orbit2a, orbit2b, rList, tList]
 
 theorem FixedM2_orbit2a : FixedM2 orbit2a := by
-  unfold orbit2a
-  generalize_proofs at *;
-  unfold FixedM2;
-  simp +decide [ Tree.rList, Tree.tList ]
+  rw [FixedM2, m_orbit2a, m_orbit2b]
 
 theorem Prim_orbit2a : Prim orbit2a := by
   unfold Prim
@@ -48,10 +51,21 @@ theorem Prim_orbit2b : Prim orbit2b := by
 def orbit5a : Tree := .node [leaf, .node [leaf, leaf], leaf]
 def orbit5b : Tree := .node [.node [.node [leaf], .node [leaf]]]
 
-@[simp] theorem m_orbit5a : m orbit5a = orbit5b := by native_decide
-@[simp] theorem m_orbit5b : m orbit5b = orbit5a := by native_decide
-theorem PrimFixedM2_orbit5a : PrimFixedM2 orbit5a := ⟨by unfold Prim; native_decide, by unfold FixedM2; native_decide⟩
-theorem PrimFixedM2_orbit5b : PrimFixedM2 orbit5b := ⟨by unfold Prim; native_decide, by unfold FixedM2; native_decide⟩
+@[simp] theorem m_orbit5a : m orbit5a = orbit5b := by
+  simp [orbit5a, orbit5b, m, rList, tList, leaf]
+
+@[simp] theorem m_orbit5b : m orbit5b = orbit5a := by
+  simp [orbit5b, orbit5a, m, rList, tList, leaf]
+
+theorem PrimFixedM2_orbit5a : PrimFixedM2 orbit5a := by
+  refine ⟨?_, ?_⟩
+  · simp [Prim, orbit5a, leaf, squeezeOuter, squeezeMid, contractRoot]
+  · rw [FixedM2, m_orbit5a, m_orbit5b]
+
+theorem PrimFixedM2_orbit5b : PrimFixedM2 orbit5b := by
+  refine ⟨?_, ?_⟩
+  · simp [Prim, orbit5b, leaf, squeezeOuter, squeezeMid, contractRoot]
+  · rw [FixedM2, m_orbit5b, m_orbit5a]
 
 def orbit14a : Tree :=
   .node [leaf,
@@ -66,10 +80,21 @@ def orbit14b : Tree :=
                        .node [.node [leaf], leaf]],
                 .node [leaf]]]
 
-@[simp] theorem m_orbit14a : m orbit14a = orbit14b := by native_decide
-@[simp] theorem m_orbit14b : m orbit14b = orbit14a := by native_decide
-theorem PrimFixedM2_orbit14a : PrimFixedM2 orbit14a := ⟨by unfold Prim; native_decide, by unfold FixedM2; native_decide⟩
-theorem PrimFixedM2_orbit14b : PrimFixedM2 orbit14b := ⟨by unfold Prim; native_decide, by unfold FixedM2; native_decide⟩
+@[simp] theorem m_orbit14a : m orbit14a = orbit14b := by
+  simp [orbit14a, orbit14b, m, rList, tList, leaf]
+
+@[simp] theorem m_orbit14b : m orbit14b = orbit14a := by
+  simp [orbit14b, orbit14a, m, rList, tList, leaf]
+
+theorem PrimFixedM2_orbit14a : PrimFixedM2 orbit14a := by
+  refine ⟨?_, ?_⟩
+  · simp [Prim, orbit14a, leaf, squeezeOuter, squeezeMid, contractRoot]
+  · rw [FixedM2, m_orbit14a, m_orbit14b]
+
+theorem PrimFixedM2_orbit14b : PrimFixedM2 orbit14b := by
+  refine ⟨?_, ?_⟩
+  · simp [Prim, orbit14b, leaf, squeezeOuter, squeezeMid, contractRoot]
+  · rw [FixedM2, m_orbit14b, m_orbit14a]
 
 theorem rList_init_last (init : List Tree) (last : Tree) :
     rList (init ++ [last]) = r last :: rList init := by
@@ -111,82 +136,45 @@ theorem nodeCount_last_le_forestSize_sub_first
   induction' rest with d rest ih <;> simp_all +decide [ List.getLast ];
   grind +qlia
 
+/-- On a forest with at least two components, transpose after reversal
+strictly increases the number of nodes of the first component. Its new
+children have the combined size of all components except the last. -/
+private theorem head_increase {a b d : Tree} {tail rest : List Tree}
+    (h : tList (rList (a :: b :: tail)) = d :: rest) : nodeCount a < nodeCount d := by
+  let ts := a :: b :: tail
+  have ne : ts ≠ [] := List.cons_ne_nil _ _
+  have split : ts.dropLast ++ [ts.getLast ne] = ts := List.dropLast_append_getLast ne
+  have head : d = .node (tList (rList ts.dropLast)) := by
+    have e : tList (rList (ts.dropLast ++ [ts.getLast ne])) = d :: rest := by
+      rw [split]
+      exact h
+    cases last : ts.getLast ne with
+    | node cs =>
+      rw [last, rList_init_last, r_node, tList] at e
+      exact (List.cons.inj e).1.symm
+  have size := congrArg forestSize split
+  rw [forestSize_append, forestSize_cons, forestSize_nil] at size
+  have first : nodeCount a ≤ forestSize ts := Nat.le_add_right _ _
+  have last : nodeCount (ts.getLast ne) ≤ forestSize ts - nodeCount a :=
+    nodeCount_last_le_forestSize_sub_first
+  rw [head, nodeCount_first_formula]
+  omega
+
 theorem not_fixedM2_nonleaf_first {c : Tree} {cs : List Tree}
     {b : Tree} {rest : List Tree} :
     ¬FixedM2 (.node (.node (c :: cs) :: b :: rest)) := by
-  set ts : List Tree := .node (c :: cs) :: b :: rest;
-  set Q : List Tree := tList (rList ts);
-  intro h_fixedM2
-  have hQ : tList (rList Q) = ts := by
-    injection h_fixedM2;
-  by_cases h_last_leaf : ts.getLast (by
-  grind) = leaf
-  generalize_proofs at *
-  all_goals generalize_proofs at *;
-  · obtain ⟨T, hT⟩ : ∃ T, Q = [T] := by
-      have h_rList_leaf : rList ts = leaf :: rList (ts.dropLast) := by
-        convert rList_init_last ( ts.dropLast ) leaf using 1;
-        rw [ ← h_last_leaf, List.dropLast_append_getLast ];
-      simp +zetaDelta at *;
-      rw [ h_rList_leaf, tList ] ; aesop;
-    simp +zetaDelta at *;
-    cases T ; simp_all +decide [ Tree.tList ];
-  · obtain ⟨q1, q2, qrest, hQ_ge2⟩ : ∃ q1 q2 qrest, Q = q1 :: q2 :: qrest := by
-      have hQ_ge2 : ∃ q1 q2 qrest, Q = q1 :: q2 :: qrest := by
-        have h_last_nonleaf : ∃ d ds, ts.getLast (by
-        assumption) = .node (d :: ds) := by
-          rcases h : ts.getLast ‹_› with ( _ | ⟨ d, ds ⟩ ) <;> aesop
-        obtain ⟨ d, ds, h ⟩ := h_last_nonleaf;
-        have hQ_ge2 : ∃ q1 q2 qrest, tList (rList (ts.dropLast ++ [node (d :: ds)])) = q1 :: q2 :: qrest := by
-          exact?
-        generalize_proofs at *;
-        convert hQ_ge2 using 1;
-        rw [ ← h, List.dropLast_append_getLast ]
-      generalize_proofs at *;
-      exact hQ_ge2;
-    have h_nodeCount_q1 : nodeCount q1 = 1 + forestSize (ts.dropLast) := by
-      have h_nodeCount_q1 : q1 = .node (tList (rList (ts.dropLast))) := by
-        convert first_of_tList_rList _;
-        rotate_left;
-        exact ts.getLast ‹_›
-        all_goals generalize_proofs at *;
-        exact ts.getLast ‹_› |> fun x => x.children
-        all_goals generalize_proofs at *;
-        · cases h : ts.getLast ‹_› ; aesop;
-        · grind +suggestions
-      generalize_proofs at *;
-      rw [ h_nodeCount_q1, nodeCount_unfold ];
-      rw [ forestSize_m_children ]
-    have h_nodeCount_first_ts : nodeCount (.node (c :: cs)) = 1 + forestSize (Q.dropLast) := by
-      have h_nodeCount_first_ts : nodeCount (.node (c :: cs)) = nodeCount (.node (tList (rList (Q.dropLast)))) := by
-        have h_nodeCount_first_ts : tList (rList Q) = .node (c :: cs) :: b :: rest := by
-          exact hQ
-        generalize_proofs at *;
-        have h_nodeCount_first_ts : (tList (rList Q)).head (by
-        exact h_nodeCount_first_ts.symm ▸ by simp +decide ;) = .node (tList (rList (Q.dropLast))) := by
-          convert first_of_tList_rList _;
-          rotate_left;
-          exact Q.getLast ( by simp +decide [ hQ_ge2 ] );
-          exact ( Q.getLast ( by simp +decide [ hQ_ge2 ] ) ).children;
-          · cases h : Q.getLast ( by simp +decide [ hQ_ge2 ] ) ; aesop;
-          · rw [ List.dropLast_append_getLast ]
-        generalize_proofs at *;
-        grind +qlia
-      generalize_proofs at *;
-      rw [h_nodeCount_first_ts];
-      exact?
-    have h_nodeCount_last_Q : nodeCount (Q.getLast (by
-    grind)) ≤ forestSize Q - nodeCount q1 := by
-      have h_nodeCount_last_Q : nodeCount (Q.getLast (by
-      grind)) ≤ forestSize Q - nodeCount q1 := by
-        have := nodeCount_last_le_forestSize_sub_first (a := q1) (b := q2) (rest := qrest)
-        grind
-      generalize_proofs at *;
-      exact h_nodeCount_last_Q
-    generalize_proofs at *;
-    simp_all +decide;
-    simp +zetaDelta at *;
-    omega
+  intro h
+  let F := .node (c :: cs) :: b :: rest
+  have hQ : tList (rList (tList (rList F))) = F := Tree.node.inj h
+  generalize he : tList (rList F) = Q at hQ
+  cases Q with
+  | nil => simp [F] at hQ
+  | cons d ds =>
+    cases ds with
+    | nil => cases d; simp [F, rList, tList] at hQ
+    | cons d' ds =>
+      unfold F at he hQ
+      exact (head_increase he).not_ge (head_increase hQ).le
 
 @[simp] theorem tList_cons_leaf (ts : List Tree) :
     tList (leaf :: ts) = [.node (tList ts)] := by
@@ -250,8 +238,8 @@ def leftSpine : List Tree → Nat
 theorem tList_length_eq_leftSpine : ∀ (ts : List Tree),
     (tList ts).length = leftSpine ts := by
   intro cs;
-  induction' cs using Primitive.Tree.tList.induct with cs ih;
-  · native_decide +revert;
+  induction' cs using Forests.Tree.tList.induct with cs ih;
+  · simp [leftSpine];
   · rw [ tList_cons_length, leftSpine ];
     grind
 
@@ -292,7 +280,7 @@ theorem not_fixedM2_nonleaf_first_leaf_last {c : Tree} {cs : List Tree}
     apply m_chain_singleton_gives_leaf;
     apply tList_rList_singleton_of_last_leaf;
     exact hlast;
-  cases h_m2_start_leaf ; simp_all +decide [ Primitive.Tree.m ]
+  cases h_m2_start_leaf ; simp_all +decide [ Forests.Tree.m ]
 
 theorem fixedM2_nontrivial_dichotomy (x : Tree)
     (hfix : FixedM2 x) (hprim : Prim x)
@@ -336,7 +324,7 @@ theorem rList_nonleaf_last_gives_nonleaf_first {ts : List Tree}
 theorem tList_nonleaf_first_structure {c : Tree} {cs : List Tree}
     {rest : List Tree} (hrest : rest ≠ []) :
     ∃ d ds tail, tList (.node (c :: cs) :: rest) = .node (d :: ds) :: tail ∧ tail ≠ [] := by
-  have htList_rest_nonempty : tList rest ≠ [] := by exact?;
+  have htList_rest_nonempty : tList rest ≠ [] := tList_ne_nil_of_ne_nil hrest
   obtain ⟨d, ds, hd⟩ : ∃ d ds, tList rest = d :: ds := by
     exact List.exists_cons_of_ne_nil htList_rest_nonempty;
   cases c ; cases cs <;> simp_all +decide [ tList ]
@@ -346,7 +334,7 @@ theorem m_leaf_start_nonleaf_end {rest : List Tree}
     (hlast : ∃ c cs, rest.getLast hne = .node (c :: cs)) :
     ∃ c cs b tail, m (.node (leaf :: rest)) = .node (.node (c :: cs) :: b :: tail) := by
   have htList : ∃ d ds tail, tList (rList rest ++ [leaf]) = .node (d :: ds) :: tail ∧ tail ≠ [] := by
-    have hrList_nonleaf_first : ∃ c cs rest', rList rest = .node (c :: cs) :: rest' := by exact?;
+    have hrList_nonleaf_first : ∃ c cs rest', rList rest = .node (c :: cs) :: rest' := rList_nonleaf_last_gives_nonleaf_first hne hlast
     obtain ⟨ c, cs, rest', hrList_nonleaf_first ⟩ := hrList_nonleaf_first; simp_all +decide ;
     exact tList_nonleaf_first_structure ( by aesop );
   rcases htList with ⟨ d, ds, tail, h₁, h₂ ⟩ ; rcases tail with ( _ | ⟨ b, tail ⟩ ) <;> aesop;
@@ -405,8 +393,8 @@ theorem nodeCount_head_rList {ts : List Tree} (hne : ts ≠ []) :
   all_goals generalize_proofs at *;
   · contradiction;
   · cases ts <;> simp_all +decide [ rList ];
-    · exact?;
-    · exact?
+    · exact nodeCount_r ih;
+    · exact nodeCount_r ih
 
 theorem nodeCount_head_le_forestSize {a : Tree} {rest : List Tree} :
     nodeCount a ≤ forestSize (a :: rest) := by
@@ -416,7 +404,7 @@ theorem nodeCount_head_tList_rList_ge {m₁ m₂ : Tree} {ms : List Tree} :
     nodeCount ((tList (rList (m₁ :: m₂ :: ms) ++ [leaf])).head
       (tList_ne_nil_of_ne_nil (by simp [rList]))) ≥ 2 + nodeCount m₁ := by
   have h_tList : tList (rList (m₁ :: m₂ :: ms) ++ [leaf]) = tList (rList (m₂ :: ms) ++ [r m₁] ++ [leaf]) := by
-    exact?;
+    simp only [rList]
   cases h : rList ( m₂ :: ms ) <;> simp_all +decide;
   · cases ms <;> simp_all +decide [ rList ];
   · rw [ nodeCount_head_tList ] ; simp +arith +decide [ * ];
@@ -437,8 +425,7 @@ theorem nodeCount_head_rList_tList_le {m₁ m₂ : Tree} {ms : List Tree}
   exact tList_ne_nil_of_ne_nil ( by simp +decide );
   · rw [ nodeCount_head_rList ];
     all_goals norm_num [ tList ];
-    grind +splitIndPred;
-    grind;
+    grind +splitIndPred
   · rw [ nodeCount_unfold, forestSize_tList ];
     grind
 
@@ -513,8 +500,8 @@ theorem Prim_of_primInner_fixed {t : Tree} (h : primInner t = t) (hne : t ≠ le
   rcases x : squeezeOuter ( primChildrenRaw ts ) with ( _ | ⟨ a, _ | ⟨ b, l ⟩ ⟩ ) <;> simp_all +decide [ contractRoot ];
   rcases a with ( _ | ⟨ c, cs ⟩ ) <;> simp_all +decide [ squeezeOuter ];
   rcases ts with ( _ | ⟨ t, _ | ⟨ m, ts ⟩ ⟩ ) <;> simp_all +decide;
-  · exact absurd x ( by exact? );
-  · exact absurd x.2 ( by exact? )
+  · exact absurd x (no_primInner_wrap t)
+  · exact absurd x.2 (squeezeMid_ne_nil_of_cons m.primInner (primChildrenRaw ts))
 
 theorem Prim_core_of_Prim_bookend {core : Tree}
     (hp : Prim (.node [leaf, core, leaf]))
@@ -625,7 +612,7 @@ theorem padding_lemma_leaf_case (B P : List Tree) (n : ℕ)
         grind
       exact h_first.trans ( by rfl );
     exact h_first;
-  have h_last : B.getLast hB = leaf := by exact?;
+  have h_last : B.getLast hB = leaf := getLast_eq_leaf_of_rList_head_eq_leaf hB h_first
   obtain ⟨C, hC⟩ : ∃ C, B = C ++ [leaf] := by
     exact ⟨ B.dropLast, by rw [ ← h_last, List.dropLast_append_getLast hB ] ⟩;
   simp_all +decide;
@@ -702,7 +689,7 @@ theorem nodeCount_head_tList_rList_node_cons {X : List Tree} {Y : List Tree} (hY
     have h_tail : forestSize (rList (.node X :: Y)).tail = forestSize ((rList Y) ++ [r (.node X)]).tail := by congr
     cases h : rList Y <;> simp_all +decide [ forestSize_append ]
     · exact absurd h ( rList_ne_nil hY )
-  have h_nodeCount_node : nodeCount (.node (rList X)) = 1 + forestSize (rList X) := by exact?
+  have h_nodeCount_node : nodeCount (.node (rList X)) = 1 + forestSize (rList X) := nodeCount_unfold (rList X)
   have h_forestSize_rList : forestSize (rList Y) = forestSize Y ∧ forestSize (rList X) = forestSize X := by
     exact ⟨ forestSize_rList Y, forestSize_rList X ⟩
   omega
@@ -714,7 +701,7 @@ theorem padding_size_contradiction
     False := by
   have h1 : (tList (rList (tList (node (c :: cs) :: B ++ P)))).head (tList_ne_nil_of_ne_nil (by
   exact rList_ne_nil ( tList_ne_nil_of_ne_nil ( by aesop ) ))) = (rList (node (c :: cs) :: B) ++ P).head (by
-  grind +suggestions) := by grobner
+  simp [rList]) := by simp only [h]
   generalize_proofs at *
   have h2 : nodeCount ((tList (rList (tList (node (c :: cs) :: B ++ P)))).head ‹_›) ≥ 2 + forestSize (tList (B ++ P)) := by
     convert nodeCount_head_tList_rList_node_cons _ using 1
@@ -798,4 +785,4 @@ instance : DecidablePred Prim := fun x => inferInstanceAs (Decidable (prim x = x
 instance : DecidablePred FixedM2 := fun x => inferInstanceAs (Decidable (m (m x) = x))
 
 end Tree
-end Primitive
+end Forests

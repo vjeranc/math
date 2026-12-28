@@ -1,6 +1,6 @@
 name = "math"
 version = "0.1.0"
-defaultTargets = ["Math", "Proofs"]
+defaultTargets = ["Math", "Proofs", "OpenProblems"]
 
 [[require]]
 name = "mathlib"
@@ -16,3 +16,6 @@ root = "ReplaySchanuel"
 
 [[lean_lib]]
 name = "Proofs"
+
+[[lean_lib]]
+name = "OpenProblems"

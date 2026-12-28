@@ -1,6 +1,14 @@
-import M2.Tree
+import Math.Forests.Tree
 
-namespace Primitive
+/-!
+# Primitive ordered trees
+
+Donaghey's squeeze removes interior leaves in sibling lists and contracts
+unary nesting below the outer root. The resulting normalization is idempotent
+and commutes with reversal, transposition and their composition.
+-/
+
+namespace Forests
 namespace Tree
 
 def squeezeMid : List Tree → List Tree
@@ -117,7 +125,7 @@ theorem primInner_node_cons_exists_cons (a : Tree) (as : List Tree) :
           cases t with
           | node cs =>
               cases cs with
-              | nil => simpa [squeezeMid] using primChildrenRaw_squeezeMid (m :: us)
+              | nil => simpa [squeezeMid, squeezeOuter, contractRoot] using primChildrenRaw_squeezeMid (m :: us)
               | cons a as =>
                   rcases primInner_node_cons_exists_cons a as with ⟨b, bs, hprim⟩
                   simp [squeezeMid, hprim, primChildrenRaw_squeezeMid (m :: us)]
@@ -266,21 +274,15 @@ def isNonLeaf : Tree → Bool
 
 theorem squeezeMid_append_singleton (xs : List Tree) (t : Tree) :
     squeezeMid (xs ++ [t]) = xs.filter (fun x => isNonLeaf x) ++ [t] := by
-  nontriviality;
-  rename_i h;
-  obtain ⟨ x, y, hxy ⟩ := h;
-  revert x y;
-  intros x y hxy
-  induction' xs with x xs ih generalizing t;
-  · cases t ; trivial;
-  · cases xs <;> simp_all +decide [ List.filter_cons ];
-    · cases x ; simp_all +decide [ squeezeMid ];
-      cases ‹List Tree› <;> simp +decide [ Tree.isNonLeaf ];
-    · cases x ; simp_all +decide [ squeezeMid ];
-      cases ‹List Tree› <;> simp_all +decide [ isNonLeaf ]
+  induction xs with
+  | nil => simp [squeezeMid]
+  | cons x xs ih =>
+    cases x with
+    | node cs =>
+      cases xs <;> cases cs <;> simp_all [List.filter_cons, squeezeMid, isNonLeaf]
 
 @[simp] theorem squeezeMid_singleton (t : Tree) : squeezeMid [t] = [t] := by
-  convert squeezeMid_append_singleton [] t using 1
+  simp [squeezeMid]
 
 theorem filter_isNonLeaf_rList (xs : List Tree) :
     (rList xs).filter (fun x => isNonLeaf x) = rList (xs.filter (fun x => isNonLeaf x)) := by
@@ -317,38 +319,15 @@ theorem contractRoot_rList (ts : List Tree) :
 mutual
   theorem primInner_r : ∀ x : Tree, primInner (r x) = r (primInner x)
     | .node ts => by
-        have h_ind : ∀ xs : List Tree, primChildrenRaw (rList xs) = rList (primChildrenRaw xs) := by
-          intro xs; induction xs <;> simp_all +decide [ rList ] ;
-          have h_split : ∀ (ts : List Tree) (t : Tree), primChildrenRaw (ts ++ [t]) = primChildrenRaw ts ++ [primInner t] := by
-            intros ts t; induction ts <;> simp_all +decide;
-          induction ‹Tree› using Tree.recOn ; simp_all +decide;
-          rw [ ‹primChildrenRaw ( rList _ ) = rList ( primChildrenRaw _ ) › ];
-          rw [ squeezeOuter_rList, contractRoot_rList ];
-          · aesop;
-          · simp_all +decide [ rList ];
-        simp +decide [ h_ind, squeezeOuter_rList, contractRoot_rList ]
+        simp only [r_node, primInner_node, primList_eq, primChildrenRaw_rList ts,
+          squeezeOuter_rList, contractRoot_rList]
 
   theorem primChildrenRaw_rList : ∀ ts : List Tree,
       primChildrenRaw (rList ts) = rList (primChildrenRaw ts)
-    | [] => by simp [rList]
+    | [] => by simp
     | t :: ts => by
-        have h_primInner_r : ∀ t : Tree, primInner (r t) = r (primInner t) := by
-          intro t;
-          induction' t using Tree.recOn with t ih;
-          simp +zetaDelta at *;
-          convert contractRoot_rList _ using 1;
-          rw [ show primChildrenRaw ( rList t ) = rList ( primChildrenRaw t ) from ?_ ];
-          rw [ squeezeOuter_rList ];
-          bv_omega;
-          · aesop;
-          · simp_all +decide [ rList ];
-            rw [ primChildrenRaw_append, ‹primChildrenRaw ( rList _ ) = rList ( primChildrenRaw _ ) › ];
-            aesop;
-        convert primChildrenRaw_append ( rList ts ) [ r t ] using 1;
-        induction' ts with t' ts ih generalizing t <;> simp_all +decide;
-        simp_all +decide [ rList ];
-        rw [ ih, primChildrenRaw_append ] ; aesop;
-        exact t
+        simp only [rList, primChildrenRaw_append, primChildrenRaw_cons, primChildrenRaw_nil,
+          primChildrenRaw_rList ts, primInner_r t]
 end
 
 theorem primList_rList (ts : List Tree) :
@@ -424,4 +403,4 @@ theorem Prim_t (x : Tree) (h : Prim x) : Prim (t x) := by
   unfold Prim at *; rw [prim_t, h]
 
 end Tree
-end Primitive
+end Forests

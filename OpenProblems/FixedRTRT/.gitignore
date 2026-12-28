@@ -1,1 +1,4 @@
-/.lake/
+/primitive_mk_cuda
+/primitive_rtrt_cpu
+/primitive_rtrt_cpu_enum
+/primitive_rtrt_cuda_ranked

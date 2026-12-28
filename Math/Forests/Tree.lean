@@ -1,10 +1,21 @@
 import Mathlib
 
-namespace Primitive
+/-!
+# Ordered rooted trees and forests
+
+A forest is a list of trees. Conjugation `rList` reverses each sibling list,
+and transpose `tList` swaps the first tree's children with its right siblings
+recursively. Both preserve the total number of nodes.
+-/
+
+namespace Forests
 
 inductive Tree where
   | node : List Tree → Tree
 deriving Repr
+
+/-- A finite sequence of ordered, rooted trees. -/
+abbrev Forest := List Tree
 
 mutual
 def Tree.decEq_aux : (a b : Tree) → Decidable (a = b)
@@ -50,7 +61,7 @@ mutual
     | .node ts => .node (rList ts)
 end
 
-@[simp] private theorem rList_nil : rList [] = [] := by simp [rList]
+@[simp] theorem rList_nil : rList [] = [] := by simp [rList]
 
 mutual
   def tList : List Tree → List Tree
@@ -61,7 +72,7 @@ mutual
     | .node ts => .node (tList ts)
 end
 
-@[simp] private theorem tList_nil : tList [] = [] := by simp [tList]
+@[simp] theorem tList_nil : tList [] = [] := by simp [tList]
 
 def m (x : Tree) : Tree := t (r x)
 
@@ -145,52 +156,24 @@ theorem forestSize_append (xs ys : List Tree) :
   | cons x xs ih => simp [forestSize, ih]; omega
 
 mutual
-  theorem nodeCount_r (t : Tree) : nodeCount (r t) = nodeCount t := by
-    induction' t using Tree.recOn with t ih;
-    exact?;
-    · bound;
-    · simp_all +decide [ rList, nodeCount_unfold ];
-      rw [ forestSize_append, add_comm ] ; aesop
+  theorem nodeCount_r : ∀ x : Tree, nodeCount (r x) = nodeCount x
+    | .node cs => by simp only [r_node, nodeCount_unfold, forestSize_rList cs]
 
-  theorem forestSize_rList (ts : List Tree) :
-      forestSize (rList ts) = forestSize ts := by
-    induction' ts with t ts ih;
-    · rfl;
-    · convert congr_arg₂ ( · + · ) ih ( show forestSize [ r t ] = forestSize [ t ] from ?_ ) using 1;
-      · convert forestSize_append ( rList ts ) [ t.r ] using 1;
-      · simp +arith +decide [ forestSize ];
-      · have h_nodeCount_def : ∀ cs : List Tree, nodeCount (.node cs) = 1 + forestSize cs := by
-          exact?;
-        induction t using Tree.recOn ; simp +decide [ * ];
-        exact?;
-        · rfl;
-        · simp_all +decide [ rList ];
-          grind +suggestions
+  theorem forestSize_rList : ∀ ts : List Tree, forestSize (rList ts) = forestSize ts
+    | [] => rfl
+    | t :: ts => by
+      simp [rList, forestSize_append, forestSize_rList ts, nodeCount_r t, Nat.add_comm]
 end
 
-mutual
-  theorem nodeCount_t (t : Tree) : nodeCount (Tree.t t) = nodeCount t := by
-    induction t using Tree.recOn;
-    exact?;
-    · aesop;
-    · simp_all +decide [ Tree.t ];
-      rw [ nodeCount_unfold, nodeCount_unfold ];
-      rename_i k hk₁ hk₂;
-      rename_i t;
-      cases t ; simp_all +decide [ Tree.tList ];
-      rw [ ← hk₁, nodeCount_unfold ] ; ring_nf;
-      rw [ nodeCount_unfold ] ; ring
+theorem forestSize_tList : ∀ ts : List Tree, forestSize (tList ts) = forestSize ts
+  | [] => by simp
+  | .node cs :: ts => by
+    simp [tList, nodeCount_unfold, forestSize_tList cs, forestSize_tList ts,
+      Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
 
-  theorem forestSize_tList (ts : List Tree) :
-      forestSize (tList ts) = forestSize ts := by
-    induction' ts with t ts ih;
-    · native_decide +revert;
-    · cases t ; simp_all +decide [ tList ];
-      rename_i ts';
-      induction' ts' using tList.induct with t ts' ih' <;> simp_all +decide [ nodeCount_unfold ];
-      simp_all +decide [ tList, add_comm, add_left_comm, add_assoc ];
-      linarith [ nodeCount_unfold ( tList ts' ) ]
-end
+theorem nodeCount_t (x : Tree) : nodeCount (t x) = nodeCount x := by
+  cases x
+  simp only [t_node, nodeCount_unfold, forestSize_tList]
 
 theorem forestSize_m_children (ts : List Tree) :
     forestSize (tList (rList ts)) = forestSize ts := by
@@ -203,6 +186,9 @@ theorem nodeCount_getLast_le_forestSize {ts : List Tree} (hne : ts ≠ []) :
   · cases ts <;> simp_all +decide [ List.getLast ];
     exact le_trans ih ( Nat.le_add_left _ _ )
 
+/-- Reverse after transposing. Both suspension and the A-orbit use this map. -/
+def W (f : List Tree) : List Tree := rList (tList f)
+
 end Tree
 
-end Primitive
+end Forests

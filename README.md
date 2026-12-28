@@ -1,6 +1,6 @@
 # Math
 
-Lean proofs by @vjeranc with Codex. The [mathematical library](Math/README.md) contains reusable objects and lemmas. Each result in [Proofs](Proofs/) has its own statement, proof and guide. [Fixed ordered forests](OpenProblems/FixedRTRT/STATUS.md) remains open.
+Lean proofs by @vjeranc with Codex. The [mathematical library](Math/README.md) contains reusable objects and lemmas. Each result in [Proofs](Proofs/) has its own statement, proof and guide. The [classification of fixed ordered forests](OpenProblems/FixedRTRT/README.md) remains open.
 
 ## Proof index
 
@@ -53,12 +53,13 @@ Lean proofs by @vjeranc with Codex. The [mathematical library](Math/README.md) c
 
 ## Open problems
 
-**[Fixed ordered forests](OpenProblems/FixedRTRT/STATUS.md)** asks which forests satisfy RTRT(f) = f. The classification of primitive trees is conditional on `NoReturn`. The [original project](OpenProblems/FixedRTRT/README.md) retains its own toolchain and Git history.
+**[Fixed ordered forests](OpenProblems/FixedRTRT/README.md)** asks which forests satisfy RTRT(f) = f. The [reduction](OpenProblems/FixedRTRT/Proof.lean) proves that the proposed eight primitive representatives cover every fixed forest exactly when the A-orbit returns to mirror symmetry only at 0, 1, 2 and 4. A later return would construct a new representative. Excluding such returns remains open.
 
 ## Using the library
 
-- Import [`Math`](Math.lean) for the reusable library. It has no dependency on the proof directories or the external Schanuel module.
+- Import [`Math`](Math.lean) for the reusable library. It depends only on Lean and Mathlib.
 - Import [`Proofs`](Proofs.lean) for the library and every completed result.
+- Import [`OpenProblems`](OpenProblems.lean) for the open statements and their checked partial results.
 - To use one result, import `Proofs.<Name>.Proof`. The corresponding `Statement.lean` can be loaded on its own.
 
 ```lean
@@ -78,9 +79,7 @@ Use Elan, Git, Bash, curl, zstd, sha256sum and a C toolchain. The root project p
 ./check.sh
 ```
 
-The script gets the Mathlib cache, prepares the external proof, builds both `Math` and `Proofs`, and runs the [audit](scripts/Audit.lean). The audit checks that each `proof` has the advertised `Statement`, enforces the dependency boundary and permits only `propext`, `Classical.choice` and `Quot.sound` as theorem dependencies. The first run downloads large files and checks lengthy finite certificates. For limited RAM, use `LEAN_NUM_THREADS=1 ./check.sh`.
-
-For the separate forest project, run `./check.sh --with-forest`. It uses Lean 4.28.0 and includes `native_decide` checks outside the main axiom audit.
+The script gets the Mathlib cache, prepares the external proof, builds `Math`, `Proofs` and `OpenProblems`, and runs the [audit](scripts/Audit.lean). The audit checks completed and conditional proofs separately against their advertised statements. It enforces the dependency boundary and permits only `propext`, `Classical.choice` and `Quot.sound` as theorem dependencies. The first run downloads large files and checks lengthy finite certificates. For limited RAM, use `LEAN_NUM_THREADS=1 ./check.sh`.
 
 ### Checking selected results
 
@@ -90,6 +89,7 @@ The library and individual statements need only the Mathlib cache. For example, 
 lake exe cache get
 lake build Math
 lake build Proofs.NinetyOne.Statement
+lake build OpenProblems.FixedRTRT.Proof
 lake build Proofs.KnuthThree.Proof Proofs.RelaxedCollatz.Proof Proofs.MinimalAlphabet34578.Proof
 ```
 
@@ -97,8 +97,17 @@ For proofs that require the transcendence result, run `./scripts/schanuel.sh` af
 
 ### Transcendence dependency
 
-The real-valued arguments use [Schanuel’s theorem](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Schanuel.lean) to control powers with irrational exponents. The [setup script](scripts/schanuel.sh) downloads the [proof export hosted at MIT](https://math.mit.edu/~drew/schanuel/), checks the SHA-256 of the decompressed data and runs [ReplaySchanuel](ReplaySchanuel.lean). Lean’s kernel checks the additional declarations against the pinned Mathlib environment. The resulting `VerifiedSchanuel` module is cached locally under `.lake/`. The Git repository contains the replay source and digest.
+The real-valued arguments use [Schanuel’s theorem](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Schanuel.lean) to control powers with irrational exponents. The source is OpenAI’s `openai/math` at commit `0a7d702ba75d`. The [setup script](scripts/schanuel.sh) downloads `Schanuel.solution.ndjson.zst` from [Andrew Sutherland’s verification archive at MIT](https://math.mit.edu/~drew/schanuel/), checks the SHA-256 of the decompressed data and runs [ReplaySchanuel](ReplaySchanuel.lean). Lean’s kernel checks the additional declarations against the pinned Mathlib environment. The resulting `VerifiedSchanuel` module is cached locally under `.lake/`.
+
+For example, the [proof for 91](Proofs/NinetyOne/Reduction91.lean) supplies `OAI.NumberTheory.Transcendence.schanuel` to lemmas in the shared library. The [audit](scripts/Audit.lean) checks the imported theorem’s axiom dependencies directly. After setup, inspect it in Lean with
+
+```lean
+import VerifiedSchanuel
+
+#check OAI.NumberTheory.Transcendence.schanuel
+#print axioms OAI.NumberTheory.Transcendence.schanuel
+```
 
 ## Attribution
 
-The [Knuth](Math/Knuth/README.md) and [Collatz](Math/Collatz/README.md) guides credit the original statements, proofs and discussions. Adapted Left to Solve sources retain the upstream [Apache 2.0 license](Math/Collatz/LICENSE) and [notice](Math/Collatz/NOTICE). The forest project keeps its original [GPL-3.0-only license](OpenProblems/FixedRTRT/LICENSE).
+The [Knuth](Math/Knuth/README.md) and [Collatz](Math/Collatz/README.md) guides credit the original statements, proofs and discussions. Adapted Left to Solve sources retain the upstream [Apache 2.0 license](Math/Collatz/LICENSE) and [notice](Math/Collatz/NOTICE). The [forest library](Math/Forests/README.md) and its open problem retain the original [GPL-3.0-only license](OpenProblems/FixedRTRT/LICENSE).
