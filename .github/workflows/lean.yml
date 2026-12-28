@@ -1,0 +1,56 @@
+name: Lean proofs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: proofs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LEAN_NUM_THREADS: "1"
+      MATHLIB_NO_CACHE_ON_UPDATE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Make room for Mathlib and the Schanuel replay
+        if: runner.environment == 'github-hosted'
+        run: |
+          if (( $(df -Pk . | awk 'END {print $4}') < 22*1024*1024 )); then
+            sudo rm -rf /usr/local/lib/android/sdk
+          fi
+          df -h .
+          free -h
+
+      - name: Install Lean and fetch the pinned Mathlib cache
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
+        with:
+          auto-config: "false"
+          use-mathlib-cache: "true"
+          use-github-cache: "false"
+
+      - name: Reuse checked project outputs
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .lake/build
+            .lake/schanuel
+          key: proofs-v1-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml', 'Exports/Schanuel/**') }}-${{ github.sha }}
+          restore-keys: |
+            proofs-v1-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml', 'Exports/Schanuel/**') }}-
+
+      - name: Check all proofs, axioms and export dependencies
+        run: ./check.sh

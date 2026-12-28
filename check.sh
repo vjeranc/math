@@ -2,8 +2,8 @@
 # Check all three libraries. The old --with-forest flag remains accepted.
 set -euo pipefail
 cd "$(dirname "$0")"
-if (( $# > 1 )) || [[ $# -eq 1 && $1 != --with-forest ]]; then
-    echo "Usage: ./check.sh [--with-forest]" >&2
+if (( $# > 1 )) || [[ $# -eq 1 && $1 != --with-forest && $1 != --smoke ]]; then
+    echo "Usage: ./check.sh [--with-forest | --smoke]" >&2
     exit 2
 fi
 export LEAN_NUM_THREADS=${LEAN_NUM_THREADS:-3}
@@ -24,6 +24,16 @@ for dir in Proofs/*/ OpenProblems/*/; do
         exit 1
     }
 done
+
+if [[ ${1:-} == --smoke ]]; then
+    # Keep the shared VPS on the small Mathlib dependency graph.
+    lake exe cache get Mathlib.Algebra.Group.Hom.Defs Mathlib.Algebra.Group.Nat.Defs \
+        Mathlib.Data.Nat.Basic Mathlib.Order.Bounds.Basic Mathlib.Tactic.Eval
+    lake build Math.Shared.Graded Math.Shared.Minima Math.Shared.CollatzStaircase.Construction
+    lake env lean scripts/Smoke.lean
+    exit 0
+fi
+
 ensure_mathlib
 ./Exports/Schanuel/prepare.sh
 lake build Math Proofs OpenProblems

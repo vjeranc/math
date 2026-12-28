@@ -1,0 +1,50 @@
+name: Lean smoke check
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    # The host is shared with production services. Never run fork or PR code here.
+    if: github.actor == 'vjeranc' && github.repository == 'vjeranc/math' && github.ref == 'refs/heads/main'
+    runs-on: host
+    timeout-minutes: 30
+    env:
+      LEAN_NUM_THREADS: "1"
+      MATHLIB_NO_CACHE_ON_UPDATE: "1"
+      ELAN_HOME: /var/lib/forgejo-runner/.cache/vjeranc/math/elan
+      MATHLIB_CACHE_DIR: /var/lib/forgejo-runner/.cache/vjeranc/math/mathlib
+    steps:
+      - name: Check out main
+        uses: https://data.forgejo.org/actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          github-server-url: ${{ forgejo.server_url }}
+          persist-credentials: false
+
+      - name: Prepare the runner's private Lean installation
+        shell: bash
+        run: |
+          set -euo pipefail
+          cache=$(dirname "$ELAN_HOME")
+          mkdir -p "$cache/lake" "$MATHLIB_CACHE_DIR"
+          if (( $(df -Pk "$cache" | awk 'END {print $4}') < 9*1024*1024 )); then
+            echo "Less than 9 GiB free on the shared host" >&2
+            exit 1
+          fi
+          if [[ ! -x "$ELAN_HOME/bin/elan" ]]; then
+            tmp=$(mktemp -d "$cache/install.XXXXXXXX")
+            trap 'rm -rf -- "$tmp"' EXIT
+            curl -fsSL --retry 3 https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz -o "$tmp/elan.tar.gz"
+            echo "797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  $tmp/elan.tar.gz" | sha256sum -c -
+            tar -C "$tmp" -xzf "$tmp/elan.tar.gz" elan-init
+            "$tmp/elan-init" -y --no-modify-path --default-toolchain none
+          fi
+          ln -s "$cache/lake" .lake
+
+      - name: Check structure, cost lemmas and staircase construction
+        shell: bash
+        run: |
+          export PATH="$ELAN_HOME/bin:$PATH"
+          nice -n 10 ./check.sh --smoke
