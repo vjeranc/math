@@ -4,11 +4,11 @@ Import [`Math.Shared`](../Shared.lean) for the full library, or import a module 
 
 | Module | What it provides | Used in |
 |---|---|---|
-| [Minima](Minima.lean) | Least attainable costs, transfer of lower bounds, restriction to a subgrammar | [91](../../Proofs/NinetyOne/Cost.lean), [digit alphabets](../Digits/Basis.lean), [certified minima](../../Proofs/MinimumTable/BatchMinima.lean) |
-| [Realization](NaturalExpressions/Realization.lean) | Lift natural trees to real expressions by checking only their leaves | [Comparing costs for 91](../../Proofs/NinetyOneGrammars/README.md) |
+| [Minima](Minima.lean) | Least attainable costs, transfer of lower bounds, restriction to a subgrammar | [91](../../Proofs/Expressions/Real/MinimumFor91/Cost.lean), [digit alphabets](../Digits/Basis.lean), [certified minima](../../Proofs/Expressions/Real/MinimumTable/BatchMinima.lean) |
+| [Realization](NaturalExpressions/Realization.lean) | Lift natural trees to real expressions by checking only their leaves | [Comparing costs for 91](../../Proofs/Expressions/CompareGrammars91/README.md) |
 | [Graded](Graded.lean) | Expression trees over any additive resource, maps between cost systems and a separation criterion for lower bounds | [Decimal digits](../Decimal/README.md), [halfway test](Trees/Center.lean) |
 | [Trees](Trees/README.md) | The halfway theorem, separators and shortest trees | General lower-bound arguments |
-| [RealFours](RealFours.lean) | Decimal literals, valid real powers and the exact digit count `ThreeFours.Writes` | [Three fours](../ThreeFours/README.md), [91](../../Proofs/NinetyOne/README.md), [certified minima](../FourBounds/README.md) |
+| [RealFours](RealFours.lean) | Decimal literals, valid real powers and the exact digit count `ThreeFours.Writes` | [Three fours](../ThreeFours/README.md), [91](../../Proofs/Expressions/Real/MinimumFor91/README.md), [certified minima](../FourCountBounds/README.md) |
 | [RealTrees](RealTrees.lean) | A separate expression tree that computes its digit count and evaluates decimal placements and signed powers. `TreeAudit.real_iff` proves equivalence with `Writes`. | Checking the real grammar |
 | [NaturalExpressions](NaturalExpressions/README.md) | Literal costs, evaluation, substitutions, finite truncation and price frontiers | [Digit sets and prices](../Digits/README.md) |
 | [Derangements](Derangements.lean) | Congruences, periods and bounds for subfactorials | Both expression grammars |

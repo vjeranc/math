@@ -8,11 +8,11 @@ Four proofs allow a choice of moves at even values. The fifth counts steps on th
 
 | Question | Import | Theorem |
 |---|---|---|
-| [Can every positive start reach 1 under the relaxed rules?](../../Proofs/RelaxedCollatz/README.md) | `Proofs.RelaxedCollatz.Proof` | `RelaxedCollatz.reach_one` |
-| [Which targets can 1 reach?](../../Proofs/A125731/README.md) | `Proofs.A125731.Proof` | `RelaxedCollatz.from_one_iff` |
-| [Does the generation rule cover every positive odd integer?](../../Proofs/A109732/README.md) | `Proofs.A109732.Proof` | `InverseCollatz.all_odd` |
-| [Does it cover every 2ⁿ + 1 for positive n?](../../Proofs/A261414/README.md) | `Proofs.A261414.Proof` | `InverseCollatz.power_plus_one` |
-| [How many halvings precede the first 1?](../../Proofs/A166549/README.md) | `Proofs.A166549.Proof` | `HalvingCount.first_hit` |
+| [Can every positive start reach 1 under the relaxed rules?](../../Proofs/Collatz/RelaxedToOne/README.md) | `Proofs.Collatz.RelaxedToOne.Proof` | `RelaxedCollatz.reach_one` |
+| [Which targets can 1 reach?](../../Proofs/Collatz/RelaxedFromOne/README.md) | `Proofs.Collatz.RelaxedFromOne.Proof` | `RelaxedCollatz.from_one_iff` |
+| [Does the generation rule cover every positive odd integer?](../../Proofs/Collatz/OddGeneration/README.md) | `Proofs.Collatz.OddGeneration.Proof` | `InverseCollatz.all_odd` |
+| [Does it cover every 2ⁿ + 1 for positive n?](../../Proofs/Collatz/PowersOfTwoPlusOne/README.md) | `Proofs.Collatz.PowersOfTwoPlusOne.Proof` | `InverseCollatz.power_plus_one` |
+| [How many halvings precede the first 1?](../../Proofs/Collatz/HalvingCount/README.md) | `Proofs.Collatz.HalvingCount.Proof` | `HalvingCount.first_hit` |
 
 Import [`Math.Collatz`](../Collatz.lean) for the reusable [relaxed relation](Relaxed.lean), [step counts](Steps.lean), [inverse moves](Inverse.lean) and [ordinary iterates](HalvingCount.lean).
 

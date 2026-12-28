@@ -6,10 +6,10 @@ The proofs here establish which starts reach every positive integer. The lengths
 
 | Result | Import | Theorem |
 |---|---|---|
-| [One 4 with real square roots and floors](../../Proofs/KnuthFour/README.md) | `Proofs.KnuthFour.Proof` | `Knuth.reachable_from_four` |
-| [One 4 with integer square roots](../../Proofs/KnuthFour/README.md) | `Proofs.KnuthFour.Proof` | `Knuth.integer_universal` |
-| [One 3 with integer square roots](../../Proofs/KnuthThree/README.md) | `Proofs.KnuthThree.Proof` | `Knuth.reachable_from_three` |
-| [All starting values](../../Proofs/KnuthUniversal/README.md) | `Proofs.KnuthUniversal.Proof` | `Knuth.universal_start_iff` |
+| [One 4 with real square roots and floors](../../Proofs/Knuth/FromFour/README.md) | `Proofs.Knuth.FromFour.Proof` | `Knuth.reachable_from_four` |
+| [One 4 with integer square roots](../../Proofs/Knuth/FromFour/README.md) | `Proofs.Knuth.FromFour.Proof` | `Knuth.integer_universal` |
+| [One 3 with integer square roots](../../Proofs/Knuth/FromThree/README.md) | `Proofs.Knuth.FromThree.Proof` | `Knuth.reachable_from_three` |
+| [All starting values](../../Proofs/Knuth/UniversalStarts/README.md) | `Proofs.Knuth.UniversalStarts.Proof` | `Knuth.universal_start_iff` |
 
 ## Reusable lemmas
 

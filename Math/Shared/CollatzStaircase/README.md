@@ -2,7 +2,7 @@
 
 Each bit represents a whole class of inputs. We can check small inputs directly. For larger inputs the question is **can we choose a move that reduces the offset and stays in the table for every possible outcome?**
 
-The [relaxed Collatz](../../../Proofs/RelaxedCollatz/README.md) and [inverse](../../../Proofs/A109732/README.md) proofs use the same table. The construction lives in [Construction.lean](Construction.lean). The [proof](../CollatzStaircase.lean) explains why its finite checks suffice.
+The [relaxed Collatz](../../../Proofs/Collatz/RelaxedToOne/README.md) and [inverse](../../../Proofs/Collatz/OddGeneration/README.md) proofs use the same table. The construction lives in [Construction.lean](Construction.lean). The [proof](../CollatzStaircase.lean) explains why its finite checks suffice.
 
 ## What one bit means
 

@@ -39,8 +39,8 @@ In 2014 Arkadiusz Wesolowski submitted [A242465](https://oeis.org/A242465), whic
 
 ## What the Lean proofs establish
 
-This project uses a [real-valued grammar](../../Proofs/ThreeFoursNonUniversal/README.md#rules) inspired by Ball’s subfactorial version. It allows $44$ and $444$, charges for both operands of powers, specifies their real domains and omits logarithms and floor. Expressions can have arbitrary finite depth and irrational intermediate values.
+This project uses a [real-valued grammar](../../Proofs/Expressions/Real/ThreeFoursGaps/README.md#rules) inspired by Ball’s subfactorial version. It allows $44$ and $444$, charges for both operands of powers, specifies their real domains and omits logarithms and floor. Expressions can have arbitrary finite depth and irrational intermediate values.
 
-- The [first hundred](../../Proofs/FirstHundred/README.md) include 99 certified three-four witnesses. The [lower bound for 91](../../Proofs/NinetyOne/README.md) rules out every three-four expression in this grammar. Four suffice since $4/(0.\overline4-0.4)+D(\sqrt4)=91$.
-- The [infinite family](../../Proofs/ThreeFoursNonUniversal/README.md) gives arbitrarily large positive integers missing with three fours.
-- The [four-four coverage proof](../../Proofs/FourCoverage/README.md) certifies the interval through 877. Five fours suffice for each of the seven later gaps. Whether four suffice for any of them remains open here.
+- The [first hundred](../../Proofs/Expressions/Real/FirstGap91/README.md) include 99 certified three-four witnesses. The [lower bound for 91](../../Proofs/Expressions/Real/MinimumFor91/README.md) rules out every three-four expression in this grammar. Four suffice since $4/(0.\overline4-0.4)+D(\sqrt4)=91$.
+- The [infinite family](../../Proofs/Expressions/Real/ThreeFoursGaps/README.md) gives arbitrarily large positive integers missing with three fours.
+- The [four-four coverage proof](../../Proofs/Expressions/Real/IntervalCoverage/README.md) certifies the interval through 877. Five fours suffice for each of the seven later gaps. Whether four suffice for any of them remains open here.

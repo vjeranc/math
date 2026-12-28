@@ -1,36 +1,40 @@
 # Math
 
-Lean proofs by @vjeranc with Codex. The [mathematical library](Math/README.md) contains reusable objects and lemmas. Each result in [Proofs](Proofs/) has its own statement, proof and guide. The [classification of fixed ordered forests](OpenProblems/FixedRTRT/README.md) remains open.
+Lean proofs by @vjeranc with Codex. The [mathematical library](Math/README.md) contains reusable objects and lemmas. Each result in [Proofs](Proofs/README.md) has its own statement, proof and guide. The [classification of fixed ordered forests](OpenProblems/FixedRTRT/README.md) remains open.
 
 The [export index](Exports/README.md) lists which theorems use Schanuel and how to reproduce the import. [Three and four fours in print](Math/ThreeFours/History.md) follows the puzzle from the nineteenth century to the questions studied here.
 
 ## Proof index
 
-### Knuth’s factorial and square root conjecture
+### [Knuth’s factorial and square root conjecture](Proofs/Knuth/README.md)
 
 In [*Representing Numbers Using Only One 4*](https://doi.org/10.1080/0025570X.1964.11975546) (1964), Donald Knuth studied what can be reached from 4 using factorials, square roots and floors. The [Knuth library guide](Math/Knuth/README.md) explains the equivalent integer formulation.
 
 | Guide | Result |
 |---|---|
-| [Starting with one 4](Proofs/KnuthFour/README.md) | Every positive integer is reachable by square root, floor and factorial. The integer-square-root formulation is equivalent. |
-| [Starting with one 3](Proofs/KnuthThree/README.md) | A path from 3 to 4 gives universality from 3. |
-| [Universal starting values](Proofs/KnuthUniversal/README.md) | With factorial and integer square root, a natural starting value works exactly when it is at least 3. |
+| [Starting with one 4](Proofs/Knuth/FromFour/README.md) | Every positive integer is reachable by square root, floor and factorial. The integer-square-root formulation is equivalent. |
+| [Starting with one 3](Proofs/Knuth/FromThree/README.md) | A path from 3 to 4 gives universality from 3. |
+| [Universal starting values](Proofs/Knuth/UniversalStarts/README.md) | With factorial and integer square root, a natural starting value works exactly when it is at least 3. |
 
-### Collatz and related sequences
+### [Collatz and related sequences](Proofs/Collatz/README.md)
 
 The [relaxed Collatz question](https://mathoverflow.net/questions/216358/relaxed-collatz-3x1-conjecture) allows $3x+1$ at even inputs too. The [library guide](Math/Collatz/README.md) connects it to the inverse rules and the OEIS sequences.
 
 | Guide | Result |
 |---|---|
-| [Relaxed Collatz](Proofs/RelaxedCollatz/README.md) | Every positive integer has a path to 1 under the relaxed rules. |
-| [Minimum relaxed steps from 1 · A125731](Proofs/A125731/README.md) | Reachability from 1 and the sign of the minimum step count |
-| [Generation of odd integers · A109732](Proofs/A109732/README.md) | The inverse rules generate every positive odd number. |
-| [Powers of two plus one · A261414](Proofs/A261414/README.md) | Generation of every 2ⁿ + 1 for n ≥ 1 |
-| [Halvings before reaching 1 · A166549](Proofs/A166549/README.md) | The halving count along an ordinary Collatz path **assuming it reaches 1** |
+| [Relaxed Collatz](Proofs/Collatz/RelaxedToOne/README.md) | Every positive integer has a path to 1 under the relaxed rules. |
+| [Minimum relaxed steps from 1 · A125731](Proofs/Collatz/RelaxedFromOne/README.md) | From 1, exactly the positive targets coprime to 3 are reachable. |
+| [Generation of odd integers · A109732](Proofs/Collatz/OddGeneration/README.md) | The inverse rules generate every positive odd number. |
+| [Powers of two plus one · A261414](Proofs/Collatz/PowersOfTwoPlusOne/README.md) | Generation of every 2ⁿ + 1 for n ≥ 1 |
+| [Halvings before reaching 1 · A166549](Proofs/Collatz/HalvingCount/README.md) | The halving count along an ordinary Collatz path **assuming it reaches 1** |
 
-### Three and four fours with real intermediate values
+### [Arithmetic expressions](Proofs/Expressions/README.md)
 
-[Ball and Eckenstein’s 1912 construction](Math/ThreeFours/History.md#ball-and-eckensteins-construction) reached every positive integer through 100 except 91 using three fours. The [minimum proof](Proofs/NinetyOne/README.md) excludes three fours for 91. With $D$ counting derangements, four suffice.
+[Comparing the rules for 91](Proofs/Expressions/CompareGrammars91/README.md) shows how a change of digits or operations changes the minimum. The target costs three occurrences with the five-digit alphabet, four with real operations on 4 and six with natural operations on 4.
+
+#### [Three and four fours with real intermediate values](Proofs/Expressions/Real/README.md)
+
+[Ball and Eckenstein’s 1912 construction](Math/ThreeFours/History.md#ball-and-eckensteins-construction) reached every positive integer through 100 except 91 using three fours. The [minimum proof](Proofs/Expressions/Real/MinimumFor91/README.md) excludes three fours for 91. With $D$ counting derangements, four suffice.
 
 ```math
 \frac{4}{0.\overline{4}-0.4}+D(\sqrt{4})=90+1=91.
@@ -40,28 +44,27 @@ The [relaxed Collatz question](https://mathoverflow.net/questions/216358/relaxed
 
 | Guide | Result |
 |---|---|
-| [Three fours are insufficient](Proofs/ThreeFoursNonUniversal/README.md) | An explicit infinite family of missing positive integers |
-| [Minimum for 91](Proofs/NinetyOne/README.md) | Exactly four fours are necessary and sufficient. |
-| [The first gap with three fours](Proofs/FirstHundred/README.md) | 91 is the first positive gap and the only one through 100. |
-| [Reducing three-four expressions](Proofs/ThreeFoursReduction/README.md) | Exact reductions for three fours. The binary cases still prevent a general decision procedure here. |
-| [Table of exact minima](Proofs/MinimumTable/README.md) | 2,944 certified minima, including 2,763 targets of minimum three |
-| [Coverage bounds](Proofs/FourCoverage/README.md) | Guaranteed coverage of growing intervals. The four-four witnesses for 101 and 113 give upper bounds only. |
-| [Limits of finite summaries](Proofs/FourStateLimits/README.md) | Which information about a target is insufficient to determine its minimum |
-| [Three freely chosen digits for 284](Proofs/ThreeDigits284/README.md) | 284 requires three digits, and an infinite progression requires at least three. |
+| [Three fours are insufficient](Proofs/Expressions/Real/ThreeFoursGaps/README.md) | An explicit infinite family of missing positive integers |
+| [Minimum for 91](Proofs/Expressions/Real/MinimumFor91/README.md) | Exactly four fours are necessary and sufficient. |
+| [The first gap with three fours](Proofs/Expressions/Real/FirstGap91/README.md) | 91 is the first positive gap and the only one through 100. |
+| [Reducing three-four expressions](Proofs/Expressions/Real/ThreeFoursReduction/README.md) | Exact reductions for three fours. The binary cases still prevent a general decision procedure here. |
+| [Table of exact minima](Proofs/Expressions/Real/MinimumTable/README.md) | 2,944 certified minima, including 2,763 targets of minimum three |
+| [Coverage bounds](Proofs/Expressions/Real/IntervalCoverage/README.md) | Guaranteed coverage of growing intervals. The four-four witnesses for 101 and 113 give upper bounds only. |
+| [Limits of finite summaries](Proofs/Expressions/Real/FiniteSummaryLimits/README.md) | Which information about a target is insufficient to determine its minimum |
+| [Three freely chosen digits for 284](Proofs/Expressions/Real/FreeDigits284/README.md) | 284 requires three digits, and an infinite progression requires at least three. |
 
-### Natural expressions and digit sets
+#### [Natural expressions and digit sets](Proofs/Expressions/Natural/README.md)
 
 [The natural grammar](Math/Digits/README.md) uses addition, multiplication, exponentiation, factorial and derangement. An alphabet specifies which digits can be repeated.
 
 | Guide | Result |
 |---|---|
-| [Minimal alphabet {3, 4, 5, 7, 8}](Proofs/MinimalAlphabet34578/README.md) | The unique smallest digit set preserving every minimum from the full alphabet |
-| [Digit coverage](Proofs/DigitCoverage/README.md) | Exactly which alphabets reach every natural number |
-| [Five distinct digits for 8,567](Proofs/FiveDigits8567/README.md) | Every shortest expression needs all five digit classes. |
-| [91 across grammars](Proofs/NinetyOneGrammars/README.md) | The minimum is three with the five-digit alphabet, four in the real four puzzle and six with only 4 in the natural grammar. |
-| [Literal prices for 91](Proofs/LiteralPrices91/README.md) | Exact cost for every pair of nonnegative prices of 4 and 7 |
-| [The target x² + y](Proofs/Parabola/README.md) | When two literals suffice under the small-target hypothesis |
-| [Sums of squares](Proofs/SumsOfSquares/README.md) | A078137 and reachability with the literals 4, 44 and 444 |
+| [Minimal alphabet {3, 4, 5, 7, 8}](Proofs/Expressions/Natural/MinimalAlphabet34578/README.md) | The unique smallest digit set preserving every minimum from the full alphabet |
+| [Digit coverage](Proofs/Expressions/Natural/AlphabetCoverage/README.md) | Exactly which alphabets reach every natural number |
+| [Five distinct digits for 8,567](Proofs/Expressions/Natural/FiveDistinctDigits8567/README.md) | Every shortest expression needs all five digit classes. |
+| [Literal prices for 91](Proofs/Expressions/Natural/LiteralPrices91/README.md) | Exact cost for every pair of nonnegative prices of 4 and 7 |
+| [The target x² + y](Proofs/Expressions/Natural/SquarePlusLiteral/README.md) | When two literals suffice under the small-target hypothesis |
+| [Sums of squares](Proofs/Expressions/Natural/SumsOfSquares/README.md) | A078137 and reachability with the literals 4, 44 and 444 |
 
 ## Open problems
 
@@ -72,16 +75,17 @@ The [relaxed Collatz question](https://mathoverflow.net/questions/216358/relaxed
 - Import [`Math`](Math.lean) for the reusable library. It depends only on Lean and Mathlib.
 - Import [`Proofs`](Proofs.lean) for the library and every completed result.
 - Import [`OpenProblems`](OpenProblems.lean) for the open statements and their checked partial results.
-- To use one result, import `Proofs.<Name>.Proof`. The corresponding `Statement.lean` can be loaded on its own.
+- Import a whole family with [`Proofs.Knuth`](Proofs/Knuth.lean), [`Proofs.Collatz`](Proofs/Collatz.lean) or [`Proofs.Expressions`](Proofs/Expressions.lean). The expression proofs also split into [`Natural`](Proofs/Expressions/Natural.lean) and [`Real`](Proofs/Expressions/Real.lean).
+- For an individual result, follow its directory path and append `.Statement` for the statement alone or `.Proof` for the proof.
 
 ```lean
-import Proofs.MinimalAlphabet34578.Proof
+import Proofs.Expressions.Natural.MinimalAlphabet34578.Proof
 
-#print Proofs.MinimalAlphabet34578.Statement
-#check Proofs.MinimalAlphabet34578.proof
+#print Proofs.Expressions.Natural.MinimalAlphabet34578.Statement
+#check Proofs.Expressions.Natural.MinimalAlphabet34578.proof
 ```
 
-[The shared library guide](Math/Shared/README.md) covers expression trees, cost bounds and the mathematical objects used by multiple projects. In particular, [the comparison for 91](Proofs/NinetyOneGrammars/README.md) combines the real minimum, the alphabet classification and the literal price formula.
+[The shared library guide](Math/Shared/README.md) covers expression trees, cost bounds and the mathematical objects used by multiple projects. In particular, [the comparison for 91](Proofs/Expressions/CompareGrammars91/README.md) combines the real minimum, the alphabet classification and the literal price formula.
 
 ## Checking the proofs
 
@@ -95,17 +99,17 @@ The script gets the Mathlib cache, prepares the external proof, builds `Math`, `
 
 ### Checking selected results
 
-The library and individual statements need only the Mathlib cache. For example, the following commands also check three complete proofs without the external export.
+The library and individual statements need only the Mathlib cache. The Knuth, Collatz and natural-expression families also build in full without the external export.
 
 ```sh
 lake exe cache get
 lake build Math
-lake build Proofs.NinetyOne.Statement
+lake build Proofs.Expressions.Real.MinimumFor91.Statement
 lake build OpenProblems.FixedRTRT.Proof
-lake build Proofs.KnuthThree.Proof Proofs.RelaxedCollatz.Proof Proofs.MinimalAlphabet34578.Proof
+lake build Proofs.Knuth Proofs.Collatz Proofs.Expressions.Natural
 ```
 
-For [proofs that require Schanuel](Exports/README.md), run `./Exports/Schanuel/prepare.sh` after obtaining the cache. Then use `lake build Proofs.NinetyOne.Proof` or the corresponding target for the result of interest.
+For [proofs that require Schanuel](Exports/README.md), run `./Exports/Schanuel/prepare.sh` after obtaining the cache. Then use `lake build Proofs.Expressions.Real.MinimumFor91.Proof` or the corresponding target for the result of interest.
 
 ### External proof exports
 

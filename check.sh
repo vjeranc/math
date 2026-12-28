@@ -13,17 +13,36 @@ ensure_mathlib() {
         lake exe cache get
     fi
 }
-for dir in Proofs/*/ OpenProblems/*/; do
-    group=${dir%%/*}
-    for file in Statement.lean Proof.lean README.md; do
-        [[ -s "$dir$file" ]] || { echo "Missing $dir$file" >&2; exit 1; }
+
+require_file() {
+    [[ -f "$1" && -s "$1" ]] || { echo "Missing or empty $1" >&2; exit 1; }
+}
+
+# A group has a sibling index. Stop at results, which may have private subdirectories.
+check_index() {
+    local root=$1 dir module
+    local -a expected=()
+    require_file "$root.lean"
+    for dir in "$root"/*/; do
+        dir=${dir%/}
+        require_file "$dir/README.md"
+        module=${dir//\//.}
+        if [[ -f "$dir.lean" ]]; then
+            check_index "$dir"
+        else
+            require_file "$dir/Statement.lean"
+            require_file "$dir/Proof.lean"
+            module+=.Proof
+        fi
+        expected+=("import $module")
     done
-    topic=$(basename "$dir")
-    grep -Fxq "import $group.$topic.Proof" "$group.lean" || {
-        echo "Missing import for $topic in $group.lean" >&2
-        exit 1
-    }
-done
+    # Compare both ways so a deleted directory cannot leave a stale import.
+    diff -u --label "Directories under $root" --label "$root.lean" \
+        <(printf '%s\n' "${expected[@]}" | sort) \
+        <(grep -E '^import (Proofs|OpenProblems)\.' "$root.lean" | sort)
+}
+check_index Proofs
+check_index OpenProblems
 
 if [[ ${1:-} == --smoke ]]; then
     # Keep the shared VPS on the small Mathlib dependency graph.

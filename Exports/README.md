@@ -13,16 +13,16 @@ b^c \qquad\text{and}\qquad a^{q b^c}
 <!-- usage -->
 | Result | Single power | Nested power |
 |---|---|---|
-| [FirstHundred](../Proofs/FirstHundred/README.md) | Yes | Yes |
-| [MinimumTable](../Proofs/MinimumTable/README.md) | Yes | Yes |
-| [NinetyOne](../Proofs/NinetyOne/README.md) | Yes | Yes |
-| [NinetyOneGrammars](../Proofs/NinetyOneGrammars/README.md) | Yes | Yes |
-| [ThreeDigits284](../Proofs/ThreeDigits284/README.md) | Yes | No |
-| [ThreeFoursNonUniversal](../Proofs/ThreeFoursNonUniversal/README.md) | Yes | Yes |
-| [ThreeFoursReduction](../Proofs/ThreeFoursReduction/README.md) | Yes | No |
+| [CompareGrammars91](../Proofs/Expressions/CompareGrammars91/README.md) | Yes | Yes |
+| [FirstGap91](../Proofs/Expressions/Real/FirstGap91/README.md) | Yes | Yes |
+| [FreeDigits284](../Proofs/Expressions/Real/FreeDigits284/README.md) | Yes | No |
+| [MinimumFor91](../Proofs/Expressions/Real/MinimumFor91/README.md) | Yes | Yes |
+| [MinimumTable](../Proofs/Expressions/Real/MinimumTable/README.md) | Yes | Yes |
+| [ThreeFoursGaps](../Proofs/Expressions/Real/ThreeFoursGaps/README.md) | Yes | Yes |
+| [ThreeFoursReduction](../Proofs/Expressions/Real/ThreeFoursReduction/README.md) | Yes | No |
 <!-- usage -->
 
-For [91](../Proofs/NinetyOne/README.md), the lower bound uses the nested-power lemma. The explicit expression for 91 needs neither lemma. The [minimum table](../Proofs/MinimumTable/README.md) inherits that dependence through its entry for 91. Its separate batch of 2,763 cost-three results uses only the single-power argument.
+For [91](../Proofs/Expressions/Real/MinimumFor91/README.md), the lower bound uses the nested-power lemma. The explicit expression for 91 needs neither lemma. The [minimum table](../Proofs/Expressions/Real/MinimumTable/README.md) inherits that dependence through its entry for 91. Its separate batch of 2,763 cost-three results uses only the single-power argument.
 
 The [library](../Math/README.md) takes Schanuel as an explicit hypothesis where needed. All [open problems](../OpenProblems/) and all standalone statements build without the export.
 

@@ -1,6 +1,6 @@
 # Single-four values, radicals and separations
 
-[`Math.ThreeFours`](../ThreeFours.lean) builds on the [real grammar](../Shared/RealFours.lean). It supplies the common machinery for the [infinite family](../../Proofs/ThreeFoursNonUniversal/README.md), [91](../../Proofs/NinetyOne/README.md) and [arbitrary-target reductions](../../Proofs/ThreeFoursReduction/README.md).
+[`Math.ThreeFours`](../ThreeFours.lean) builds on the [real grammar](../Shared/RealFours.lean). It supplies the common machinery for the [infinite family](../../Proofs/Expressions/Real/ThreeFoursGaps/README.md), [91](../../Proofs/Expressions/Real/MinimumFor91/README.md) and [arbitrary-target reductions](../../Proofs/Expressions/Real/ThreeFoursReduction/README.md).
 
 [The history of three and four fours](History.md) traces the printed problems from Whitworth and Turton to Ball, Eckenstein and OEIS A242465. The [export index](../../Exports/README.md) lists the results that use Schanuel.
 
@@ -8,12 +8,12 @@
 
 | Result | Import | Theorem in `ThreeFours` |
 |---|---|---|
-| [Infinitely many gaps](../../Proofs/ThreeFoursNonUniversal/README.md) | `Proofs.ThreeFoursNonUniversal.Proof` | `infinitely_many_missing` |
-| [Lower bound for 91](../../Proofs/NinetyOne/README.md) | `Proofs.NinetyOne.Proof` | `NinetyOne.not_writable_with_three_fours` |
-| [Minimum for 91](../../Proofs/NinetyOne/README.md) | `Proofs.NinetyOne.Proof` | `NinetyOne.minimum_fours_eq_four` |
-| [First positive gap](../../Proofs/FirstHundred/README.md) | `Proofs.FirstHundred.Proof` | `NinetyOne.least_positive_gap_for_three_fours` |
-| [Arbitrary target](../../Proofs/ThreeFoursReduction/README.md) | `Proofs.ThreeFoursReduction.Proof` | `writes_three_iff_normal_form` |
-| [Certified minima](../../Proofs/MinimumTable/README.md) | `Proofs.MinimumTable.Proof` | `Batch.Lookup.minimum_of_mem_targets` |
+| [Infinitely many gaps](../../Proofs/Expressions/Real/ThreeFoursGaps/README.md) | `Proofs.Expressions.Real.ThreeFoursGaps.Proof` | `infinitely_many_missing` |
+| [Lower bound for 91](../../Proofs/Expressions/Real/MinimumFor91/README.md) | `Proofs.Expressions.Real.MinimumFor91.Proof` | `NinetyOne.not_writable_with_three_fours` |
+| [Minimum for 91](../../Proofs/Expressions/Real/MinimumFor91/README.md) | `Proofs.Expressions.Real.MinimumFor91.Proof` | `NinetyOne.minimum_fours_eq_four` |
+| [First positive gap](../../Proofs/Expressions/Real/FirstGap91/README.md) | `Proofs.Expressions.Real.FirstGap91.Proof` | `NinetyOne.least_positive_gap_for_three_fours` |
+| [Arbitrary target](../../Proofs/Expressions/Real/ThreeFoursReduction/README.md) | `Proofs.Expressions.Real.ThreeFoursReduction.Proof` | `writes_three_iff_normal_form` |
+| [Certified minima](../../Proofs/Expressions/Real/MinimumTable/README.md) | `Proofs.Expressions.Real.MinimumTable.Proof` | `Batch.Lookup.minimum_of_mem_targets` |
 
 ## Reusable lemmas
 
@@ -25,7 +25,13 @@
 | [Residues](Residues.lean) | Finite residue certificates and possible rational exponents |
 | [Cancellation](Cancellation.lean), [PowerAxes](PowerAxes.lean) | Lifting rational splits and handling cancellation of shared radicals |
 | [Growth](Growth.lean), [Exclusion](Exclusion.lean) | Factorial growth, logarithmic gaps and the possible root depths of derangements |
-| [SingleDigit](SingleDigit.lean) | Valuations along iterated pairs of derangements. Both the [table checker](../FourBounds/BatchCore.lean) and [91](../../Proofs/NinetyOne/Ray.lean) use these lemmas. |
+| [SingleDigit](SingleDigit.lean) | Valuations along iterated pairs of derangements. Both the [table checker](../FourCountBounds/BatchCore.lean) and [91](../../Proofs/Expressions/Real/MinimumFor91/Ray.lean) use these lemmas. |
+
+## Normal forms
+
+[`Math.ThreeFours.NormalForms`](NormalForms.lean) defines the rational projection, possible final operations and predecessor relation for factorials and derangements. [`Math.ThreeFours.RationalProjection`](RationalProjection.lean) follows a pair of operands through square roots and separates rational splits from irrational cancellations.
+
+In `ThreeFours.NormalForms`, the lemmas `Inner.toPair` and `Layer.toFace` relate these definitions to [coarser two-four descriptions](Family.lean). The [reduction for arbitrary positive targets](../../Proofs/Expressions/Real/ThreeFoursReduction/README.md) proves the three equivalences.
 
 ## Additional geometric results
 

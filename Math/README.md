@@ -11,12 +11,12 @@ Import [`Math`](../Math.lean) for the library alone. Individual modules keep pre
 | [Ordered forests](Forests/README.md) | Tree involutions, primitive reduction, symmetric lifts, the A-orbit and composition families |
 | [Digits](Digits/README.md) | Restricted alphabets, reinterpreting a tree and repricing its leaves |
 | [Three fours](ThreeFours/README.md) | Real and rational grammar, root depths, residue checks, growth estimates and cancellation |
-| [Real reductions](ThreeTest/README.md) | Rational projection and forms of the final operation |
+| [Real reductions](ThreeFours/README.md#normal-forms) | Rational projection and forms of the final operation |
 | [Decimal digits](Decimal/README.md) | Inventories of freely chosen digits and the shape of two-digit expressions |
-| [Four-count bounds](FourBounds/README.md) | Constructive coverage, certificate checks, exact cost tables and observations |
+| [Four-count bounds](FourCountBounds/README.md) | Constructive coverage, certificate checks, exact cost tables and observations |
 
 ## Example of reuse
 
 For a target, take the set of costs at which it is attainable. [Minima](Shared/Minima.lean) gives two directions of reasoning. A lower bound in a larger grammar applies to every restriction. If the restriction retains an optimal witness, its minimum stays the same.
 
-[Realization](Shared/NaturalExpressions/Realization.lean) interprets natural expression trees in the real grammar when the leaf charges are respected. [Interpretations](Digits/Interpretations.lean) applies that result to digit sets. The [comparison for 91](../Proofs/NinetyOneGrammars/README.md) shows why the converse can fail.
+[Realization](Shared/NaturalExpressions/Realization.lean) interprets natural expression trees in the real grammar when the leaf charges are respected. [Interpretations](Digits/Interpretations.lean) applies that result to digit sets. The [comparison for 91](../Proofs/Expressions/CompareGrammars91/README.md) shows why the converse can fail.

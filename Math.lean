@@ -4,6 +4,5 @@ import Math.Collatz
 import Math.Digits
 import Math.Decimal
 import Math.ThreeFours
-import Math.ThreeTest
-import Math.FourBounds
+import Math.FourCountBounds
 import Math.Forests
