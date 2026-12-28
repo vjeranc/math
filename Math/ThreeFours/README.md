@@ -21,17 +21,31 @@
 |---|---|
 | [Unary](Unary.lean), [Radicals](Radicals.lean) | The structure of a single digit, iterated roots and rational powers |
 | [Rational](Rational.lean) | Rational witnesses and their interpretation as real expressions |
-| [Family](Family.lean) | Two-four expressions, target tests and the Chinese remainder construction |
-| [Residues](Residues.lean) | Finite residue certificates and possible rational exponents |
-| [Cancellation](Cancellation.lean), [PowerAxes](PowerAxes.lean) | Lifting rational splits and handling cancellation of shared radicals |
+| [Last](Last.lean) | `Writes.ending` removes outer roots and signs. For a binary operation it puts the one-four operand first, keeping both orders of division and exponentiation. |
+| [TwoDigit](TwoDigit.lean), [Dilation](Dilation.lean), [Translation](Translation.lean) | Project two-four expressions through roots and combine them with a one-four operand |
+| [Family](Family.lean) | Target tests and the Chinese remainder construction for infinitely many gaps |
+| [ResidueCharts](ResidueCharts.lean), [ResidueSieve](ResidueSieve.lean) | Rational residues modulo composite numbers, repeated squaring and finite tests for whole families of powers |
+| [ScalingResidues](ScalingResidues.lean), [DerangementMasks](DerangementMasks.lean) | Products and ratios of possible residues, and the period of the signed derangement sequence |
+| [Residues](Residues.lean) | Residue certificates for the infinite family |
+| [AlignedSums](AlignedSums.lean), [Cancellation](Cancellation.lean) | Common rational powers of radicals, cancellation and quadratic coordinates for sums |
+| [PowerAxes](PowerAxes.lean) | Exclude rational powers of the target when the final operation is exponentiation |
 | [Growth](Growth.lean), [Exclusion](Exclusion.lean) | Factorial growth, logarithmic gaps and the possible root depths of derangements |
 | [SingleDigit](SingleDigit.lean) | Valuations along iterated pairs of derangements. Both the [table checker](../FourCountBounds/BatchCore.lean) and [91](../../Proofs/Expressions/Real/MinimumFor91/Ray.lean) use these lemmas. |
 
 ## Normal forms
 
-[`Math.ThreeFours.NormalForms`](NormalForms.lean) defines the rational projection, possible final operations and predecessor relation for factorials and derangements. [`Math.ThreeFours.RationalProjection`](RationalProjection.lean) follows a pair of operands through square roots and separates rational splits from irrational cancellations.
+[TwoDigit](TwoDigit.lean) tracks a two-four expression through any number of roots. `TwoDigit.Layer P` describes what can appear after squaring. The parameter `P` specifies the allowed rational points.
 
-In `ThreeFours.NormalForms`, the lemmas `Inner.toPair` and `Layer.toFace` relate these definitions to [coarser two-four descriptions](Family.lean). The [reduction for arbitrary positive targets](../../Proofs/Expressions/Real/ThreeFoursReduction/README.md) proves the three equivalences.
+- `NormalForms.Inner` retains witnesses for the inputs to factorials and derangements. [RationalProjection](RationalProjection.lean) uses them to reconstruct expressions.
+- `QDomain.Pair` permits every factorial and derangement input. This larger set suffices for exclusions. `NormalForms.Inner.toPair` forgets the witnesses and `NormalForms.Layer.toFace` lifts that implication to a whole layer.
+
+[NormalForms](NormalForms.lean) lists the possible final operations and predecessor relation. The [reduction for arbitrary positive targets](../../Proofs/Expressions/Real/ThreeFoursReduction/README.md) proves the three equivalences.
+
+## How the exclusions share a proof
+
+A product or quotient can cancel an irrational sum. [`Cancel.to_digits`](AlignedSums.lean) raises all three one-four inputs to their first common rational power and keeps their witnesses. The [91 proof](../../Proofs/Expressions/Real/MinimumFor91/Sharp.lean) uses those witnesses directly. For the [infinite family](../../Proofs/Expressions/Real/ThreeFoursGaps/Separation.lean), `Cancel.to_entries` classifies the very same values by their possible factorial and derangement inputs.
+
+For addition, [`written_quad`](Cancellation.lean) turns a possible irrational split into conditions on the target or on two coordinates obtained by squaring. Each proof supplies its own residue obstruction. [`A₂.arithmetic`](Translation.lean) then handles all five ordered arithmetic cases, including subtraction and both quotients.
 
 ## Additional geometric results
 

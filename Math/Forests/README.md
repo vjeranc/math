@@ -6,7 +6,7 @@ Import [`Math.Forests`](../Forests.lean) for the full library. It has one tree t
 
 | Module | Contents |
 |---|---|
-| [Tree](Tree.lean) | Conjugation `rList`, transpose `tList`, their involution laws and size preservation |
+| [Tree](Tree.lean) | Conjugation `rList`, transpose `tList`, their involution laws, size preservation and the transpose rules for a leading leaf and a single root |
 | [Operations](Operations.lean) | Family notation `RForest` and `T` for the same maps, `M = T ∘ R`, iterates, the bar product, paths and leaf runs |
 | [Prim](Prim.lean) | Donaghey’s reduction, idempotence and commutation with both involutions |
 | [Mirror](Mirror.lean) | Recursive generation of mirror-symmetric forests and equivalence to invariance under conjugation |

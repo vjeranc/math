@@ -37,10 +37,10 @@ theorem R_cons (t : Tree) (f : Forest) :
 @[scoped simp] theorem T_nil : T [] = [] := Tree.tList_nil
 @[scoped simp] theorem T_cons_node (a b : Forest) : T (S a :: b) = S (T b) :: T a := by
   simp [T, S, Tree.tList]
-@[scoped simp] theorem T_wrap (f : Forest) : T (wrap f) = leaf :: T f := by
-  simpa only [T_nil] using T_cons_node f []
-@[scoped simp] theorem T_cons_leaf (f : Forest) : T (leaf :: f) = wrap (T f) := by
-  simpa only [T_nil] using T_cons_node [] f
+@[scoped simp] theorem T_wrap (f : Forest) : T (wrap f) = leaf :: T f :=
+  Tree.tList_singleton_node f
+@[scoped simp] theorem T_cons_leaf (f : Forest) : T (leaf :: f) = wrap (T f) :=
+  Tree.tList_cons_leaf f
 @[scoped simp] theorem T_wrap_append (f g : Forest) : T (wrap f ++ g) = wrap (T g) ++ T f := T_cons_node f g
 
 @[scoped simp] theorem T_nil_iff (f : Forest) : T f = [] ↔ f = [] :=

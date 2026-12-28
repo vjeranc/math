@@ -1,11 +1,5 @@
+import Math.Knuth.DyadicCells
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
 
 /-!
 Endpoint coordinates for a sequence of moves on the two-dimensional torus.
@@ -21,28 +15,7 @@ abbrev Point := ℝ × ℝ
 def move (c : ℝ) (p : Point) (y : ℝ) : Point :=
   (Int.fract (p.1 + y), Int.fract (p.2 + p.1 + c))
 
-def cell (i : ℕ) (x : ℝ) : ℤ := ⌊(2 : ℝ)^i * x⌋
-
 def label (i : ℕ) (p : Point) := (cell i p.1, cell i p.2)
-
-def width (i : ℕ) : ℝ := ((2 : ℝ)^i)⁻¹
-
-theorem width_pos (i : ℕ) : 0 < width i := by unfold width; positivity
-
-theorem width_anti {i j : ℕ} (h : i ≤ j) : width j ≤ width i :=
-  by simpa only [one_div, width] using one_div_le_one_div_of_le (by positivity : 0 < (2:ℝ)^i) (pow_le_pow_right₀ (by norm_num) h)
-
-theorem close_of_cell {i : ℕ} {x y : ℝ} (h : cell i x = cell i y) :
-    |x - y| ≤ width i := by
-  have hx := Int.floor_le ((2:ℝ)^i * x)
-  have hy := Int.floor_le ((2:ℝ)^i * y)
-  have hx' := Int.lt_floor_add_one ((2:ℝ)^i * x)
-  have hy' := Int.lt_floor_add_one ((2:ℝ)^i * y)
-  unfold cell at h
-  rw [h] at hx hx'
-  rw [width, ← one_div, le_div_iff₀ (by positivity), mul_comm, ← abs_of_pos
-    (by positivity : 0 < (2:ℝ)^i), ← abs_mul, abs_le]
-  constructor <;> linarith
 
 structure Trace where
   state : ℕ → Point

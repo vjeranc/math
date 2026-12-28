@@ -22,12 +22,8 @@ theorem fact (m : ℕ) : ReflTransGen Step m m.factorial :=
 theorem block (m k n : ℕ)
     (h : n ^ (2 ^ k) ≤ m.factorial ∧ m.factorial < (n + 1) ^ (2 ^ k)) :
     ReflTransGen Step m n := by
-  have he : root m.factorial k = n := by
-    have lo : n ≤ root m.factorial k := le_root.mpr h.1
-    have hi : ¬ n + 1 ≤ root m.factorial k := fun ht => h.2.not_ge (le_root.mp ht)
-    omega
-  rw [← he]
-  clear h he
+  rw [← root_eq_iff.mpr h]
+  clear h
   induction k with
   | zero => exact fact m
   | succ k ih => exact ih.tail (.inr rfl)

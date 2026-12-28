@@ -31,27 +31,9 @@ private theorem swing_gap {z : ℝ} (hz : z ∉ phases) :
     exact H.congr fun i => by simp only [Function.comp_apply,swing,exp₂]; ring
   exact hz (by simpa using hT)
 
-private theorem delta_exp (u v : ℝ) :
-    (v-u)*log 2 * exp₂ u ≤ exp₂ v - exp₂ u := by
-  have hh := log_le_sub_one_of_pos (ep (v-u))
-  rw [exp₂,log_rpow (by norm_num)] at hh
-  have h : (v-u)*log 2 + 1 ≤ exp₂ v / exp₂ u := by
-    rw [← esub,exp₂]
-    linarith
-  rw [le_div_iff₀ (ep _)] at h
-  linarith
-
 private theorem swing_lower {u v : ℝ} (k : ℕ) (hu : 0 ≤ u) (hv : u ≤ v) :
     (2:ℝ)^k * (v-u) ≤ 2 * (swing k v - swing k u) := by
-  have hh : 1/2 ≤ log 2 := by
-    have H := log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2⁻¹)
-    rw [log_inv] at H
-    linarith
-  have h : 1 ≤ exp₂ u := one_le_rpow (by norm_num) hu
-  have e : v-u ≤ 2*(exp₂ v-exp₂ u) := by
-    nlinarith [delta_exp u v,mul_le_mul_of_nonneg_right hh (sub_nonneg.mpr hv),
-      le_mul_of_one_le_right (show 0 ≤ (v-u)*log 2 from
-        mul_nonneg (sub_nonneg.mpr hv) (by linarith)) h]
+  have e := sub_le_twice_exp₂_sub hu hv
   unfold swing
   linarith [mul_le_mul_of_nonneg_left e (show 0 ≤ (2:ℝ)^k by positivity)]
 
@@ -62,13 +44,7 @@ private theorem swing_upper {u v e : ℝ} (k : ℕ) (hv : v ≤ 3) (hd : v-u ≤
     have H := rpow_le_rpow_of_exponent_le (by norm_num : (1:ℝ) ≤ 2) hv
     norm_num at H
     exact H
-  have hh : (v-u)*log 2 ≤ e := by
-    have hp := Real.log_pos (by norm_num : (1:ℝ) < 2)
-    nlinarith [mul_le_mul_of_nonneg_right hd hp.le,
-      mul_le_mul_of_nonneg_left (log_le_sub_one_of_pos (by norm_num : (0:ℝ)<2)) he]
-  have h' : exp₂ v-exp₂ u ≤ 8*e := by
-    nlinarith [delta_exp v u,mul_le_mul_of_nonneg_right hh (ep v).le,
-      mul_le_mul_of_nonneg_left h he]
+  have h' := (exp₂_sub_le hd he).trans (mul_le_mul_of_nonneg_right h he)
   unfold swing
   linarith [mul_le_mul_of_nonneg_left h' (show 0 ≤ (2:ℝ)^k by positivity),
     mul_le_mul_of_nonneg_right hk he]

@@ -44,9 +44,6 @@ theorem exists_large (d : ℕ) : ∃ k, Large d k := by
   exact ⟨13+d, (show 8192 ≤ size 13 by decide).trans (size_mono (by omega)),
     le_trans (by omega) (H (13+d) (by omega))⟩
 
-theorem width_add (i j : ℕ) : width (i+j) = width i * width j := by
-  simp [width, pow_add, mul_comm]
-
 variable {d k i : ℕ}
 
 private theorem enough (h : Large d k) (a : ℕ) :
@@ -65,7 +62,7 @@ private theorem enough (h : Large d k) (a : ℕ) :
 private theorem coarse (h : Large d k) :
     8*(block k:ℝ)^2 * width (size k) ≤ 1/2 := by
   have hh := enough h 0
-  have hu : width d ≤ 1 := by simpa [width] using (width_anti (Nat.zero_le d))
+  have hu := width_le_one d
   rw [zero_add, zero_add] at hh
   linarith
 

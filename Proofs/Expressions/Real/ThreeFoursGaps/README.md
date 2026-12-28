@@ -33,8 +33,8 @@ This construction forces the same finite collection of residue tests to work for
 
 ## Proof route
 
-1. [Unary](../../../../Math/ThreeFours/Unary.lean) constrains single-four values. [Radicals](../../../../Math/ThreeFours/Radicals.lean) tracks rational values and the square roots above them. [Family](../../../../Math/ThreeFours/Family.lean) reduces two-four expressions to a description that retains unbounded root depths.
-2. [Residues](../../../../Math/ThreeFours/Residues.lean) excludes combinations by finite arithmetic. [Cancellation](../../../../Math/ThreeFours/Cancellation.lean) handles irrational factors that cancel, including sums sharing a radical. [Growth](../../../../Math/ThreeFours/Growth.lean) compares prime exponents and logarithms to exclude the remaining unbounded cases.
+1. [Unary](../../../../Math/ThreeFours/Unary.lean) constrains single-four values. [Radicals](../../../../Math/ThreeFours/Radicals.lean) tracks rational values and the square roots above them. [TwoDigit](../../../../Math/ThreeFours/TwoDigit.lean) reduces two-four expressions to a description that retains unbounded root depths.
+2. [Residues](../../../../Math/ThreeFours/Residues.lean) excludes combinations by finite arithmetic. [AlignedSums](../../../../Math/ThreeFours/AlignedSums.lean) and [Cancellation](../../../../Math/ThreeFours/Cancellation.lean) handle sums sharing a radical. [Growth](../../../../Math/ThreeFours/Growth.lean) compares prime exponents and logarithms to exclude the remaining unbounded cases.
 3. [Separation](Separation.lean) joins those arguments at the final operation. The theorem `missing_of_schanuel` takes the transcendence result as an explicit hypothesis. [Result](Result.lean) supplies its [kernel-checked proof](../../../../Exports/Schanuel/README.md).
 
 Import [`Proofs.Expressions.Real.ThreeFoursGaps.Proof`](Proof.lean) for the full result. The [general reductions](../ThreeFoursReduction/README.md) explain what can be done for an arbitrary target. The family theorem does not classify every missing number.

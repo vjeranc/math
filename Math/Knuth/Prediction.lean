@@ -11,35 +11,6 @@ namespace Knuth
 open Finset
 noncomputable section
 
-def tail (j : ℕ) (x : ℝ) : ℝ := Int.fract ((2:ℝ)^j*x)
-
-theorem tail_add (j s : ℕ) (x : ℝ) : tail s (tail j x) = tail (j+s) x := by
-  have he : (2:ℝ)^s * tail j x = (2:ℝ)^(j+s)*x - (↑((2:ℤ)^s * cell j x) : ℝ) := by
-    simp only [tail, cell, Int.fract, pow_add, Int.cast_mul, Int.cast_pow, Int.cast_ofNat]
-    ring
-  unfold tail at *
-  rw [he, Int.fract_sub_intCast]
-
-theorem cell_mono {m n : ℕ} {x y : ℝ} (h : cell n x = cell n y) (hle : m ≤ n) :
-    cell m x = cell m y := by
-  obtain ⟨d,rfl⟩ := Nat.exists_eq_add_of_le hle
-  have hf (a : ℝ) : cell m a = cell (m+d) a / (↑(2^d : ℕ) : ℤ) := by
-    unfold cell
-    rw [← Int.floor_div_natCast]
-    push_cast
-    congr 1
-    rw [pow_add]
-    field_simp
-  rw [hf x, hf y, h]
-
-theorem cell_tail (s i : ℕ) (x : ℝ) :
-    cell i (tail s x) = cell (s+i) x - (2:ℤ)^i * cell s x := by
-  have h : (2:ℝ)^i * tail s x = (2:ℝ)^(s+i)*x - (↑((2:ℤ)^i * cell s x) : ℝ) := by
-    simp only [tail, cell, Int.fract, pow_add, Int.cast_mul, Int.cast_pow, Int.cast_ofNat]
-    ring
-  unfold cell at *
-  rw [h, Int.floor_sub_intCast]
-
 def Covers (E : Set ℝ) (m : ℕ) (W : Finset ℝ) : Prop :=
   ∀ x ∈ E, ∃ y ∈ W, cell m x = cell m y
 

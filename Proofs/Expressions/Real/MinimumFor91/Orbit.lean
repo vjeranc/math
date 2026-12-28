@@ -1,4 +1,5 @@
 import Math.Shared.FiniteChecks
+import Proofs.Expressions.Real.MinimumFor91.Scale
 import Proofs.Expressions.Real.MinimumFor91.LowDiv
 
 namespace ThreeFours.NinetyOne.Orbit
@@ -18,49 +19,23 @@ abbrev mag := c.mag
 abbrev ts := c.ts
 
 def zs := eval% c.mag.filter (fun z => z%31 != 0)
-def invs (l : List ℕ) : List ℕ := (l.filter (fun z => z.gcd M == 1)).map fun z => Depth.frac ps 1 z
+def invs (l : List ℕ) : List ℕ := c.inverseResidues l
 def ti : List ℕ := eval% invs ts
 def zi : List ℕ := eval% invs zs
 
-theorem digit {x : ℚ} (w : Table.Digit x) : ∃ t ∈ mag, Rep x (t:V) := by
-  simpa only [abs_of_nonneg w.1] using ok.1.digit w.2
+theorem digit {x : ℚ} (w : Table.Digit x) : ∃ t ∈ mag, Rep x (t:V) :=
+  ok.1.nonnegative_digit w
 
 private theorem targetInverses : ∀ t ∈ ts, ∃ i ∈ ti, (t:V)*i = 1 := by decide +kernel
 private theorem inverses : ∀ t ∈ zs, Nat.Coprime t M → ∃ i ∈ zi, (t:V)*i = 1 := by decide +kernel
 private theorem included : ∀ t ∈ mag, t%31 ≠ 0 → t ∈ zs := by decide +kernel
 
-theorem low {Z : ℚ} (w : Digit Z) (l : p Z ≤ 0) : ∃ z ∈ zs, Rep Z (z:V) := by
-  obtain ⟨z,m,hz⟩ := digit ⟨w.1.le,w.2⟩
-  refine ⟨z,included _ m ?_,hz⟩
-  intro f
-  have g := hz.project (by decide : 31 ∣ M)
-  rw [(ZMod.natCast_eq_zero_iff z 31).mpr (Nat.dvd_of_mod_eq_zero f)] at g
-  exact l.not_gt (Growth.high ⟨w.1.le,w.2⟩ w.1 g)
+theorem low {Z : ℚ} (w : Digit Z) (l : p Z ≤ 0) : ∃ z ∈ zs, Rep Z (z:V) :=
+  ok.1.low_digit (by decide) included ⟨w.1.le,w.2⟩ w.1 l
 
--- The ring representative is unique for each rational with admissible denominator.
 theorem stretch {Z U : ℚ} (w : Digit Z) (l : p Z ≤ 0) (e : Stretch Z U) :
-    ∃ t ∈ ts ++ ti, ∃ z ∈ zs, ∃ s : ℕ, Rep U ((t:V)*(z:V)^(2^s:ℕ)) := by
-  obtain ⟨z,mz,hz⟩ := low w l
-  obtain ⟨k,s,f⟩ := e
-  obtain ⟨t,mt,rt⟩ := ok.hit k
-  change Rep (T k) (t:V) at rt
-  rcases f with f|f
-  · exact ⟨t,List.mem_append_left _ mt,z,mz,s,f.symm ▸ rt.mul (hz.pow _)⟩
-  obtain ⟨i,mi,v⟩ := targetInverses _ mt
-  have inv : Rep (T k)⁻¹ (i:V) := by
-    refine ⟨1,↑(91^(2^k:ℕ):ℕ),by positivity,?_,?_,?_⟩
-    · push_cast
-      have h := rt.unique (by simpa [T] using Rep.nat (M:=M) (91^(2^k:ℕ)))
-      rw [show (91:V)^(2^k:ℕ) = t by simpa using h.symm]
-      exact isUnit_of_mul_isUnit_left (y := (i:V)) (by rw [v]; exact isUnit_one)
-    · push_cast
-      exact inv_mul_cancel₀ (Tpos k).ne'
-    · have h := rt.unique (by simpa [T] using Rep.nat (M:=M) (91^(2^k:ℕ)))
-      push_cast at h ⊢
-      rw [← h,mul_comm,v]
-  refine ⟨i,List.mem_append_right _ mi,z,mz,s,?_⟩
-  rw [show U=(T k)⁻¹*Z^(2^s:ℕ) by rw [f,inv_mul_cancel_left₀ (Tpos k).ne']]
-  exact inv.mul (hz.pow _)
+    ∃ t ∈ ts ++ ti, ∃ z ∈ zs, ∃ s : ℕ, Rep U ((t:V)*(z:V)^(2^s:ℕ)) :=
+  ok.stretch (low w l) targetInverses e
 
 def Normal (c : ℕ) : Prop :=
   (c=1 ∨ (c:ZMod 11)=0) ∧ (c:ZMod 19)^18=1 ∧ (c:ZMod 31)^5=1 ∧ (c:ZMod 127)^7=1 ∧ (c:ZMod 131)^5=1

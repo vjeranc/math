@@ -1,3 +1,4 @@
+import Math.ThreeFours.ScalingResidues
 import Proofs.Expressions.Real.MinimumFor91.Residues
 
 /-! The two dyadic exponents are deliberately independent. After
@@ -36,6 +37,16 @@ theorem Rescaled.orient (e : Rescaled Z U) (n : 0 < U) :
   · exact .inl e
   exact .inr ⟨k,s,.inr (by rw [f,mul_comm U,mul_inv_cancel_right₀ n.ne'])⟩
 
+/-- Each chart checks its own target orbit, inverse list and digit residues.
+The exponents of 91 and of the one-digit operand remain independent. -/
+theorem Residues.Valid.stretch {c : Chart} {zs ti : List ℕ} (ok : Valid c)
+    (low : ∃ z ∈ zs, Rep Z (z : ZMod c.M))
+    (inverses : ∀ t ∈ c.ts, ∃ i ∈ ti, (t : ZMod c.M) * i = 1) (e : Stretch Z U) :
+    ∃ t ∈ c.ts ++ ti, ∃ z ∈ zs, ∃ s : ℕ, Rep U ((t : ZMod c.M) * (z : ZMod c.M)^(2^s:ℕ)) := by
+  obtain ⟨k,s,f⟩ := e
+  obtain ⟨t,mt,z,mz,h⟩ := scaled_power_residue low (ok.hit k) (Tpos k).ne' inverses f
+  exact ⟨t,mt,z,mz,s,h⟩
+
 namespace Low
 def ps : List ℕ := [2,31,43,73,127,131,37,61]
 def c : Chart := ⟨ps,eval% edges ps,eval% targets91 ps,eval% frac ps 2 5,eval% frac ps 4 9,eval% frac ps 2 3⟩
@@ -45,69 +56,35 @@ abbrev V := ZMod M
 abbrev mag := c.mag
 abbrev ts := c.ts
 def zs := eval% c.mag.filter (fun z => z%31 != 0)
-def invs (l : List ℕ) : List ℕ := (l.filter (fun z => z.gcd M == 1)).map fun z => Depth.frac ps 1 z
+def invs (l : List ℕ) : List ℕ := c.inverseResidues l
 def ti : List ℕ := eval% invs ts
 def zi : List ℕ := eval% invs zs
 
-theorem digit {x : ℚ} (w : Table.Digit x) : ∃ t ∈ mag, Rep x (t:V) := by
-  simpa only [abs_of_nonneg w.1] using ok.1.digit w.2
+theorem digit {x : ℚ} (w : Table.Digit x) : ∃ t ∈ mag, Rep x (t:V) :=
+  ok.1.nonnegative_digit w
 
 private theorem targetInverses : ∀ t ∈ ts, ∃ i ∈ ti, (t:V)*i = 1 := by decide +kernel
 private theorem inverses : ∀ t ∈ zs, Nat.Coprime t M → ∃ i ∈ zi, (t:V)*i = 1 := by decide +kernel
 private theorem included : ∀ t ∈ mag, t%31 ≠ 0 → t ∈ zs := by decide +kernel
 
-theorem low (w : Digit Z) (l : p Z ≤ 0) : ∃ z ∈ zs, Rep Z (z:V) := by
-  obtain ⟨z,m,hz⟩ := digit ⟨w.1.le,w.2⟩
-  refine ⟨z,included _ m ?_,hz⟩
-  intro f
-  have g := hz.project (by decide : 31 ∣ M)
-  rw [(ZMod.natCast_eq_zero_iff z 31).mpr (Nat.dvd_of_mod_eq_zero f)] at g
-  exact l.not_gt (Growth.high ⟨w.1.le,w.2⟩ w.1 g)
+theorem low (w : Digit Z) (l : p Z ≤ 0) : ∃ z ∈ zs, Rep Z (z:V) :=
+  ok.1.low_digit (by decide) included ⟨w.1.le,w.2⟩ w.1 l
 
--- The ring representative is unique for each rational with admissible denominator.
 theorem stretch (w : Digit Z) (l : p Z ≤ 0) (e : Stretch Z U) :
-    ∃ t ∈ ts ++ ti, ∃ z ∈ zs, ∃ s : ℕ, Rep U ((t:V)*(z:V)^(2^s:ℕ)) := by
-  obtain ⟨z,mz,hz⟩ := low w l
-  obtain ⟨k,s,f⟩ := e
-  obtain ⟨t,mt,rt⟩ := ok.hit k
-  change Rep (T k) (t:V) at rt
-  rcases f with f|f
-  · exact ⟨t,List.mem_append_left _ mt,z,mz,s,f.symm ▸ rt.mul (hz.pow _)⟩
-  obtain ⟨i,mi,v⟩ := targetInverses _ mt
-  have inv : Rep (T k)⁻¹ (i:V) := by
-    refine ⟨1,↑(91^(2^k:ℕ):ℕ),by positivity,?_,?_,?_⟩
-    · push_cast
-      have h := rt.unique (by simpa [T] using Rep.nat (M:=M) (91^(2^k:ℕ)))
-      rw [show (91:V)^(2^k:ℕ) = t by simpa using h.symm]
-      exact isUnit_of_mul_isUnit_left (y := (i:V)) (by rw [v]; exact isUnit_one)
-    · push_cast
-      exact inv_mul_cancel₀ (Tpos k).ne'
-    · have h := rt.unique (by simpa [T] using Rep.nat (M:=M) (91^(2^k:ℕ)))
-      push_cast at h ⊢
-      rw [← h,mul_comm,v]
-  refine ⟨i,List.mem_append_right _ mi,z,mz,s,?_⟩
-  rw [show U=(T k)⁻¹*Z^(2^s:ℕ) by rw [f,inv_mul_cancel_left₀ (Tpos k).ne']]
-  exact inv.mul (hz.pow _)
+    ∃ t ∈ ts ++ ti, ∃ z ∈ zs, ∃ s : ℕ, Rep U ((t:V)*(z:V)^(2^s:ℕ)) :=
+  ok.stretch (low w l) targetInverses e
 
 theorem rescaled (w : Digit Z) (l : p Z ≤ 0) (e : Rescaled Z U)
     {u : V} (hu : Rep U u) :
     ∃ t ∈ ts ++ ti, ∃ z ∈ zs ++ zi, ∃ s : ℕ,
       u = (t:V)*(z:V)^(2^s:ℕ) ∧ (t ∈ ts ∨ z ∈ zs) := by
-  rcases e with e|⟨k,s,f⟩
-  · obtain ⟨t,mt,z,mz,s,h⟩ := stretch w l e
-    exact ⟨t,mt,z,List.mem_append_left _ mz,s,hu.unique h,.inr mz⟩
-  obtain ⟨z,mz,hz⟩ := low w l
-  obtain ⟨t,mt,rt⟩ := ok.hit k
-  obtain ⟨i,mi,v⟩ := targetInverses _ mt
-  change Rep (T k) (t:V) at rt
-  rw [f] at rt
-  have id := rt.unique (hu.mul (hz.pow (2^s:ℕ)))
-  have tu : IsUnit (t:V) := isUnit_of_mul_isUnit_left (y:=(i:V)) (by rw [v]; exact isUnit_one)
-  rw [id] at tu
-  have u' := (isUnit_pow_iff (by positivity : (2^s:ℕ) ≠ 0)).mp (isUnit_of_mul_isUnit_right tu)
-  obtain ⟨j,mj,a⟩ := inverses _ mz ((ZMod.isUnit_iff_coprime _ _).mp u')
-  refine ⟨t,List.mem_append_left _ mt,j,List.mem_append_right _ mj,s,?_,.inl mt⟩
-  rw [id,mul_assoc,← mul_pow,a,one_pow,mul_one]
+  obtain ⟨k,s,f⟩ : ∃ k s : ℕ, Table.Scale (T k) (Z^(2^s:ℕ)) U := by
+    rcases e with ⟨k,s,f⟩|⟨k,s,f⟩
+    · exact ⟨k,s,.inr f⟩
+    · exact ⟨k,s,.inl f⟩
+  obtain ⟨t,mt,z,mz,h⟩ := scale_residue (low w l) (ok.hit k) (Tpos k).ne'
+    targetInverses inverses (by positivity : (2^s:ℕ) ≠ 0) f hu
+  exact ⟨t,mt,z,mz,s,h⟩
 
 end Low
 end ThreeFours.NinetyOne

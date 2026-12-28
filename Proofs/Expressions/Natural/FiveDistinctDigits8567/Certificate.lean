@@ -1,4 +1,4 @@
-import Math.Shared.NaturalExpressions.Alphabet
+import Math.Shared.NaturalExpressions.Increasing
 /-! Proof certificate for an omitted class of digits. A positive list covers
     levels 1 and 2. Negative lists exclude values at levels 3, 4 and 5. -/
 namespace ThreeFours.Quotient.Letters.Variety

@@ -1,4 +1,5 @@
 import Proofs.Knuth.FromFour.Transfer
+import Math.Knuth.BinaryExponential
 import Math.Knuth.Dynamics
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.Calculus.DSlope
@@ -13,16 +14,7 @@ open Real Set Filter
 open scoped Topology
 noncomputable section
 
-def exp₂ (t : ℝ) : ℝ := (2:ℝ)^t
 def offset : ℝ := logb 2 (log 2)
-
-theorem ep (x : ℝ) : 0 < exp₂ x := by unfold exp₂; positivity
-theorem eadd (x y : ℝ) : exp₂ (x+y) = exp₂ x * exp₂ y :=
-  rpow_add (by norm_num) _ _
-theorem esub (x y : ℝ) : exp₂ (x-y) = exp₂ x / exp₂ y :=
-  rpow_sub (by norm_num) _ _
-theorem enat (k : ℕ) : exp₂ k = (2:ℝ)^k := rpow_natCast _ _
-theorem econt : Continuous exp₂ := continuous_const_rpow (by norm_num)
 
 def Tangent (x s : ℝ) :=
   ∃ (u v : ℕ → ℝ) (k : ℕ → ℤ),

@@ -21,6 +21,14 @@ theorem der_grows (h : 4 ≤ n) : n < numDerangements n := by
     have f := Nat.mul_le_mul_right (numDerangements n) (show 2 ≤ n by omega)
     omega
 
+theorem large_D {s : ℕ} (hs : 4 ≤ s) (hx : s < x) : s * numDerangements s ≤ numDerangements x := by
+  induction x, hx using Nat.le_induction with
+  | base => exact der_step (by omega)
+  | succ n h ih =>
+    have f := der_step (n:=n) (by omega)
+    have g := Nat.mul_le_mul_right (numDerangements n) (show 1 ≤ n by omega)
+    omega
+
 theorem pow_grows (hx : 2 ≤ x) (hy : 2 ≤ y) : x < x^y ∧ y < x^y := by
   refine ⟨?_,Nat.lt_pow_self hx⟩
   obtain ⟨m,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show y ≠ 0 by omega)

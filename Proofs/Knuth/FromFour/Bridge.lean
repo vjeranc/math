@@ -25,7 +25,7 @@ theorem cover_phases (n : ℕ) :
     (Set.mem_iInter.mp hx.1 (n+1)) (width n) (width_pos _)
   rw [Real.dist_eq] at hd
   apply expand_mem (y:=t) _ hd
-  have hw : width n ≤ 1 := by simpa [width] using width_anti (Nat.zero_le n)
+  have hw := width_le_one n
   have hh := abs_lt.mp hd
   have h₁ : -1 ≤ ⌊t⌋ := Int.le_floor.mpr (by push_cast; linarith [hx.2.1])
   have h₂ : ⌊t⌋ < 7 := Int.floor_lt.mpr (by push_cast; linarith [hx.2.2])
@@ -86,13 +86,17 @@ theorem one_four_of_ray (t a : ℝ) (p : ℕ) (ha : a ≠ 0) (hp : 0 < p)
     ∀ n : ℕ, 0 < n → Reachable (n:ℝ) :=
   universal_of_full (by by_contra h; exact no_ray_of_proper h t a p ha hp ray)
 
+/-- Quantitative compression rules out every gap in the set of phases. -/
+theorem phases_full_of_compression (compress : Box.Sublinear → Box.SmallPrefixes) :
+    phases = Set.univ := by
+  by_contra h
+  exact Box.no_small_prefixes (compress (Box.finite_sublinear h))
+
 /-- Reduction to quantitative compression for the counts of finite witnesses.
 The argument is supplied by `Knuth.Code.quantitative` in Proof.lean. -/
 theorem one_four_of_compression
     (compress : Box.Sublinear → Box.SmallPrefixes) :
     ∀ n : ℕ, 0 < n → Reachable (n:ℝ) :=
-  universal_of_full (by
-    by_contra h
-    exact Box.no_small_prefixes (compress (Box.finite_sublinear h)))
+  universal_of_full (phases_full_of_compression compress)
 
 end Knuth

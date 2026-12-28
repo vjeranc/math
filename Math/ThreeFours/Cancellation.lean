@@ -1,3 +1,5 @@
+import Math.Shared.FactorialBounds
+import Math.ThreeFours.AlignedSums
 import Math.ThreeFours.Residues
 
 set_option autoImplicit false
@@ -9,27 +11,8 @@ proportional one-digit radicals. -/
 namespace ThreeFours.Cancel
 local instance sumvalPrime : Fact (Nat.Prime 59) := ⟨by decide⟩
 
-structure SumData (X Y q Q : ℚ) (h : ℕ) : Prop where
-  dyadic : ∃ j : ℕ, h = 2^(j+1)
-  order : Y ≤ X
-  ratio : X * q^h = Y
-  total : X * (1+q)^h = Q
-  nz : 1+q ≠ 0
-
 namespace SumData
 variable {X Y q Q : ℚ} {h : ℕ}
-
-theorem even (s : SumData X Y q Q h) : Even h := by
-  obtain ⟨j,rfl⟩ := s.dyadic
-  exact Even.pow_of_ne_zero (by decide : Even (2:ℕ)) (by omega)
-
-theorem pos (s : SumData X Y q Q h) : 0 < h := by
-  obtain ⟨j,rfl⟩ := s.dyadic
-  positivity
-
-theorem qpos (s : SumData X Y q Q h) (hx : 0 < X) : 0 < Q := by
-  rw [← s.total,← s.even.pow_abs]
-  exact mul_pos hx (pow_pos (abs_pos.mpr s.nz) _)
 
 theorem ratio_val (s : SumData X Y q Q h) (hx : 0 < X) (hy : 0 < Y)
     (p : ℕ) [Fact p.Prime] :
@@ -220,8 +203,6 @@ namespace ThreeFours.Cancel
 set_option maxRecDepth 8192
 local instance scalePrime : Fact (Nat.Prime 59) := ⟨by decide⟩
 
-def Relation (U Q Z : ℚ) : Prop := U = Q*Z ∨ Q = U*Z ∨ Z = U*Q
-
 structure Scale (c L M h : ℕ) (U : ℚ) : Prop where
   two : padicValRat 2 U = M
   other : 1000*(M:ℤ) ≤ padicValRat 59 U
@@ -313,13 +294,6 @@ for the target and the possible loss from cancellation. -/
 namespace ThreeFours.Cancel
 open Nat
 
-private theorem segment (j k : ℕ) : j^k*j.factorial ≤ (j+k).factorial := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ',mul_assoc,← Nat.add_assoc, Nat.factorial_succ]
-    exact Nat.mul_le_mul (by omega) ih
-
 private theorem growth {P n h b : ℕ} (hn : 10000 ≤ n) (hp : P^8 < n/2)
     (hh : 16*h ≤ n) (hb : 2*b ≤ n) : P^n * n^h * b.factorial < n.factorial := by
   let j := n/2
@@ -340,7 +314,9 @@ private theorem growth {P n h b : ℕ} (hn : 10000 ≤ n) (hp : P^8 < n/2)
   calc
     _ < j^j*b.factorial := Nat.mul_lt_mul_of_pos_right hlt (factorial_pos _)
     _ ≤ j^j*j.factorial := Nat.mul_le_mul_left _ (factorial_le (by dsimp [j]; omega))
-    _ ≤ (j+j).factorial := segment j j
+    _ ≤ (j+j).factorial := by
+      rw [Nat.mul_comm]
+      exact Nat.factorial_mul_self_pow_le_factorial_add j j
     _ ≤ n.factorial := factorial_le (by dsimp [j]; omega)
 
 def loss (h : ℕ) : ℚ := (1080*h:ℚ)^h
@@ -816,12 +792,14 @@ theorem quad_nonneg (T : ℕ) (x : ℝ) (j : ℕ) :
     simp only [quad]
     exact ⟨add_nonneg (sq_nonneg _) ih.2,mul_nonneg (by positivity) ih.2⟩
 
-/-- The non-rational case of a last addition when the other operand is
-an iterated square root of an inner sum. Includes zero intervening roots. -/
-theorem no_irrational_inner_sum {T j : ℕ} {x u v : ℝ}
-    (ht : 0 < T) (hd : 59 ∣ T) (hc : Cycle109 T)
+/-- A translated irrational can only split into two one-digit radicals if
+the target itself is writable or both coordinates after squaring are writable.
+The alternatives correspond to depth zero and positive depth. -/
+theorem written_quad {T j : ℕ} {x u v : ℝ} (ht : 0 < T)
     (hx : Writes 1 x) (hi : Irrational x) (hu : Writes 1 u) (hv : Writes 1 v)
-    (e : ((T:ℝ)+x)^(2^j : ℕ) = u+v) : False := by
+    (e : ((T:ℝ)+x)^(2^j : ℕ) = u+v) :
+    Writes 1 (T:ℝ) ∨ ∃ A : ℚ, (A:ℝ) = x^2 ∧ 0 < j ∧
+      Writes 1 (quad (T:ℝ) (x^2) j).1 ∧ Writes 1 (quad (T:ℝ) (x^2) j).2 := by
   have h := hx.one_dyadic
   obtain ⟨a,b,_,hb,he⟩ := h.split_sum hi ht hu.one_radical hv.one_radical e (by positivity)
   have both : Writes 1 (a:ℝ) ∧ Writes 1 ((b:ℝ)*x) ∧
@@ -833,9 +811,8 @@ theorem no_irrational_inner_sum {T j : ℕ} {x u v : ℝ}
   by_cases j0 : j = 0
   · have ee : ((T:ℚ):ℝ)+((1:ℚ):ℝ)*x = (a:ℝ)+b*x := by simpa [j0] using eq
     have ea := DyadicRoot.const_unique hi ee
-    apply hc.no_one
     rw [← ea] at wa
-    simpa using wa
+    exact .inl (by simpa using wa)
   have hj : 0 < j := Nat.pos_of_ne_zero j0
   have hs : 2 ≤ 2^j := by simpa using (Nat.pow_le_pow_right (by decide : 0 < 2) hj)
   obtain ⟨A,hA⟩ := h.square_rational hi ht hu.one_radical hv.one_radical e hs
@@ -843,118 +820,22 @@ theorem no_irrational_inner_sum {T j : ℕ} {x u v : ℝ}
   have eap := DyadicRoot.const_unique hi (eq.symm.trans hp)
   subst p
   have ebq := add_left_cancel (eq.symm.trans hp)
-  apply no_quad_seeds hd hc hj (hx.oneShape.square_of_irrational hi |>.seed
-    (sq_nonneg x) ⟨A,hA⟩)
-  · have ha := (quad_nonneg T x j).1
-    rw [ep] at ha ⊢
-    exact wa.oneShape.seed ha ⟨a,rfl⟩
-  · rw [eq',← ebq]
-    apply (wb.oneShape.square_of_irrational (hi.ratCast_mul hb)).seed (sq_nonneg _)
-    exact ⟨b^2*A,by rw [Rat.cast_mul,Rat.cast_pow,hA,mul_pow]⟩
+  exact .inr ⟨A,hA,hj,by rw [ep]; exact wa,
+    by rw [eq',← ebq]; exact wb.one_square (hi.ratCast_mul hb)⟩
 
-end ThreeFours
-
-/-! Raise the three irrational one-digit expressions to their first
-rational dyadic powers. They all reach that point at the same time. -/
-namespace ThreeFours
-
-namespace Cancel
-variable {x a b y t : ℝ}
-
-theorem first (w : Writes 1 x) (ix : Irrational x) :
-    ∃ j : ℕ, Irrational (x^(2^j : ℕ)) ∧ ∃ q : ℚ, (q:ℝ) = x^(2^(j+1) : ℕ) := by
-  obtain ⟨k,hk⟩ := w.one_dyadic
-  induction k with
-  | zero => simp only [pow_zero,pow_one] at hk; exact (ix hk).elim
-  | succ k ih =>
-    by_cases ii : Irrational (x^(2^k : ℕ))
-    · exact ⟨k,ii,hk⟩
-    · exact ih (not_not.mp ii)
-
-theorem strip (w : Writes 1 x) {j : ℕ} (ix : Irrational (x^(2^j : ℕ))) :
-    Writes 1 (x^(2^(j+1) : ℕ)) := by
-  rw [pow_succ (2:ℕ) j,pow_mul]
-  apply Writes.one_square _ ix
-  induction j with
-  | zero => simpa
-  | succ j ih =>
-    rw [pow_succ (2:ℕ) j,pow_mul] at ix ⊢
-    have prev : Irrational (x^(2^j : ℕ)) := by
-      rintro ⟨q,hq⟩
-      exact ix ⟨q^2,by rw [Rat.cast_pow,hq]⟩
-    exact (ih prev).one_square prev
-
-private theorem powers (f : Factor x y t) (nt : t ≠ 0) (rt : ∃ q : ℚ, (q:ℝ) = t) (m : ℕ) :
-    (∃ p : ℚ, (p:ℝ) = x^m) ↔ (∃ q : ℚ, (q:ℝ) = y^m) := by
-  obtain ⟨p,hp⟩ := rt
-  exact (f.pow m).rat_iff (pow_ne_zero _ nt) ⟨p^m,by rw [Rat.cast_pow,hp]⟩
-
-private theorem powered_entry {j : ℕ} {X : ℚ} (w : Writes 1 x)
-    (ix : Irrational (x^(2^j : ℕ))) (eq : (X:ℝ) = x^(2^(j+1) : ℕ)) :
-    ∃ a : ℕ, Entry a X := by
-  have pos : 0 < (X:ℝ) := by
-    rw [eq,pow_succ (2:ℕ) j,pow_mul]
-    exact sq_pos_of_ne_zero ix.ne_zero
-  exact entry_of_write (eq.symm ▸ strip w ix) (by exact_mod_cast pos)
-
-theorem rational_relation {Z Q U : ℚ} (f : Factor (Z:ℝ) (Q:ℝ) (U:ℝ))
-    (nz : Z ≠ 0) (nq : Q ≠ 0) : Relation U Q Z := by
-  rcases f with r|r|r
-  · left; rw [mul_comm]; exact_mod_cast r
-  · right; right
-    exact ((eq_div_iff nq).mp (by exact_mod_cast r : U = Z/Q)).symm
-  · right; left
-    exact ((eq_div_iff nz).mp (by exact_mod_cast r : U = Q/Z)).symm
-
-theorem ordered (hy : AlignedSum y) :
-    ∃ (a b : ℝ) (q : ℚ), Writes 1 a ∧ Writes 1 b ∧ a ≠ 0 ∧ b ≠ 0 ∧
-      y = a+b ∧ |b| ≤ |a| ∧ (q:ℝ) = b/a := by
-  obtain ⟨_,a,b,ha,hb,ia,ib,e,q,hq⟩ := hy
-  rcases le_total |b| |a| with l|l
-  · exact ⟨a,b,q⁻¹,ha,hb,ia.ne_zero,ib.ne_zero,e,l,by rw [Rat.cast_inv,hq,inv_div]⟩
-  · exact ⟨b,a,q,hb,ha,ib.ne_zero,ia.ne_zero,e.trans (add_comm _ _),l,hq⟩
-
-theorem to_entries {n k : ℕ} (hn : 0 < n) (w : Writes 1 x) (ix : Irrational x)
-    (hy : AlignedSum y) (f : Factor x y ((n:ℝ)^(2^k : ℕ))) :
-    ∃ (h i j m : ℕ) (X Y q Q Z : ℚ), Entry i X ∧ Entry j Y ∧ Entry m Z ∧
-      SumData X Y q Q h ∧ Relation ((n:ℚ)^(2^k*h)) Q Z := by
-  obtain ⟨a,b,q,wa,wb,na,nb,e,l,hq⟩ := ordered hy
-  have ab : b = a*(q:ℝ) := by rw [hq,mul_div_cancel₀ _ na]
-  have ay : y = a*(↑(1+q:ℚ):ℝ) := by rw [Rat.cast_add,Rat.cast_one,mul_add,mul_one,← ab,e]
-  have qa : (↑(1+q:ℚ):ℝ) = y/a := by rw [ay,mul_div_cancel_left₀ _ na]
-  have n1 := div_ne_zero hy.1.ne_zero na
-  have nq : 1+q ≠ 0 := by exact_mod_cast (qa.trans_ne n1)
-  have xy := powers f (by positivity) ⟨(n:ℚ)^(2^k : ℕ),by simp⟩
-  have ya := powers (show Factor y a (y/a) from .inr (.inl rfl)) n1 ⟨1+q,qa⟩
-  have ba := powers (show Factor b a (b/a) from .inr (.inl rfl))
-    (div_ne_zero nb na) ⟨q,hq⟩
-  obtain ⟨d,prev,Z,ez⟩ := first w ix
-  let h := 2^(d+1)
-  have iy : Irrational (y^(2^d : ℕ)) := fun r => prev ((xy _).mpr r)
-  have ia : Irrational (a^(2^d : ℕ)) := fun r => iy ((ya _).mpr r)
-  have ib : Irrational (b^(2^d : ℕ)) := fun r => ia ((ba _).mp r)
-  obtain ⟨Q,eq⟩ := (xy h).mp ⟨Z,ez⟩
-  obtain ⟨X,ex⟩ := (ya h).mp ⟨Q,eq⟩
-  obtain ⟨Y,ey⟩ := (ba h).mpr ⟨X,ex⟩
-  obtain ⟨i,u⟩ := powered_entry wa ia ex
-  obtain ⟨j,v⟩ := powered_entry wb ib ey
-  obtain ⟨m,z⟩ := powered_entry w prev ez
-  have ev : Even h := Even.pow_of_ne_zero (by decide : Even (2:ℕ)) (by omega)
-  have s : SumData X Y q Q h := by
-    refine ⟨⟨d,rfl⟩,?_,?_,?_,nq⟩
-    · have lr : (Y:ℝ) ≤ X := by
-        rw [ey,ex,← ev.pow_abs,← ev.pow_abs a]
-        exact pow_le_pow_left₀ (abs_nonneg _) l _
-      exact_mod_cast lr
-    · apply Rat.cast_injective (α := ℝ)
-      rw [Rat.cast_mul,Rat.cast_pow,ex,ey,ab,mul_pow]
-    · apply Rat.cast_injective (α := ℝ)
-      rw [Rat.cast_mul,Rat.cast_pow,ex,eq,ay,mul_pow]
-  refine ⟨h,i,j,m,X,Y,q,Q,Z,u,v,z,s,rational_relation ?_ z.pos.ne' (s.qpos u.pos).ne'⟩
-  rw [ez,eq,Rat.cast_pow,Rat.cast_natCast,pow_mul (n:ℝ) (2^k) h]
-  exact f.pow h
-
-end Cancel
+/-- The non-rational case of a last addition when the other operand is
+an iterated square root of an inner sum. Includes zero intervening roots. -/
+theorem no_irrational_inner_sum {T j : ℕ} {x u v : ℝ}
+    (ht : 0 < T) (hd : 59 ∣ T) (hc : Cycle109 T)
+    (hx : Writes 1 x) (hi : Irrational x) (hu : Writes 1 u) (hv : Writes 1 v)
+    (e : ((T:ℝ)+x)^(2^j : ℕ) = u+v) : False := by
+  rcases written_quad ht hx hi hu hv e with w|⟨A,hA,hj,wa,wb⟩
+  · exact hc.no_one w
+  obtain ⟨a,b,_,ep,eq'⟩ := quad_coords hA T j
+  obtain ⟨l,r⟩ := quad_nonneg T x j
+  exact no_quad_seeds hd hc hj (hx.oneShape.square_of_irrational hi |>.seed
+    (sq_nonneg x) ⟨A,hA⟩) (wa.oneShape.seed l ⟨a,ep.symm⟩)
+    (wb.oneShape.seed r ⟨b^2*A,by rw [eq',Rat.cast_mul,Rat.cast_pow,hA,mul_pow]⟩)
 
 end ThreeFours
 

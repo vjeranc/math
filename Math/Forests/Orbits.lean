@@ -176,13 +176,7 @@ theorem not_fixedM2_nonleaf_first {c : Tree} {cs : List Tree}
       unfold F at he hQ
       exact (head_increase he).not_ge (head_increase hQ).le
 
-@[simp] theorem tList_cons_leaf (ts : List Tree) :
-    tList (leaf :: ts) = [.node (tList ts)] := by
-  simp [tList, leaf]
-
-@[simp] theorem tList_singleton_node (cs : List Tree) :
-    tList [.node cs] = leaf :: tList cs := by
-  simp [tList]
+attribute [simp] tList_cons_leaf tList_singleton_node
 
 theorem tList_ne_nil_of_ne_nil {ts : List Tree} (h : ts ≠ []) : tList ts ≠ [] := by
   induction' ts with t ts ih
@@ -555,9 +549,7 @@ theorem H_leaf_cons (X : List Tree) :
     tList (rList (tList (leaf :: X))) = leaf :: tList (rList (tList X)) := by
   simp only [tList_cons_leaf, rList_singleton, r_node, tList_singleton_node]
 
-@[simp] theorem tList_cons_leaf' (X : List Tree) :
-    tList (leaf :: X) = [.node (tList X)] := by
-  simp [leaf]
+alias tList_cons_leaf' := tList_cons_leaf
 
 @[simp] theorem rList_cons (t : Tree) (ts : List Tree) :
     rList (t :: ts) = rList ts ++ [r t] := by

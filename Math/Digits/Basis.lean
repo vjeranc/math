@@ -25,6 +25,18 @@ def a8 : Tree digits 1 := .atom 8 1 (by unfold digits; decide)
 def available (S : Finset ℕ) (n k : ℕ) :=
   ∃ e : Tree digits k, run id e = n ∧ used e ⊆ S
 
+/-- Restricting the digits in a tree is equivalent to restricting the leaf relation. -/
+theorem available_iff_cost {S : Finset ℕ} {n : ℕ} :
+    available S n k ↔ k ∈ costs (fun a j => digits a j ∧ a ∈ S) id n := by
+  constructor
+  · rintro ⟨e,rfl,sub⟩
+    obtain ⟨t,h,_⟩ := subst_leaves (M := fun a j => digits a j ∧ a ∈ S) S e
+      (fun a j ha w => ⟨.atom a j ⟨w,sub ha⟩,rfl,Finset.singleton_subset_iff.mpr (sub ha)⟩)
+    exact ⟨t,h⟩
+  rintro ⟨e,rfl⟩
+  exact subst_leaves S e (fun a j _ w =>
+    ⟨.atom a j w.1,rfl,Finset.singleton_subset_iff.mpr w.2⟩)
+
 def preserves (S : Finset ℕ) :=
   ∀ n k, IsLeast (costs digits id n) k → available S n k
 

@@ -74,6 +74,14 @@ end
 
 @[simp] theorem tList_nil : tList [] = [] := by simp [tList]
 
+theorem tList_cons_leaf (ts : List Tree) :
+    tList (leaf :: ts) = [.node (tList ts)] := by
+  simp [tList, leaf]
+
+theorem tList_singleton_node (cs : List Tree) :
+    tList [.node cs] = leaf :: tList cs := by
+  simp [tList]
+
 def m (x : Tree) : Tree := t (r x)
 
 @[simp] theorem children_node (ts : List Tree) : children (.node ts) = ts := rfl

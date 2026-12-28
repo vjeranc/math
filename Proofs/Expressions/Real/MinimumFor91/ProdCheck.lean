@@ -13,14 +13,13 @@ def tries := (ts.flatMap (fun t => candidates t (zs ++ zi))) ++
 def bits : ℕ × ℕ × ℕ := eval% Depth.separate 125003 127363 129707 (tries.map (Depth.key M))
   (((mag.flatMap fun a => mag.flatMap fun b => [a+b, a+M-b, a*b]) ++
     ((List.range 132).map Nat.factorial) ++
-    [44,5846279412934,6430907354223,1623966503596,1623966503592] ++
+    twoDigitResidues ps ++
     (bases.flatMap fun x => reps.map fun n => (fast x 17 n).val)).map (Depth.key M))
 
 def tag (x : ℕ) : Bool :=
   bits.1.testBit (x%125003) ^^ bits.2.1.testBit (x%127363) ^^ bits.2.2.testBit (x%129707)
 
-def smallMask (p : ℕ) : ℕ :=
-  (bases.flatMap fun a => [a^2,a^4]).foldl (fun m x => m ||| (1 <<< (Depth.key M x % p))) 0
+def smallMask (p : ℕ) : ℕ := numeratorMask M bases p
 
 def smallTag (n : ℕ) : Bool :=
   (eval% smallMask 17011).testBit (n%17011) && (eval% smallMask 17021).testBit (n%17021) &&
@@ -29,14 +28,10 @@ def smallTag (n : ℕ) : Bool :=
 
 def small (x : R) : Bool := smallTag (min x.val (-x).val)
 
-def side (x : R) : Bool :=
-  tag (min x.val (-x).val) && !small (x^3) && !small (x^5) && !small (x^9)
+def side (x : R) : Bool := rootFilter tag small x
 
-@[simp] theorem side_neg (x : R) : side (-x) = side x := by
-  have f (m : ℕ) (hm : Odd m) : small ((-x)^m) = small (x^m) := by
-    rw [hm.neg_pow]; simp only [small,neg_neg,min_comm]
-  rw [side,neg_neg,min_comm (-x).val,f 3 (by decide),f 5 (by decide),f 9 (by decide)]
-  rfl
+@[simp] theorem side_neg (x : R) : side (-x) = side x :=
+  rootFilter_neg tag smallTag x
 
 def Pass (x : V) : Prop := side x = true
 instance : DecidablePred Pass := fun x => by unfold Pass; infer_instance

@@ -1,3 +1,4 @@
+import Math.ThreeFours.DerangementMasks
 import Proofs.Expressions.Real.MinimumFor91.Residues
 
 namespace ThreeFours.NinetyOne.DerSum
@@ -34,46 +35,13 @@ abbrev V := ZMod M
 abbrev mag := c.mag
 abbrev ts := c.ts
 
-private def orient {q : ℕ} (m : ℕ) (x : ZMod q) : ZMod q :=
-  if m%2=0 then x else -x
+open DerangementMasks (orient)
 
-private theorem project {q mask : ℕ} [NeZero q] (div : q ∣ M)
-    (table : ∀ i : Fin (2*q),
-      Nat.testBit mask (orient i.val (derMod (2*q) i.val : ZMod q)).val = true) (m : ℕ) :
-    Nat.testBit mask ((orient m (D m : V)).val % q) = true := by
-  have : NeZero M := ⟨by decide⟩
-  have eq : ((orient m (D m : V)).val : ZMod q) = orient m (D m : ZMod q) := by
-    have e := congrArg (ZMod.castHom div (ZMod q)) (ZMod.natCast_zmod_val (orient m (D m : V)))
-    rw [map_natCast] at e
-    unfold orient at *
-    split_ifs at * <;> simpa only [map_natCast,map_neg] using e
-  have pos : 0 < 2*q := Nat.mul_pos (by decide) (NeZero.pos _)
-  have mod : (D m : ZMod q) = (derMod (2*q) (m%(2*q)) : ZMod q) := by
-    rw [← der_period _ _ pos (even_two_mul _)]
-    exact (ZMod.natCast_eq_natCast_iff _ _ q).mpr
-      (Nat.mod_mod_of_dvd _ (dvd_mul_left q 2)).symm
-  rw [← ZMod.val_natCast,eq,mod]
-  have h := table ⟨m%(2*q),Nat.mod_lt _ pos⟩
-  simp only [orient,Nat.mod_mod_of_dvd _ (dvd_mul_right 2 q)] at h ⊢
-  exact h
+def masks : List (ℕ × ℕ) := eval% DerangementMasks.masks ps
+def allowed (x : V) : Bool := DerangementMasks.allowed masks x
 
-/-- Keep the parity of the index synchronized across all prime coordinates. -/
-def masks : List (ℕ × ℕ) := eval% ps.map fun q =>
-  (q, (List.range (2*q)).foldl (fun w i =>
-    w ||| (1 <<< ((if i%2=0 then derMod (2*q) i else 2*q - derMod (2*q) i) % q))) 0)
-
-def allowed (x : V) : Bool := masks.all fun a => a.2.testBit (x.val % a.1)
-
-theorem image (m : ℕ) : allowed (orient m (D m : V)) = true := by
-  have covers : ∀ a ∈ masks, a.1 ≠ 0 ∧ a.1 ∣ M ∧ ∀ i : Fin (2*a.1),
-      a.2.testBit (orient i.val (derMod (2*a.1) i.val : ZMod a.1)).val = true := by
-    decide +kernel
-  apply List.all_eq_true.mpr
-  intro a ha
-  obtain ⟨n,d,e⟩ := covers _ ha
-  let : NeZero a.1 := ⟨n⟩
-  exact project d e m
-
+theorem image (m : ℕ) : allowed (orient m (D m : V)) = true :=
+  DerangementMasks.image (M := M) (ms := masks) (by decide) (by decide +kernel) m
 
 def rejects (x : V) : Prop :=
   allowed x = false ∧ allowed (-x) = false ∧ ((x*x).val % 16 = 9 → allowed (x*x) = false)

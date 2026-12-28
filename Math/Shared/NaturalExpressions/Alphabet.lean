@@ -1,4 +1,4 @@
-import Math.Shared.NaturalExpressions.Increasing
+import Math.Shared.NaturalExpressions.Support
 import Mathlib.NumberTheory.FrobeniusNumber
 
 /-! Exact support with arbitrary literal alphabets, uniformly in the prices. -/
@@ -7,27 +7,6 @@ set_option autoImplicit false
 set_option maxHeartbeats 1500000
 
 variable {L : ℕ → ℕ → Prop} {s n x y k : ℕ}
-def Lit (L : ℕ → ℕ → Prop) : Set ℕ := {x | ∃ k, L x k}
-def Made (L : ℕ → ℕ → Prop) (n : ℕ) := ∃ k, k ∈ costs L id n
-
-theorem literal (h : x ∈ Lit L) : Made L x := by
-  obtain ⟨i,u⟩ := h
-  exact ⟨i,.atom _ _ u,rfl⟩
-
-theorem plus (h : Made L x) (g : Made L y) : Made L (x+y) := by
-  obtain ⟨i,a,rfl⟩ := h
-  obtain ⟨j,b,rfl⟩ := g
-  exact ⟨_,.add a b,rfl⟩
-
-theorem tiny (h : s ∈ Lit L) (hs : s ≤ 3) (n : ℕ) : Made L n := by
-  obtain ⟨j,g⟩ := h
-  have one : Made L 1 := ⟨j,sound (.low g ⟨hs,.inl le_rfl⟩)⟩
-  induction n with
-  | zero => exact ⟨j,sound (.low g ⟨hs,.inl (by decide)⟩)⟩
-  | succ n ih =>
-    by_cases hz : n=0
-    · subst n; exact one
-    exact plus ih one
 
 theorem coprime_D (hs : 1 ≤ s) : Nat.Coprime s (numDerangements s) := by
   obtain ⟨i,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show s ≠ 0 by omega)
@@ -48,14 +27,6 @@ theorem gap_pair (hs : 4 ≤ s) :
     FrobeniusNumber (gap s) {s,numDerangements s} :=
   frobeniusNumber_pair (coprime_D (by omega)) (by omega)
     (lt_trans (by omega : 1 < s) (der_grows hs))
-
-theorem large_D (hs : 4 ≤ s) (hx : s < x) : s * numDerangements s ≤ numDerangements x := by
-  induction x, hx using Nat.le_induction with
-  | base => exact der_step (by omega)
-  | succ n h ih =>
-    have f := der_step (n:=n) (by omega)
-    have g := Nat.mul_le_mul_right (numDerangements n) (show 1 ≤ n by omega)
-    omega
 
 def span (L : ℕ → ℕ → Prop) (s : ℕ) :=
   AddSubmonoid.closure (insert (numDerangements s) (Lit L))

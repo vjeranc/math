@@ -36,16 +36,7 @@ theorem exp_residue {n : ℕ} (h : Writes 1 n) : n%32760 ∈ exps := by
       (∀ t ∈ ix.states, t.2 ∈ ix.ns ∧ ∀ q ∈ ix.parts, advance q t.1 = t.2%q) := by
     decide +kernel
   obtain ⟨co,f,pr,ini,step⟩ := check
-  have cl : ∀ a ∈ ix.ns, ∀ b : ℕ, b ≡ a [MOD ix.M] →
-      ∃ i ∈ ix.ns, numDerangements b ≡ i [MOD ix.M] := by
-    intro a ha b hb
-    obtain ⟨z,hz,rfl⟩ := List.mem_map.mp ha
-    obtain ⟨hz',eq⟩ := step z hz
-    refine ⟨z.2,hz',(modEq_list_prod_iff co).mpr fun i => ?_⟩
-    have l := ix.parts.get_mem i
-    obtain ⟨pos,ev,d,d'⟩ := pr _ l
-    exact Checks.project hb d d' pos ev (eq _ l)
-  obtain ⟨a,ma,e⟩ := Checks.natural f ini cl h
+  obtain ⟨a,ma,e⟩ := ix.natural co f pr ini step h
   have lt : ∀ t ∈ ix.ns, t < ix.M := by decide +kernel
   change n%ix.M ∈ ix.ns
   rw [show n%ix.M=a%ix.M from e,mod_eq_of_lt (lt a ma)]
@@ -58,19 +49,9 @@ theorem reduce_index {a n : ℕ} (ha : a ∈ bases) (w : Writes 1 n) :
   · exact ⟨0,List.mem_cons_self,by rw [fast_eq _ (by decide : 0 < 2^17),hn]⟩
   have p := period_ok a ha
   rw [fast_eq _ (by decide : 32761 < 2^17)] at p
-  have loop (m : ℕ) (hm : 1 ≤ m) (t : ℕ) :
-      (a : V)^(m + 32760*t) = (a : V)^m := by
-    induction t with
-    | zero => simp
-    | succ i ih =>
-      rw [show m + 32760*(i+1) = m + 32760*i - 1 + 32761 by omega,pow_add,p,← pow_succ,
-        Nat.sub_add_cancel (by omega)]
-      exact ih
   refine ⟨32760+n%32760,List.mem_cons_of_mem _ (List.mem_map.mpr ⟨_,exp_residue w,rfl⟩),?_⟩
-  have h := loop n (by omega) 1
-  have r := loop (32760+n%32760) (by omega) (n/32760)
-  rw [show 32760+n%32760+32760*(n/32760) = n+32760*1 by omega,h] at r
-  rwa [fast_eq _ (by norm_num; omega : 32760+n%32760 < 2^17)]
+  rw [fast_eq _ (by norm_num; omega : 32760+n%32760 < 2^17)]
+  exact periodic_power (by decide : 1 ≤ 32760) (by rw [pow_one]; exact p) (by omega)
 
 def sqs (x : ℕ) := (List.range 15).map fun i => (sqIter (x:V) i).val
 def candidates (t : ℕ) (ys : List ℕ) :=

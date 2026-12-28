@@ -1,3 +1,4 @@
+import Math.Shared.FactorialBounds
 import Proofs.Expressions.Real.MinimumFor91.SharedSize
 
 /-! Factorial spacing excludes the shared radical branch for an outer digit
@@ -10,13 +11,6 @@ set_option maxRecDepth 8192
 local notation "D" => numDerangements
 variable {n m k a i j d b : ℕ} {X Y R Z q : ℚ}
 
-theorem segment (j k : ℕ) : j^k*j.factorial ≤ (j+k).factorial := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ',mul_assoc,← Nat.add_assoc, Nat.factorial_succ]
-    exact Nat.mul_le_mul (by omega) ih
-
 theorem factorial_gap (h : 0 < d) (hd : 100*d ≤ n) (l : 2*m ≤ n) :
     (2*n)^(9*d)*m.factorial < n.factorial := by
   let a := n/2
@@ -27,7 +21,8 @@ theorem factorial_gap (h : 0 < d) (hd : 100*d ≤ n) (l : 2*m ≤ n) :
   rw [← pow_mul] at u
   refine (Nat.mul_lt_mul_of_pos_right u (Nat.factorial_pos m)).trans_le ?_
   apply le_trans (Nat.mul_le_mul_left _ (Nat.factorial_le (show m ≤ a by dsimp [a]; omega)))
-  exact (segment _ _).trans (Nat.factorial_le (by dsimp [a]; omega))
+  rw [Nat.mul_comm]
+  exact (Nat.factorial_mul_self_pow_le_factorial_add a (2*(9*d))).trans (Nat.factorial_le (by dsimp [a]; omega))
 
 theorem shared_near (x : Top n) (y : m=0 ∨ Top m) (l : m<n)
     (s : SumData (D n) (D m) q R d) (h : 100*d ≤ n) :

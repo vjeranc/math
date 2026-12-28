@@ -1,5 +1,5 @@
 import Proofs.Expressions.Natural.MinimalAlphabet34578.Statement
-import Math.Shared.NaturalExpressions.Alphabet
+import Math.Shared.NaturalExpressions.Increasing
 
 namespace ThreeFours.Quotient.Letters.Variety
 set_option autoImplicit false

@@ -21,7 +21,7 @@ maps, iterate deletion of unsupported states, then check every retained
 state. The arguments below prove that those checks suffice for all offsets.
 See CollatzStaircase/README.md for the construction and a worked example.
 
-The key results are staircase, E.path, ratios, and join.
+The key results are staircase, E.path, ratios, and walk_of_same_sign.
 -/
 namespace Stair
 
@@ -946,5 +946,11 @@ lemma join {a b : ℤ} (hab : (0 < a ∧ 0 < b) ∨ (a < 0 ∧ b < 0)) (hb : b%3
     (by exact_mod_cast (show (2:ℤ)*c-1 ≠ 0 by omega)) hm
   exact h'.trans (hc.trans ((enter hca hdb (by omega : 4 ≤ 4+8*i)
     (by omega : 5 ≤ 5+54*j) hij cl ck ini).trans (trail b _)))
+
+/-- The verified staircase connects nonzero endpoints of the same sign
+whenever the target is prime to three. -/
+theorem walk_of_same_sign {a b : ℤ} (hab : (0 < a ∧ 0 < b) ∨ (a < 0 ∧ b < 0))
+    (hb : b % 3 ≠ 0) : Walk a b :=
+  join hab hb (fun _ => closed) (fun _ _ => cases_ok) init
 
 end Stair

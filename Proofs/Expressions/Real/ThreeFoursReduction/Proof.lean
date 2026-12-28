@@ -1,3 +1,4 @@
+import Math.ThreeFours.Last
 import Proofs.Expressions.Real.ThreeFoursReduction.Statement
 import Math.ThreeFours.RationalProjection
 import Math.ThreeFours.Exclusion
@@ -58,42 +59,22 @@ theorem lastStep (hn : 0 < n) (u : Writes 1 x) (v : Writes 2 y)
   · rw [abs_div] at f; exact .split (c (.inr (.inr f.symm)))
   exact .power u v f
 
+private theorem ofAtTop (hn : 0 < n) (top : AtTop n) : Form n := by
+  obtain ⟨k,x,y,u,v,e⟩ := top
+  exact lastStep hn u v e
+
 theorem reorder {j : ℕ} (hn : 0 < n) (u : Writes i x) (v : Writes j y) (h : i+j=3)
-    (e : Last x y ((n:ℝ)^(2^k:ℕ))) : Form n := by
-  have := u.positive
-  have := v.positive
-  rcases show (i=1 ∧ j=2) ∨ (i=2 ∧ j=1) by omega with ⟨rfl,rfl⟩|⟨rfl,rfl⟩
-  · exact lastStep hn u v e
-  apply lastStep (k:=k) hn v u
-  unfold Last Arithmetic at *
-  rw [add_comm y x,abs_sub_comm y x,mul_comm y x]
-  tauto
+    (e : Last x y ((n:ℝ)^(2^k:ℕ))) : Form n :=
+  ofAtTop hn (e.atTop u v h)
 
 theorem reduce (hn : 0 < n) (w : Writes i z) :
     i = 3 → ∀ k : ℕ, |z| = (n:ℝ)^(2^k:ℕ) → Form n := by
-  induction w with
-  | lit h => rintro rfl k e; exact .literal h e
-  | neg _ ih => intro he k e; exact ih he k (by simpa using e)
-  | sqrt _ hx ih =>
-    intro he k e
-    rw [abs_of_nonneg (Real.sqrt_nonneg _)] at e
-    exact ih he (k+1) (by rw [pow_succ (2:ℕ),pow_mul,← e,Real.sq_sqrt hx,abs_of_nonneg hx])
-  | fact u =>
-    rintro rfl k e
-    rw [Nat.abs_cast] at e
-    exact .fact (k:=k) u (by exact_mod_cast e)
-  | der u =>
-    rintro rfl k e
-    rw [Nat.abs_cast] at e
-    exact .der (k:=k) u (by exact_mod_cast e)
-  | add u v _ _ => intro h k e; exact reorder hn u v h (.inl (.inl e))
-  | sub u v _ _ => intro h k e; exact reorder hn u v h (.inl (.inr (.inl e)))
-  | mul u v _ _ => intro h k e; exact reorder hn u v h (.inl (.inr (.inr (.inl e))))
-  | div u v ne _ _ => intro h k e; exact reorder hn u v h (.inl (.inr (.inr (.inr (.inl ⟨ne,e⟩)))))
-  | pow u v _ _ _ =>
-    intro h k e
-    rw [abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)] at e
-    exact reorder hn u v h (.inr (.inl e))
+  intro hi k e
+  cases w.ending hi k e with
+  | literal l t => exact .literal l t
+  | fact u t => exact .fact u t
+  | der u t => exact .der u t
+  | binary top => exact ofAtTop hn top
 
 theorem outer_write (h : Outer n q) (w : Writes 3 (q:ℝ)) : Writes 3 (n:ℝ) := by
   obtain ⟨j,e⟩ := h
@@ -203,26 +184,6 @@ private theorem derPred (h : 100 < n) (e : numDerangements m = n^(2^k:ℕ)) : Pr
   · left; exact_mod_cast q.symm
   · right; exact_mod_cast q.symm
 
-private theorem literalPred (h : 100 < n) {x : ℝ}
-    (l : Literal 3 x) (t : |x| = (n:ℝ)^(2^k:ℕ)) : n = 444 := by
-  have low : 100 < (n:ℝ) := by exact_mod_cast h
-  have upper : (n:ℝ) ≤ |x| := by
-    rw [t]
-    exact le_self_pow₀ (by linarith) (by positivity)
-  have xeq : x = 444 := by
-    simp only [Literal] at l
-    rcases l with ⟨q,_⟩|⟨q,_⟩|⟨_,q⟩
-    · omega
-    · omega
-    rcases q with rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> norm_num at upper ⊢ <;> linarith
-  rw [xeq,abs_of_pos (by norm_num)] at t
-  cases k with
-  | zero => norm_num at t; exact_mod_cast t.symm
-  | succ k =>
-    have z := pow_le_pow_right₀ (show (1:ℝ) ≤ n by linarith)
-      (show 2 ≤ (2:ℕ)^(k+1) by simpa using Nat.pow_le_pow_right (by decide : 0 < (2:ℕ)) (show 1 ≤ k+1 by omega))
-    nlinarith
-
 /-- Finite descent to queries involving only a last binary split. -/
 theorem descent_iff (h : 100 < n) :
     Writes 3 (n:ℝ) ↔ n = 444 ∨ Binary n ∨
@@ -234,7 +195,7 @@ theorem descent_iff (h : 100 < n) :
   constructor
   · intro f
     cases f with
-    | literal l t => exact .inl (literalPred h l t)
+    | literal l t => exact .inl (l.eq_444_of_dyadic_power (by omega) t)
     | fact w e => exact .inr (.inr (push (factPred h e) w))
     | der w e => exact .inr (.inr (push (derPred h e) w))
     | power u v e => exact .inr (.inl (.inr (.inr ⟨_,_,_,u,v,e⟩)))

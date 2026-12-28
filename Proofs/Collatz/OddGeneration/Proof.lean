@@ -20,8 +20,7 @@ theorem positive_walk {a b : ℤ} (h : Stair.Walk a b) (ha : 0 < a) :
 /-- Van der Poorten's conjecture in natural coordinates. -/
 theorem a109732 (n : ℕ) (hn : 1 ≤ n) : ReachesOne n := by
   have h : Stair.Walk n 1 :=
-    Stair.join (Or.inl ⟨by omega,by decide⟩) (by decide)
-      (fun _ => Stair.closed) (fun _ _ => Stair.cases_ok) Stair.init
+    Stair.walk_of_same_sign (Or.inl ⟨by omega,by decide⟩) (by decide)
   simpa [ReachesOne] using positive_walk h (by omega)
 
 theorem all_odd (m : ℕ) (hm : Odd m) : Generated m := by

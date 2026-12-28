@@ -36,35 +36,19 @@ theorem expand_exp {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) : Expanding (fun x =
   intro x _ y hy
   by_cases h : x ≤ y
   · linarith [abs_nonneg (exp₂ (t+x)-exp₂ (t+y))]
-  have hh : 1/2 ≤ Real.log 2 := by
-    have H := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2⁻¹)
-    rw [Real.log_inv] at H
-    linarith
-  have H := Real.log_le_sub_one_of_pos (ep (x-y))
-  rw [exp₂,Real.log_rpow (by norm_num)] at H
-  have H' : (x-y)/2 + 1 ≤ exp₂ (t+x) / exp₂ (t+y) := by
-    rw [← esub,show t+x-(t+y)=x-y by ring,exp₂]
-    nlinarith
-  rw [le_div_iff₀ (ep _)] at H'
-  have hb : 1 ≤ exp₂ (t+y) := Real.one_le_rpow (by norm_num) (add_nonneg ht.1 hy.1)
-  nlinarith [le_abs_self (exp₂ (t+x)-exp₂ (t+y))]
+  have H := sub_le_twice_exp₂_sub (add_nonneg ht.1 hy.1)
+    (add_le_add_right (le_of_not_ge h) t)
+  linarith [le_abs_self (exp₂ (t+x)-exp₂ (t+y))]
 
 private theorem decode (hf : Expanding f) {x y : ℝ} {n : ℕ}
     (hx : x ∈ Set.Icc (0:ℝ) 1) (hy : y ∈ Set.Icc (0:ℝ) 1)
     (he : cell n (f x) = cell n (f y)) (hm : cell n x % 4 = cell n y % 4) :
     cell n x = cell n y := by
-  have h (x y : ℝ) (hx : x ∈ Set.Icc (0:ℝ) 1) (hy : y ∈ Set.Icc (0:ℝ) 1)
-      (he : cell n (f x) = cell n (f y)) : cell n x < cell n y + 3 := by
-    have h₁ := (hf.2 x hx y hy).trans (mul_le_mul_of_nonneg_left (close_of_cell he)
-      (by norm_num))
-    rw [width, ← div_eq_mul_inv, le_div_iff₀ (by positivity), mul_comm, mul_sub] at h₁
-    have ht : (↑(cell n x):ℝ) < cell n y + (3:ℝ) := by
-      unfold cell
-      linarith [Int.floor_le ((2:ℝ)^n*x),Int.lt_floor_add_one ((2:ℝ)^n*y)]
-    exact_mod_cast ht
-  have := h x y hx hy he
-  have := h y x hy hx he.symm
-  omega
+  have h : |x - y| ≤ 2 * width n := by
+    refine abs_sub_le_iff.mpr ⟨?_, ?_⟩
+    · exact (hf.2 x hx y hy).trans (mul_le_mul_of_nonneg_left (close_of_cell he) (by norm_num))
+    · exact (hf.2 y hy x hx).trans (mul_le_mul_of_nonneg_left (close_of_cell he.symm) (by norm_num))
+  exact cell_eq_of_mod_eq h (by norm_num) hm
 
 theorem grid_pullback (hs : UnitSet S) (hf : Expanding f) (n : ℕ) (W : Finset ℤ)
     (hc : ∀ x ∈ S, cell n (f x) ∈ W) : (grid S n).card ≤ W.card * 4 := by

@@ -78,9 +78,8 @@ end Knuth.Code
 
 namespace Knuth
 
-theorem phases_full : phases = Set.univ := by
-  by_contra h
-  exact Box.no_small_prefixes (Code.quantitative (Box.finite_sublinear h))
+theorem phases_full : phases = Set.univ :=
+  phases_full_of_compression Code.quantitative
 
 end Knuth
 
@@ -89,7 +88,7 @@ namespace OMA.S_oeis_a242465
 /-- Knuth's conjecture. Every positive integer can be written using one 4,
 square roots, floors and factorials of natural numbers. -/
 theorem main : ∀ n : ℕ, 0 < n → Reachable (n : ℝ) :=
-  Knuth.one_four_of_compression Knuth.Code.quantitative
+  Knuth.universal_of_full Knuth.phases_full
 
 end OMA.S_oeis_a242465
 

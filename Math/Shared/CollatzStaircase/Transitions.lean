@@ -1,23 +1,16 @@
 -- Adapted from @vjeranc, lefttosolve2/open-math-agents PR 368327, Apache 2.0.
 import Math.Shared.CollatzStaircase.Geometry
+import Math.Shared.FiniteRange
 
 /-! The transition rule on 864-bit masks and the exact search at small offsets.
 Both the table generator and the kernel checks use these functions. -/
 namespace Stair
 
-def allN (f : Nat → Bool) : Nat → Bool
-  | 0 => true
-  | n+1 => f n && allN f n
+abbrev allN := FiniteRange.all
 
 lemma allN_spec {f : Nat → Bool} {n : Nat} (h : allN f n = true) {i : Nat}
-    (hi : i < n) : f i = true := by
-  induction n with
-  | zero => omega
-  | succ n ih =>
-    simp only [allN, Bool.and_eq_true] at h
-    obtain rfl | hl := Nat.eq_or_lt_of_le (Nat.le_of_lt_succ hi)
-    · exact h.1
-    exact ih h.2 hl
+    (hi : i < n) : f i = true :=
+  FiniteRange.all_spec h hi
 
 -- Evaluate the small lookup tables once. The proofs check their entries
 -- with turn, splitOK, goodArc and code_ok.

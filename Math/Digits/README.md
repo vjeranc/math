@@ -26,7 +26,7 @@ Import [`Math.Digits`](../Digits.lean) for these modules or start from the [gene
 
 | Module | What to use |
 |---|---|
-| [Basis](Basis.lean) | `available` tests one cost, `covers` asks about every target and `preserves` compares minima with the full decimal alphabet. |
+| [Basis](Basis.lean) | `available` tests one cost, `covers` asks about every target and `preserves` compares minima with the full decimal alphabet. `available_iff_cost` identifies the same costs in the [priced literal grammar](../Shared/NaturalExpressions/README.md) with the alphabet built into the leaf rule. |
 | [Interpretations](Interpretations.lean) | Transfer expressions between restricted digit sets, priced literals and real operations. |
 | [LiteralPrices](LiteralPrices.lean) | `reprice` changes the prices of 4 and 7 on the same expression tree. |
 | [Parabola](Parabola.lean) | Interpret a two-variable polynomial at two supplied literals. |

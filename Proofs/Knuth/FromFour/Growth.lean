@@ -41,31 +41,14 @@ private theorem value_bounds {m : ℕ} (hm : 2 ≤ m) {x : ℝ} (hx : x ∈ Icc 
     push_cast
     exact (mul_le_mul hb hu (by positivity) (by norm_num)).trans_eq (by ring)
 
-private theorem lower_exp {a b : ℝ} (hab : b ≤ a) :
-    (a-b)*exp₂ b ≤ 2*(exp₂ a - exp₂ b) := by
-  have hh : 1/2 ≤ log 2 := by
-    have H := log_le_sub_one_of_pos (by norm_num : (0:ℝ)<2⁻¹)
-    rw [log_inv] at H
-    linarith
-  have H := Real.log_le_sub_one_of_pos (ep (a-b))
-  rw [exp₂,log_rpow (by norm_num)] at H
-  have H' : (a-b)/2 + 1 ≤ exp₂ a / exp₂ b := by
-    rw [← esub]
-    unfold exp₂
-    nlinarith
-  rw [le_div_iff₀ (ep b)] at H'
-  linarith
-
 private theorem close_values {m : ℕ} (hm : 2 ≤ m) {x y : ℝ} (hy : y ∈ Icc (0:ℝ) 6)
     (hxy : y ≤ x) (h : valueAt m x - valueAt m y ≤ 3) : x-y ≤ 12 * width m := by
   let a := x + (zoomLevel m:ℝ)
   let b := y + (zoomLevel m:ℝ)
   have he : b ≤ a := by unfold a b; linarith
-  have hb : 1 ≤ exp₂ b := Real.one_le_rpow (by norm_num)
-    (add_nonneg hy.1 (by positivity))
-  have H₁ := (le_mul_of_one_le_right (sub_nonneg.mpr he) hb).trans (lower_exp he)
+  have H₁ := sub_le_twice_exp₂_sub (show 0 ≤ b from add_nonneg hy.1 (by positivity)) he
   have he' : exp₂ b ≤ exp₂ a := Real.rpow_le_rpow_of_exponent_le (by norm_num) he
-  have H₂ := lower_exp he'
+  have H₂ := sub_mul_exp₂_le he'
   have H₃ : (2:ℝ)^m ≤ exp₂ (exp₂ b) := (value_bounds hm hy).1
   have H₄ := mul_le_mul_of_nonneg_left H₃ (sub_nonneg.mpr he')
   have H₅ := mul_le_mul_of_nonneg_right H₁ (show 0 ≤ (2:ℝ)^m by positivity)
@@ -85,15 +68,7 @@ private theorem equal_cell {m : ℕ} (hm : 2 ≤ m) {x y : ℝ}
       exact close_values hm hx hxy ((le_abs_self _).trans (by rwa [abs_sub_comm]))
     rw [abs_of_nonneg (sub_nonneg.mpr hyx)]
     exact close_values hm hy hyx ((le_abs_self _).trans h)
-  rw [width,← div_eq_mul_inv,le_div_iff₀ (by positivity), mul_comm,
-    ← abs_of_pos (by positivity : 0 < (2:ℝ)^m), ← abs_mul,abs_le] at H
-  have hh : (↑(cell m x):ℝ) < (↑(cell m y):ℝ)+13 ∧ (↑(cell m y):ℝ) < (↑(cell m x):ℝ)+13 := by
-    unfold cell
-    constructor <;> linarith [Int.floor_le ((2:ℝ)^m*x), Int.lt_floor_add_one ((2:ℝ)^m*x),
-      Int.floor_le ((2:ℝ)^m*y), Int.lt_floor_add_one ((2:ℝ)^m*y)]
-  have h₁ : cell m x < cell m y + 13 := by exact_mod_cast hh.1
-  have h₂ : cell m y < cell m x + 13 := by exact_mod_cast hh.2
-  omega
+  exact cell_eq_of_mod_eq H (by norm_num) he
 
 theorem phase_count {m : ℕ} (hm : 2 ≤ m) :
     ∃ s : Finset ℤ, s.card ≤ 16 * count (2^(128*m)) ∧ ∀ x ∈ phases ∩ Icc 0 6, cell m x ∈ s := by

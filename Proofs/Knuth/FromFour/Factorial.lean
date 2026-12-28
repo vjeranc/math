@@ -1,3 +1,4 @@
+import Math.Shared.FactorialBounds
 import Proofs.Knuth.FromFour.Shift
 
 /-! Uniform finite estimates. The much finer inverse bound uses that
@@ -16,11 +17,6 @@ structure Window (m k : ℕ) : Prop where
   high : m ≤ 4*k
 
 variable {m k : ℕ} {x y : ℝ}
-
-theorem logtwo : 1/2 ≤ log 2 := by
-  have H := log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2⁻¹)
-  rw [log_inv] at H
-  linarith
 
 private theorem log_bound {a b : ℝ} (hb : 0 < b) (h : b ≤ a) :
     (logb 2 a - logb 2 b)*b ≤ 2*(a-b) := by
@@ -46,10 +42,7 @@ private theorem precise {q r : ℕ} (hr : 1 < r) (h : r ≤ q) :
     (by exact_mod_cast Nat.one_lt_factorial.mpr hr)
   have hq : 0 < logb 2 (r+d).factorial := logb_pos (by norm_num)
     (by exact_mod_cast Nat.one_lt_factorial.mpr (show 1 < r+d by omega))
-  have hl : r.factorial*r^d ≤ (r+d).factorial := by
-    rw [← Nat.factorial_mul_ascFactorial]
-    exact Nat.mul_le_mul_left _ ((Nat.pow_le_pow_left (Nat.le_succ r) d).trans
-      (Nat.pow_succ_le_ascFactorial _ _))
+  have hl := Nat.factorial_mul_self_pow_le_factorial_add r d
   have H := logb_le_logb_of_le (by norm_num : (1:ℝ)<2) (by positivity)
     (show (r.factorial:ℝ)*(r:ℝ)^d ≤ (↑(r+d).factorial:ℝ) by exact_mod_cast hl)
   rw [logb_mul (by positivity) (by positivity),logb_pow] at H
@@ -97,8 +90,7 @@ private theorem base_bounds (hw : Window m k) (hx : x ∈ Icc (0:ℝ) 1) :
   have hh : exp₂ (zed k x) < base k x + (1:ℝ) := Nat.lt_floor_add_one _
   linarith [mul_le_mul_of_nonneg_left hb' (sub_nonneg.mpr ha)]
 
-theorem width_one (m : ℕ) : width m ≤ 1 := by
-  simpa [width] using width_anti (Nat.zero_le m)
+alias width_one := Knuth.width_le_one
 
 theorem coarse (hw : Window m k) (hx : x ∈ Icc (0:ℝ) 1) :
     |out k x - (k + zed k x + x)| ≤ 20 * width k ∧ (m:ℝ) ≤ out k x := by

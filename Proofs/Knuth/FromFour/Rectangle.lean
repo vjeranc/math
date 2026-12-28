@@ -46,10 +46,6 @@ theorem cluster_count (hs : UnitSet S) (hc : Cluster S j) (m : ℕ) :
     omega
   simp [not_nonempty_iff_eq_empty.mp hn]
 
-theorem width_split (j m : ℕ) : (2:ℝ)^m * width (j+m) = width j := by
-  rw [width,width,pow_add]
-  field_simp
-
 private theorem switch (r : ℕ) (f : Fin r → ℝ) (e : ℝ) (he : 0 ≤ e)
     (hf : ∀ i, f i ≤ e) (s : Finset (Fin r)) (t : ℝ) (ht : 0 ≤ t) (ht' : t ≤ ∑ i ∈ s, f i) :
     ∃ b : Finset (Fin r), (∑ i ∈ b, f i) ≤ t ∧ t ≤ (∑ i ∈ b, f i)+e := by

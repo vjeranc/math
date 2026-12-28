@@ -43,13 +43,20 @@ theorem root_bounds (m k : ℕ) :
     root m k ^ (2 ^ k) ≤ m ∧ m < (root m k + 1) ^ (2 ^ k) :=
   ⟨le_root.mp le_rfl, lt_of_not_ge (fun h => (Nat.lt_irrefl _) (le_root.mpr h))⟩
 
+/-- An exact test for the result of k successive integer square roots. -/
+theorem root_eq_iff {m k n : ℕ} :
+    root m k = n ↔ n ^ (2 ^ k) ≤ m ∧ m < (n + 1) ^ (2 ^ k) := by
+  constructor
+  · rintro rfl
+    exact root_bounds m k
+  · rintro ⟨lo, hi⟩
+    have := le_root.mpr lo
+    have h : ¬ n + 1 ≤ root m k := fun h => hi.not_ge (le_root.mp h)
+    omega
+
 theorem reach_band {n m k : ℕ} (hm : Reachable m)
     (lo : n ^ (2 ^ k) ≤ m) (hi : m < (n + 1) ^ (2 ^ k)) : Reachable n := by
-  have he : root m k = n := by
-    have := le_root.mpr lo
-    have h : ¬ n + 1 ≤ root m k := fun h => (not_le_of_gt hi) (le_root.mp h)
-    omega
-  rw [← he]
+  rw [← root_eq_iff.mpr ⟨lo, hi⟩]
   exact reach_root hm k
 
 end OneFour

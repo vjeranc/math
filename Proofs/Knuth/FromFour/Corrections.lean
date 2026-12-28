@@ -35,10 +35,7 @@ theorem lower_factorial (N : ℕ) (hN : 0 < N) :
   have hp : (1:ℝ) ≤ N := by exact_mod_cast hN
   have hh : 0 ≤ log (2 * π) := log_nonneg (by linarith [Real.pi_gt_three])
   have ht := Stirling.le_log_factorial_stirling hN.ne'
-  have hl : 1/2 ≤ log 2 := by
-    have h := log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2⁻¹)
-    rw [log_inv] at h
-    linarith
+  have hl := log_two_bounds.1
   unfold logb
   rw [← mul_div_assoc,div_sub' (by linarith : log 2 ≠ 0)]
   apply div_le_div_of_nonneg_right _ (by linarith)

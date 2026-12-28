@@ -1,4 +1,5 @@
-import Math.ThreeFours.Radicals
+import Math.ThreeFours.Last
+import Math.ThreeFours.TwoDigit
 
 set_option autoImplicit false
 
@@ -45,75 +46,17 @@ theorem Target.not_der {n : ℕ} (h : Target n) (m : ℕ) : numDerangements m �
   rw [← e, der_period 22 m (by decide) (by decide)] at hn
   exact avoid ⟨m%22, by omega⟩ hn
 
-def Arithmetic (x y t : ℝ) : Prop :=
-  |x+y| = t ∨ |x-y| = t ∨ |x*y| = t ∨
-    (y ≠ 0 ∧ |x/y| = t) ∨ (x ≠ 0 ∧ |y/x| = t)
-
-def Last (x y t : ℝ) : Prop :=
-  Arithmetic x y t ∨ |x|^y = t ∨ |y|^x = t
-
-private theorem Last.symm {x y t : ℝ} (h : Last x y t) : Last y x t := by
-  unfold Last Arithmetic at *
-  rw [add_comm y x, abs_sub_comm y x, mul_comm y x]
-  tauto
-
-def AtTop (n : ℕ) : Prop :=
-  ∃ (k : ℕ) (x y : ℝ), Writes 1 x ∧ Writes 2 y ∧ Last x y ((n : ℝ)^(2^k : ℕ))
-
-private theorem reorder {i j : ℕ} {x y : ℝ} {n : ℕ} (hx : Writes i x) (hy : Writes j y)
-    (h : i+j=3) (top : Last x y n) : AtTop n := by
-  have := hx.positive
-  have := hy.positive
-  unfold AtTop
-  rcases show (i=1 ∧ j=2) ∨ (i=2 ∧ j=1) by omega with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
-  · exact ⟨0,x,y,hx,hy,by simpa using top⟩
-  · exact ⟨0,y,x,hy,hx,by simpa using top.symm⟩
-
 theorem extract {i : ℕ} {z : ℝ} (h : Writes i z) :
     i = 3 → ∀ {n : ℕ}, Target n → |z| = n → AtTop n := by
-  induction h with
-  | lit h =>
-    intro he n hn e
-    have hl : (444:ℝ) < n := by exact_mod_cast hn.large
-    rcases h with ⟨h,_⟩ | ⟨h,_⟩ | ⟨_,h⟩
-    · omega
-    · omega
-    · rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> norm_num at e <;> linarith
-  | neg _ ih =>
-    intro he n hn e
-    exact ih he hn (by simpa using e)
-  | sqrt _ hx ih =>
-    intro he n hn e
-    rw [abs_of_nonneg (Real.sqrt_nonneg _)] at e
-    obtain ⟨k,x,y,hx',hy',top⟩ := ih he hn.sq (by
-      rw [abs_of_nonneg hx, Nat.cast_pow, ← e, Real.sq_sqrt hx])
-    refine ⟨k+1,x,y,hx',hy',?_⟩
-    rw [pow_succ', pow_mul]
-    simpa only [Nat.cast_pow] using top
-  | fact =>
-    intro _ n hn e
-    rw [Nat.abs_cast, Nat.cast_inj] at e
-    exact (hn.not_fact _ e).elim
-  | der =>
-    intro _ n hn e
-    rw [Nat.abs_cast, Nat.cast_inj] at e
-    exact (hn.not_der _ e).elim
-  | add hx hy _ _ =>
-    intro he n _ e
-    exact reorder hx hy he (.inl (.inl e))
-  | sub hx hy _ _ =>
-    intro he n _ e
-    exact reorder hx hy he (.inl (.inr (.inl e)))
-  | mul hx hy _ _ =>
-    intro he n _ e
-    exact reorder hx hy he (.inl (.inr (.inr (.inl e))))
-  | div hx hy ne _ _ =>
-    intro he n _ e
-    exact reorder hx hy he (.inl (.inr (.inr (.inr (.inl ⟨ne,e⟩)))))
-  | pow hx hy _ _ _ =>
-    intro he n _ e
-    rw [abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)] at e
-    exact reorder hx hy he (.inr (.inl e))
+  intro hi n hn e
+  cases h.ending (n:=n) hi 0 (by simpa using e) with
+  | literal l u =>
+    have large := hn.large
+    have := l.eq_444_of_dyadic_power (by omega) u
+    omega
+  | @fact k m _ u => exact ((hn.pow_two k).not_fact m u).elim
+  | @der k m _ u => exact ((hn.pow_two k).not_der m u).elim
+  | binary top => exact top
 
 end ThreeFours
 
@@ -160,236 +103,6 @@ theorem Target.not_power {n : ℕ} (h : Target n) {k : ℕ} (hk : 0 < k) (m : �
     have hn := residue_pow h hk
     rw [← e, der_period 22 m (by decide) (by decide)] at hn
     exact avoid ⟨m%22, by omega⟩ hn
-
-end ThreeFours
-
-namespace ThreeFours
-
-/-- An irrational sum of two one-digit irrational numbers. The operands
-must differ by a nonzero rational factor, which need not be writable. -/
-def AlignedSum (y : ℝ) : Prop :=
-  Irrational y ∧ ∃ a b : ℝ, Writes 1 a ∧ Writes 1 b ∧ Irrational a ∧ Irrational b ∧
-    y = a+b ∧ ∃ q : ℚ, (q:ℝ) = a/b
-
-theorem Radical.of_rpow {x : ℝ} {q : ℚ} (hx : 0 ≤ x) (hq : q ≠ 0)
-    (h : Radical (x^(q:ℝ))) : Radical x := by
-  have t := h.pow q.den
-  rw [clear_rpow hx q] at t
-  have nz : q.num ≠ 0 := by simpa using hq
-  cases hnum : q.num with
-  | ofNat a =>
-    rw [hnum,Int.ofNat_eq_natCast,zpow_natCast] at t
-    exact Radical.of_pow (Nat.pos_of_ne_zero (show a ≠ 0 by rintro rfl; exact nz hnum)) t
-  | negSucc a =>
-    rw [hnum,zpow_negSucc] at t
-    exact Radical.of_pow (by omega : 0 < a+1) (by simpa using t.inv)
-
-end ThreeFours
-
-namespace ThreeFours.QDomain
-
-inductive Pair : ℚ → Prop where
-  | lit {x : ℚ} : Literal 2 x → Pair x
-  | fact (m : ℕ) : Pair m.factorial
-  | der (m : ℕ) : Pair (numDerangements m)
-  | sum {x y : ℚ} : Atom x → Atom y → Pair (x+y)
-  | mul {x y : ℚ} : Atom x → Atom y → Pair (x*y)
-  | div {x y : ℚ} : Atom x → Atom y → y ≠ 0 → Pair (x/y)
-  | pow {x y z : ℚ} : Atom x → Atom y → 0 < x → 0 ≤ z →
-      z^y.den = x^y.num → Pair z
-
-/-- The rational projection of the two-digit set. -/
-def Shadow (x : ℚ) : Prop := ∃ (s : ℕ) (u : ℚ), Pair u ∧ |u| = |x|^(2^s : ℕ)
-
-end ThreeFours.QDomain
-
-/-! ## The two-digit set as an inverse image under squaring
-
-The four types below are rational points, sums, products with a rational
-coordinate (including either quotient), and powers with a rational base.
-We permit arbitrary inputs of a last factorial or subfactorial. -/
-namespace ThreeFours
-open QDomain
-
-inductive Face : ℝ → Prop where
-  | point {x : ℝ} {a : ℚ} : Pair a → |x| = |(a:ℝ)| → Face x
-  | sum {x y : ℝ} : Writes 1 x → Writes 1 y → Face (x+y)
-  | scale {x z : ℝ} {b : ℚ} : Writes 1 x → Atom b → Factor x b z → Face z
-  | power {z y : ℝ} {a : ℚ} : Atom a → 0 < (a:ℝ) → (a:ℝ) ≠ 1 → Writes 1 y →
-      |z| = (a:ℝ)^y → Face z
-
-def A₂ (x : ℝ) : Prop := ∃ k : ℕ, Face (x^(2^k:ℕ))
-
-variable {x y z : ℝ} {a b : ℚ}
-
-theorem Face.neg (h : Face x) : Face (-x) := by
-  cases h with
-  | point p e => exact .point p (by rwa [abs_neg])
-  | sum u v => rw [neg_add]; exact .sum u.neg v.neg
-  | scale u v f => exact .scale u.neg v f.neg_left
-  | power u p n v e => exact .power u p n v (by rwa [abs_neg])
-
-theorem Face.mem (h : Face x) : A₂ x := ⟨0,by simpa⟩
-
-theorem A₂.neg (h : A₂ x) : A₂ (-x) := by
-  obtain ⟨k,w⟩ := h
-  cases k with
-  | zero => simp only [pow_zero,pow_one] at w; exact w.neg.mem
-  | succ k => exact ⟨k+1,by rwa [pow_succ',pow_mul,neg_sq,← pow_mul,← pow_succ']⟩
-
-theorem A₂.root (h : A₂ (x^2)) : A₂ x := by
-  obtain ⟨k,w⟩ := h
-  exact ⟨k+1,by rwa [pow_succ',pow_mul]⟩
-
-/-- Move through the common root depth until one coordinate is rational. -/
-theorem A₂.factor (hx : Writes 1 x) (hy : Writes 1 y) (f : Factor x y z) : A₂ z := by
-  obtain ⟨j,q,e⟩ := hx.one_dyadic
-  induction j generalizing x y z with
-  | _ =>
-    by_cases ix : Irrational x
-    · by_cases iy : Irrational y
-      · first
-        | exact (ix ⟨q,by simpa using e⟩).elim
-        | rename_i ih
-          rw [pow_succ',pow_mul] at e
-          exact (ih (hx.one_square ix) (hy.one_square iy) f.sq e).root
-      obtain ⟨b,rfl⟩ := not_not.mp iy
-      exact (Face.scale hx (b:=b) hy f).mem
-    obtain ⟨a,rfl⟩ := not_not.mp ix
-    exact (Face.scale hy (b:=a) hx f.swap).mem
-
-theorem A₂.power (hx : Writes 1 x) (hy : Writes 1 y) : A₂ (|x|^y) := by
-  obtain ⟨j,q,e⟩ := hx.abs.one_dyadic
-  induction j generalizing x with
-  | _ =>
-    by_cases ix : Irrational |x|
-    · first
-      | exact (ix ⟨q,by simpa using e⟩).elim
-      | rename_i ih
-        rw [pow_succ',pow_mul] at e
-        apply A₂.root
-        rw [← Real.rpow_mul_natCast (abs_nonneg x),mul_comm,Real.rpow_natCast_mul (abs_nonneg x)]
-        simpa only [abs_of_nonneg (sq_nonneg |x|)] using
-          ih (hx.abs.one_square ix) (by rwa [abs_of_nonneg (sq_nonneg _)])
-    have unit : A₂ 1 := (Face.point (.fact 0) (by norm_num : |(1:ℝ)| = |((Nat.factorial 0:ℚ):ℝ)|)).mem
-    by_cases z : |x| = 0
-    · rw [z]
-      by_cases h : y = 0
-      · rwa [h,Real.rpow_zero]
-      rw [Real.zero_rpow h]
-      exact (Face.point (.der 1) (by norm_num [show numDerangements 1=0 by decide])).mem
-    by_cases o : |x| = 1
-    · rwa [o,Real.one_rpow]
-    obtain ⟨b,hb⟩ := not_not.mp ix
-    have pb := (abs_nonneg x).lt_of_ne (Ne.symm z)
-    exact (Face.power (a:=b) (by rw [Atom,hb]; exact hx.abs) (by rwa [hb]) (by rwa [hb])
-      hy (by rw [hb,abs_of_pos (Real.rpow_pos_of_pos pb _)])).mem
-
-/-- The only induction over the grammar at grade two. -/
-theorem Writes.surface {i : ℕ} (w : Writes i x) : i = 2 → A₂ x := by
-  induction w with
-  | lit h =>
-    rintro rfl
-    obtain ⟨q,rfl⟩ := h.rational_small (by decide)
-    exact (Face.point (.lit h) rfl).mem
-  | neg _ ih => exact fun g => (ih g).neg
-  | sqrt _ hx ih => exact fun g => A₂.root (by rw [Real.sq_sqrt hx]; exact ih g)
-  | @fact i n => exact fun _ => (Face.point (.fact n) (by simp)).mem
-  | @der i n => exact fun _ => (Face.point (.der n) (by simp)).mem
-  | @add i j x y hx hy _ _ | @sub i j x y hx hy _ _ | @mul i j x y hx hy _ _
-  | @div i j x y hx hy _ _ _ | @pow i j x y hx hy _ _ _ =>
-    intro h
-    have := hx.positive
-    have := hy.positive
-    obtain rfl : i = 1 := by omega
-    obtain rfl : j = 1 := by omega
-    first
-    | exact (Face.sum hx hy).mem
-    | rw [sub_eq_add_neg]; exact (Face.sum hx hy.neg).mem
-    | exact A₂.factor hx hy (.inl rfl)
-    | exact A₂.factor hx hy (.inr (.inl rfl))
-    | exact A₂.power hx hy
-
-end ThreeFours
-
-namespace ThreeFours
-open QDomain
-variable {x y z : ℝ} {a b q : ℚ}
-
-/-- An algebraic output on the exponential part forces a rational exponent. -/
-theorem exponent_rat (sc : Schanuel) (u : Atom a) (p : 0 < (a:ℝ)) (n : (a:ℝ) ≠ 1)
-    (v : Writes 1 y) (e : |z| = (a:ℝ)^y) (g : IsAlgebraic ℚ z) :
-    ∃ r : ℚ, (r:ℝ) = y := by
-  by_contra hi
-  exact sc.transcendental_rpow p n u.real.one_algebraic v.one_algebraic hi (e ▸ abs_alg g)
-
-theorem Face.radical_or_sum (sc : Schanuel) (h : Face z) (g : IsAlgebraic ℚ z) :
-    Radical z ∨ ∃ u v : ℝ, Writes 1 u ∧ Writes 1 v ∧ z = u+v := by
-  cases h with
-  | @point _ a _ e =>
-    left; apply Radical.of_abs; rw [e,← Rat.cast_abs]; exact Radical.rat _
-  | sum u v => exact .inr ⟨_,_,u,v,rfl⟩
-  | scale u v f =>
-    have i := u.one_radical
-    have j := v.real.one_radical
-    left
-    rcases f with rfl|rfl|rfl
-    · exact i.mul j
-    · exact i.div j
-    exact j.div i
-  | power u p n v e =>
-    obtain ⟨r,rfl⟩ := exponent_rat sc u p n v e g
-    left; apply Radical.of_abs; rw [e]; exact u.real.one_radical.rpow p.le r
-
-theorem Face.rational (sc : Schanuel) (h : Face z) (eq : (q:ℝ) = z) :
-    ∃ u, Pair u ∧ |u| = |q| := by
-  have lift {u : ℚ} (w : Pair u) (e : (u:ℝ) = (q:ℝ)) : ∃ v, Pair v ∧ |v| = |q| :=
-    ⟨u,w,by rw [Rat.cast_injective (α:=ℝ) e]⟩
-  by_cases nq : q = 0
-  · subst q; exact ⟨_,.der 1,by norm_num [show numDerangements 1=0 by decide]⟩
-  have nz : z ≠ 0 := by rw [← eq]; exact_mod_cast nq
-  cases h with
-  | point u e => exact ⟨_,u,by rw [← eq] at e; exact_mod_cast e.symm⟩
-  | sum u v =>
-    obtain ⟨⟨a,rfl⟩,⟨b,rfl⟩⟩ := u.one_radical.rational_sum v.one_radical nq eq.symm
-    exact lift (.sum (x:=a) (y:=b) u v) (by rw [Rat.cast_add,eq])
-  | @scale x z b u v f =>
-    obtain ⟨a,rfl⟩ := (f.rat_iff nz ⟨q,eq⟩).mpr ⟨b,rfl⟩
-    have na : a ≠ 0 := by exact_mod_cast (f.nz nz).1
-    have nb : b ≠ 0 := by exact_mod_cast (f.nz nz).2
-    have wa : Atom a := u
-    rcases f with rfl|rfl|rfl
-    · exact lift (.mul wa v) (by rw [Rat.cast_mul,eq])
-    · exact lift (.div wa v nb) (by rw [Rat.cast_div,eq])
-    exact lift (.div v wa na) (by rw [Rat.cast_div,eq])
-  | @power z y a u p n v e =>
-    obtain ⟨b,rfl⟩ := exponent_rat sc u p n v e (eq ▸ isAlgebraic_ratCast ℚ q)
-    refine ⟨|q|,.pow u (y:=b) v (by exact_mod_cast p) (abs_nonneg _) ?_,abs_abs q⟩
-    apply Rat.cast_injective (α:=ℝ)
-    rw [Rat.cast_pow,Rat.cast_abs,eq,e,clear_rpow p.le,Rat.cast_zpow]
-
-theorem A₂.shadow (sc : Schanuel) (h : A₂ (q:ℝ)) : Shadow q := by
-  obtain ⟨k,w⟩ := h
-  obtain ⟨u,v,e⟩ := w.rational sc (Rat.cast_pow q (2^k:ℕ))
-  exact ⟨k,u,v,by rwa [← abs_pow]⟩
-
-/-- Only chords and mixed products can be irrational dyadic radicals
-at depth zero. A rational base with a one-digit rational exponent has odd
-denominator, while a nontrivial dyadic radical has even degree. -/
-theorem Face.dyadic (sc : Schanuel) (h : Face z) (iz : Irrational z) (dz : DyadicRoot z) :
-    (∃ u v : ℝ, Writes 1 u ∧ Writes 1 v ∧ z = u+v) ∨
-    (∃ (u : ℝ) (b : ℚ), Writes 1 u ∧ Atom b ∧ Factor u b z) := by
-  have irr : Irrational |z| := by rcases abs_choice z with f|f <;> rw [f]; exact iz; exact iz.neg
-  cases h with
-  | @point _ a _ e => exact (irr ⟨|a|,by rw [Rat.cast_abs,e]⟩).elim
-  | sum u v => exact .inl ⟨_,_,u,v,rfl⟩
-  | scale u v f => exact .inr ⟨_,_,u,v,f⟩
-  | @power z y a u p n v e =>
-    obtain ⟨b,rfl⟩ := exponent_rat sc u p n v e dz.radical.algebraic
-    have d : DyadicRoot |z| := by
-      obtain ⟨k,r,hr⟩ := dz
-      exact ⟨k,|r|,by rw [Rat.cast_abs,hr,abs_pow]⟩
-    exact (d.odd_irrational irr v.odd_den ⟨a^b.num,by rw [e,clear_rpow p.le,Rat.cast_zpow]⟩).elim
 
 end ThreeFours
 
@@ -777,18 +490,9 @@ remaining at the outside is a power of two recording the root depth. -/
 namespace ThreeFours.QDomain
 variable {i j n : ℕ} {x y u : ℚ}
 
-def Outer (n : ℕ) (u : ℚ) : Prop :=
-  ∃ k : ℕ, |u| = (n:ℚ)^(2^k : ℕ)
-
 theorem Outer.hit (h : Outer n u) : Hit n u := by
   obtain ⟨k,e⟩ := h
   exact ⟨↑(2^k:ℕ),by positivity,by rw [zpow_natCast,e]⟩
-
-def Join (n : ℕ) (x y : ℚ) : Prop :=
-  Outer n (x*y) ∨ Outer n (x/y) ∨ Outer n (y/x)
-
-def Cut (n : ℕ) : Prop :=
-  ∃ x y : ℚ, Atom x ∧ Shadow y ∧ (Outer n (x+y) ∨ Join n x y)
 
 theorem Join.ne (j : Join n x y) (t : Test n) : x ≠ 0 ∧ y ≠ 0 := by
   constructor <;> rintro rfl <;> rcases j with h|h|h <;> exact h.hit.ne t (by simp)

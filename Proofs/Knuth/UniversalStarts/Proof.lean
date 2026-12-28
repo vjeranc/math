@@ -6,11 +6,10 @@ namespace OMA.S_oeis_a139003
 open Relation
 
 private theorem small (a : ℕ) (lo : 3 ≤ a) (hi : a < 9) : ReflTransGen Step a 4 := by
-  have h3 := main 4 (by decide)
-  have h8 := (block 8 3 3 (by decide)).trans h3
+  have h8 := (block 8 3 3 (by decide)).trans three_to_four
   have h7 := (block 7 2 8 (by decide)).trans h8
   interval_cases a
-  · exact h3
+  · exact three_to_four
   · exact .refl
   · exact five_to_four
   · exact six_to_four

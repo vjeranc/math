@@ -55,7 +55,7 @@ open Stair
 
 [Table.lean](Table.lean) uses `eval%` once to store 52 row values in the compiled module. Lake reuses them until its inputs change. The original C++ search pruned in place, checked the base range and pruned again. A Python script reordered the residues and compressed the masks. Lean checks the base range first and prunes in parallel. Both versions produce the same 4,672,512 bits in Lean’s residue order.
 
-[Checks.lean](Checks.lean) uses `decide +kernel` to prove `cases_ok` for the base range, `closed` for every row and `init` for the starting bit. The [soundness proof](../CollatzStaircase.lean) checks the interval bounds and residue transformations and proves the descent by strong induction on $X$. The kernel never needs to replay 57 rounds or assume the generator is correct.
+[Checks.lean](Checks.lean) uses `decide +kernel` to prove `cases_ok` for the base range, `closed` for every row and `init` for the starting bit. The [soundness proof](../CollatzStaircase.lean) checks the interval bounds and residue transformations and proves the descent by strong induction on $X$. The kernel never needs to replay 57 rounds or assume the generator is correct. `Stair.walk_of_same_sign` supplies these three checks to `Stair.join` for both the positive and negative paths.
 
 After the [repository setup](../../../README.md#checking-the-proofs), inspect the cached table or replay each round with the [inspection script](../../../scripts/CollatzTable.lean).
 

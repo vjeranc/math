@@ -1,5 +1,5 @@
 import Proofs.Expressions.Natural.LiteralPrices91.Statement
-import Math.Shared.NaturalExpressions.Alphabet
+import Math.Shared.UnaryBounds
 
 namespace ThreeFours.Quotient.Letters.Choice
 set_option autoImplicit false
@@ -56,8 +56,8 @@ theorem lower (h : check a p q = true) (e : Tree (L p q) k) :
     by_cases he : run id t = 4
     · rw [he] at ih ⊢
       exact ⟨by decide,b.2.2.1.trans ih.2⟩
-    have z := (show 92 ≤ (5:ℕ).factorial by decide).trans
-      (Nat.factorial_le (show 5 ≤ run id t by omega))
+    have z := (show 92 ≤ 120 by decide).trans
+      (UnaryBounds.factorial_ge_120 (n := run id t) (by omega))
     rw [tail _ z]; omega
   | der t ih =>
     change 4 ≤ numDerangements (run id t) ∧ P a (numDerangements (run id t)) ≤ _
@@ -67,8 +67,8 @@ theorem lower (h : check a p q = true) (e : Tree (L p q) k) :
     by_cases he' : run id t = 5
     · rw [he'] at ih ⊢
       exact ⟨by decide,b.2.2.2.2.trans ih.2⟩
-    have z := (show 92 ≤ 5 * numDerangements 5 by decide).trans
-      (large_D (by decide) (show 5 < run id t by omega))
+    have z := (show 92 ≤ 120 by decide).trans
+      (UnaryBounds.derangement_ge_120 (n := run id t) (by omega))
     rw [tail _ z]; omega
   | add s t ih jh =>
     simp only [run,id_eq]

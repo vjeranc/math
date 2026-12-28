@@ -12,15 +12,8 @@ theorem coord_upper (a : ℝ) (hx : x ∈ Icc (0:ℝ) 1) (hy : y ∈ Icc (0:ℝ)
   have H (u v : ℝ) (hu : u ≤ 1) : exp₂ u - exp₂ v ≤ 2*|u-v| := by
     have hu' : exp₂ u ≤ 2 :=
       (rpow_le_rpow_of_exponent_le (by norm_num : (1:ℝ) ≤ 2) hu).trans_eq (by simp)
-    have h := log_le_sub_one_of_pos (div_pos (ep v) (ep u))
-    rw [log_div (ep _).ne' (ep _).ne',le_sub_iff_add_le,le_div_iff₀ (ep u)] at h
-    have he (z : ℝ) : log (exp₂ z) = z * log 2 := log_rpow (by norm_num) _
-    rw [he,he] at h
-    have h' : (u-v)*log 2 ≤ |u-v| := by
-      have hh := log_le_sub_one_of_pos (by norm_num : (0:ℝ)<2)
-      exact (mul_le_mul_of_nonneg_right (le_abs_self (u-v)) (by linarith [logtwo] :
-        0 ≤ log 2)).trans (mul_le_of_le_one_right (abs_nonneg _) (by linarith))
-    linarith [mul_le_mul h' hu' (ep _).le (abs_nonneg _)]
+    exact (exp₂_sub_le (le_abs_self (u-v)) (abs_nonneg _)).trans
+      (mul_le_mul_of_nonneg_right hu' (abs_nonneg _))
   rw [coord,coord,sub_sub_sub_cancel_right,abs_sub_le_iff]
   exact ⟨H _ _ hx.2,by rw [abs_sub_comm];exact H _ _ hy.2⟩
 
@@ -54,24 +47,6 @@ theorem guard_cell (g : Guard a H) (hi : H ≤ i) (hx : x ∈ witnesses (i+H))
   rw [← mul_sub,abs_mul,abs_of_pos (by positivity : 0 < (2:ℝ)^i)]
   have he : (2:ℝ)^i*width (i+H) = width H := by rw [Nat.add_comm]; exact width_split H i
   linarith [mul_le_mul_of_nonneg_left h (show (0:ℝ) ≤ 2^i by positivity),width_pos H]
-
-theorem mod_floor {u v : ℝ} {B : ℤ} (hm : ⌊u⌋ % B = ⌊v⌋ % B)
-    (h : |u-v| + 1 ≤ B) : ⌊u⌋ = ⌊v⌋ := by
-  have h₁ : (↑⌊v⌋:ℝ) - ⌊u⌋ < B ∧ (↑⌊u⌋:ℝ) - ⌊v⌋ < B := by
-    constructor <;> linarith [Int.floor_le u,Int.floor_le v,Int.lt_floor_add_one u,
-      Int.lt_floor_add_one v,le_abs_self (u-v),neg_le_abs (u-v)]
-  have he : ⌊v⌋ - ⌊u⌋ < B ∧ ⌊u⌋ - ⌊v⌋ < B := by exact_mod_cast h₁
-  have h₂ : ⌊v⌋-⌊u⌋ = 0 := Int.eq_zero_of_dvd_of_natAbs_lt_natAbs
-    (Int.modEq_iff_dvd.mp hm) (by omega)
-  omega
-
-theorem mod_cell (h : |x-y| ≤ 9 * width i) (he : cell i x % 16 = cell i y % 16) :
-    cell i x = cell i y := by
-  apply mod_floor he
-  rw [← mul_sub,abs_mul,abs_of_pos (by positivity : 0 < (2:ℝ)^i)]
-  have hh : (2:ℝ)^i * width i = 1 := mul_inv_cancel₀ (by positivity)
-  push_cast
-  linarith [mul_le_mul_of_nonneg_left h (show (0:ℝ) ≤ 2^i by positivity)]
 
 theorem zed_eq (a : ℝ) (x y : ℝ) (k : ℕ) :
     zed k x - zed k y = (2:ℝ)^k * (coord a x - coord a y) := by

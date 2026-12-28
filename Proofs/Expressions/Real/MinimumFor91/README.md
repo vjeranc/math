@@ -17,7 +17,7 @@ The repeating decimal is 4/9, the terminating decimal is 2/5, and the number of 
 
 ## How the lower bound works
 
-[The real-power reduction](Reduction91.lean) uses the same one-four and two-four analysis as the [infinite family](../ThreeFoursGaps/README.md). [The final split](Sharp.lean) proves that a three-four expression would force one of two conditions.
+[The real-power reduction](Reduction91.lean) uses the same [decomposition of the last operation](../../../../Math/ThreeFours/Last.lean) and [projection of the operands](../../../../Math/ThreeFours/README.md#how-the-exclusions-share-a-proof) as the [infinite family](../ThreeFoursGaps/README.md). [The final split](Sharp.lean) proves that a three-four expression would force one of two conditions.
 
 - **`Cut 91`** gives a rational split of a repeated square of 91. [Reduction to products](Additive.lean), [nonpositive valuations at 199](NonpositiveValuationProducts.lean) and [the final sum argument](FinalSumContradiction.lean) constrain the possible factors.
 - **`Common`** records the case where irrational inputs share a radical and cancel. If the outer digit has zero or negative valuation at 199, [eight modular tests](SharedRadicalResidues.lean) rule out this case. Each prime has a [separate certificate](RadicalCertificates/) checked against the same [row conditions](RadicalCertificates/Rows.lean). For positive valuation, [factorial growth and spacing](SharedRadicalGrowth.lean) exclude it.
@@ -41,5 +41,7 @@ Import [`Proofs.Expressions.Real.MinimumFor91.Proof`](Proof.lean) after [setting
 A residue table is a finite list of obligations. For example, [the additive sieve](AdditiveSieve.lean) must check every one of 14 possible target residues against every candidate one-four magnitude, for both signs. The theorem `Simple.left` splits the outer list into rows. Each call to `decide +kernel` checks a single row, so Lean can release intermediate reductions before starting the next one.
 
 The [product](ProdCheck.lean) and [division](LowDiv.lean) checks use the same method. Lean reads the target values from the lists computed for each modulus. A change to a list changes the obligations automatically.
+
+[DerSum](DerSum.lean) and [Square](Square.lean) use the [same signed derangement test](../../../../Math/ThreeFours/DerangementMasks.lean) as the infinite family. Modulo $q$, shifting $n$ by $q$ multiplies $D(n)$ by $(-1)^q$. Including the sign in $(-1)^n D(n)$ cancels this factor. Checking the first $q$ inputs therefore covers every residue, even for odd $q$.
 
 For larger tables, the shared lemma [`List.forall_mem_of_halves`](../../../../Math/Shared/FiniteChecks.lean) splits the rows into two consecutive groups. The [joint radical check](SharedRadicalResidues.lean) applies it twice, giving four smaller checks. The proof that the halves concatenate to the original list ensures every row is covered, including the middle row of an odd-length list.

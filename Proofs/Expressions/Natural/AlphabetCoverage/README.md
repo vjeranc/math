@@ -10,7 +10,7 @@ This project asks which digits suffice when the length is unrestricted. It is en
 0! = 1 = D(2) = D(D(3)).
 ```
 
-With 1 available, `D(1) = 0` supplies zero and repeated addition gives every positive integer. Conversely, if every input is at least four, each allowed operation keeps the result at least four. The lemma `small_input` proves this by induction on the expression.
+With 1 available, `D(1) = 0` supplies zero and repeated addition gives every positive integer. Conversely, if every input is at least four, each allowed operation keeps the result at least four. The [general lemmas](../../../../Math/Shared/NaturalExpressions/Support.lean) `tiny` and `Rise.small_literal` prove these two directions for arbitrary literal prices. [`available_iff_cost`](../../../../Math/Digits/Basis.lean) transfers them to a decimal alphabet without changing the cost.
 
 `Proofs.Expressions.Natural.AlphabetCoverage.covers_iff_reaches_one` gives the single-target test and `Proofs.Expressions.Natural.AlphabetCoverage.proof` gives the alphabet criterion. Run `lake build Proofs.Expressions.Natural.AlphabetCoverage.Proof`.
 

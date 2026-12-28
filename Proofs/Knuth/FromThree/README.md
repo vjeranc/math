@@ -6,6 +6,7 @@
 
 ```lean
 import Proofs.Knuth.FromThree.Proof
+#check OMA.S_oeis_a139003.three_to_four
 #check Knuth.reachable_from_three
 ```
 
@@ -27,6 +28,6 @@ For a row with input m, output n and k square roots, the [`block` lemma](../../.
 n^{2^k}\le m! < (n+1)^{2^k}.
 ```
 
-The [theorem from 4](../FromFour/README.md) completes every path. Lean checks the displayed construction and reachability. Establishing that 20 is minimal would require a separate lower bound.
+The [classification of starting values](../UniversalStarts/README.md) reuses the paths `three_to_four`, `five_to_four` and `six_to_four` from this construction. The [theorem from 4](../FromFour/README.md) completes every path. Lean checks the displayed construction and reachability. Establishing that 20 is minimal would require a separate lower bound.
 
 Run `lake build Proofs.Knuth.FromThree.Proof` to check `Proofs.Knuth.FromThree.proof`. The original theorem `OMA.S_oeis_a139003.main` uses [Sudharsan Rajendiran’s formulation](https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a139003.lean). The [A139003 discussion](https://lefttosolve.com/p/oeis-a139003/agent.txt) includes wzwzwz9394’s observation about the zero-entropy case of the phase argument. See the upstream [license](../../../Math/Collatz/LICENSE) and [notice](../../../Math/Collatz/NOTICE).

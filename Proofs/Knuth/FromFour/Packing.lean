@@ -10,11 +10,6 @@ noncomputable section
 def PrefixBound : Prop := ∃ m₀ : ℕ, ∀ m ≥ m₀, ∃ s : Finset ℤ,
   (Nat.log 2 s.card)^32 ≤ m ∧ ∀ x ∈ phases ∩ Icc 0 6, cell m x ∈ s
 
-private theorem scale_log : 1/2 ≤ log 2 ∧ log 2 ≤ 1 := by
-  have h := log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2⁻¹)
-  rw [log_inv] at h
-  constructor <;> linarith [log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2)]
-
 private theorem scale_range {x s : ℝ} (hx : x ∈ Ico (0:ℝ) 1) (hs : s ∈ Ico (0:ℝ) 1) :
     1/2 ≤ exp₂ (s+x+offset) ∧ exp₂ (s+x+offset) ≤ 4 := by
   have h₁ : 1 ≤ exp₂ (s+x) := Real.one_le_rpow (by norm_num) (add_nonneg hs.1 hx.1)
@@ -26,32 +21,15 @@ private theorem scale_range {x s : ℝ} (hx : x ∈ Ico (0:ℝ) 1) (hs : s ∈ I
     exact hh
   rw [eadd, show exp₂ offset = log 2 from
     Real.rpow_logb (by norm_num) (by norm_num) (Real.log_pos (by norm_num))]
-  constructor <;> nlinarith [scale_log.1,scale_log.2]
+  constructor <;> nlinarith [log_two_bounds.1,log_two_bounds.2]
 
 private theorem inverse_gap {a b : ℝ} (hb : 1/2 ≤ exp₂ b) :
     a - b ≤ 4 * |exp₂ a - exp₂ b| := by
   by_cases hab : a ≤ b
   · linarith [abs_nonneg (exp₂ a-exp₂ b)]
-  have he := log_le_sub_one_of_pos (div_pos (ep a) (ep b))
-  rw [log_div (ep a).ne' (ep b).ne', show log (exp₂ a) = a*log 2 from log_rpow
-    (by norm_num) _,show log (exp₂ b) = b*log 2 from log_rpow (by norm_num) _] at he
-  have h₁ : (a-b)/2 + 1 ≤ exp₂ a / exp₂ b := by nlinarith [scale_log.1]
-  rw [le_div_iff₀ (ep b)] at h₁
-  nlinarith [le_abs_self (exp₂ a - exp₂ b)]
-
-private theorem residue_eq {x y : ℝ} {m : ℕ}
-    (h : |x-y| ≤ 9 * width m) (hr : cell m x % 16 = cell m y % 16) :
-    cell m x = cell m y := by
-  rw [width, ← div_eq_mul_inv, le_div_iff₀ (by positivity), mul_comm,
-    ← abs_of_pos (by positivity : 0 < (2:ℝ)^m), ← abs_mul, abs_le] at h
-  have hh : (↑(cell m x):ℝ) < (↑(cell m y):ℝ) + 10 ∧
-      (↑(cell m y):ℝ) < (↑(cell m x):ℝ) + 10 := by
-    unfold cell
-    constructor <;> linarith [Int.floor_le ((2:ℝ)^m*x), Int.lt_floor_add_one ((2:ℝ)^m*x),
-      Int.floor_le ((2:ℝ)^m*y), Int.lt_floor_add_one ((2:ℝ)^m*y)]
-  have h₁ : cell m x < cell m y + 10 := by exact_mod_cast hh.1
-  have h₂ : cell m y < cell m x + 10 := by exact_mod_cast hh.2
-  omega
+  have h := le_of_not_ge hab
+  linarith [sub_mul_exp₂_le h, mul_le_mul_of_nonneg_left hb (sub_nonneg.mpr h),
+    le_abs_self (exp₂ a - exp₂ b)]
 
 private theorem key_count {α β : Type} [Inhabited β] [DecidableEq β] (S : Set α)
     (view : α → β) (keys : Finset (ℤ × ℤ × ℤ × ℤ))
@@ -133,7 +111,7 @@ theorem states_sparse (pb : PrefixBound) : Sparse states label := by
     obtain ⟨u',v',he',hh⟩ := h₂
     simp only [Prod.mk.injEq] at hh
     obtain ⟨e₁,e₂,e₃,e₄⟩ := hh
-    refine Prod.ext e₁.symm (residue_eq ?_ e₄.symm)
+    refine Prod.ext e₁.symm (Code.mod_cell ?_ e₄.symm)
     have h := close_of_cell e₁
     have hu := close_of_cell e₂
     have hv := close_of_cell e₃
@@ -172,7 +150,7 @@ theorem increments_sparse (pb : PrefixBound) : Sparse increments cell := by
     obtain ⟨y,hh⟩ := h₂
     simp only [Prod.mk.injEq] at hh
     obtain ⟨e₁,e₂,_,e₃⟩ := hh
-    apply residue_eq _ e₃.symm
+    apply Code.mod_cell _ e₃.symm
     have h := close_of_cell e₁
     have h' := close_of_cell e₂
     rw [abs_le] at h h' ⊢

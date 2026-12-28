@@ -1,4 +1,4 @@
-import Math.ThreeFours.Family
+import Math.ThreeFours.TwoDigit
 
 set_option autoImplicit false
 
@@ -11,27 +11,6 @@ input. The last split of a three-four expression may involve real operands.
 
 namespace ThreeFours.NormalForms
 open QDomain
-
-/-- Rational values before the outer signs and square roots. -/
-inductive Inner : ℚ → Prop where
-  | lit {x : ℚ} : Literal 2 x → Inner x
-  | fact (m : ℕ) : Writes 2 (m:ℝ) → Inner m.factorial
-  | der (m : ℕ) : Writes 2 (m:ℝ) → Inner (numDerangements m)
-  | sum {x y : ℚ} : Atom x → Atom y → Inner (x+y)
-  | mul {x y : ℚ} : Atom x → Atom y → Inner (x*y)
-  | div {x y : ℚ} : Atom x → Atom y → y ≠ 0 → Inner (x/y)
-  | pow {x y z : ℚ} : Atom x → Atom y → 0 < x → 0 ≤ z →
-      z^y.den = x^y.num → Inner z
-
-/-- The rational projection of the two-digit set. -/
-def Projection (x : ℚ) : Prop := ∃ (s : ℕ) (u : ℚ), Inner u ∧ |u| = |x|^(2^s : ℕ)
-
-def RationalCut (n : ℕ) : Prop :=
-  ∃ x y : ℚ, Atom x ∧ Projection y ∧ (Outer n (x+y) ∨ Join n x y)
-
-def Split (n : ℕ) : Prop :=
-  RationalCut n ∨ (∃ (k : ℕ) (x y : ℝ), Writes 1 x ∧ Irrational x ∧ AlignedSum y ∧
-    Factor x y ((n:ℝ)^(2^k : ℕ)))
 
 /-- After removing signs and roots, leave only these six possibilities. -/
 inductive Form (n : ℕ) : Prop where

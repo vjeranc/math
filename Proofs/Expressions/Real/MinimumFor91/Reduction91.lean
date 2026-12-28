@@ -1,5 +1,7 @@
+import Math.ThreeFours.Last
 import Math.ThreeFours.PowerAxes
 import Math.ThreeFours.Exclusion
+import Math.ThreeFours.Translation
 import VerifiedSchanuel
 
 /-!
@@ -553,75 +555,20 @@ theorem powers (sc : Schanuel) (wx : Writes 1 x) (wy : A₂ y) (hk : 0 < k) :
 def Remaining : Prop :=
   ∃ (j : ℕ) (x y : ℝ), Writes 1 x ∧ Writes 2 y ∧ Arithmetic x y ((91:ℝ)^(2^j:ℕ))
 
-private theorem reorder {i j : ℕ} (sc : Schanuel) (hx : Writes i x) (hy : Writes j y)
-    (h : i+j=3) (top : Last x y ((91:ℝ)^(2^k:ℕ))) : Remaining := by
-  have := hx.positive
-  have := hy.positive
-  have finish {x y : ℝ} (u : Writes 1 x) (v : Writes 2 y) (e : Last x y ((91:ℝ)^(2^k:ℕ))) :
-      Remaining := by
-    have g := powers sc u (v.surface rfl) (by positivity : 0 < 2^k)
+/-- The shared three-digit decomposition leaves one possible kind of ending for 91. -/
+theorem reduction (w : Writes 3 (91:ℝ)) : Remaining := by
+  cases w.ending (n:=91) rfl 0 (by norm_num) with
+  | literal l e =>
+    have := l.eq_444_of_dyadic_power (n:=91) (by decide) e
+    omega
+  | @fact k m _ e => exact (no_fact (m:=m) (by positivity : 0 < 2^k) e).elim
+  | @der k m _ e => exact (no_der (m:=m) (by positivity : 0 < 2^k) e).elim
+  | binary top =>
+    obtain ⟨k,x,y,u,v,e⟩ := top
+    have g := powers OAI.NumberTheory.Transcendence.schanuel u (v.surface rfl)
+      (by positivity : 0 < 2^k)
     norm_num only [Nat.cast_ofNat] at g
     exact ⟨k,x,y,u,v,e.resolve_right (not_or.mpr g)⟩
-  rcases show (i=1 ∧ j=2) ∨ (i=2 ∧ j=1) by omega with ⟨rfl,rfl⟩|⟨rfl,rfl⟩
-  · exact finish hx hy top
-  apply finish hy hx
-  unfold Last Arithmetic at *
-  rw [add_comm y x,abs_sub_comm y x,mul_comm y x]
-  tauto
-
-private theorem reduce {i : ℕ} (sc : Schanuel) (w : Writes i z) :
-    i = 3 → ∀ k : ℕ, |z| = (91:ℝ)^(2^k:ℕ) → Remaining := by
-  induction w with
-  | lit h =>
-    intro he k e
-    have hit (a : ℚ) (u : Literal 3 a) (v : |(a:ℝ)| = (91:ℝ)^(2^k:ℕ)) : Remaining := by
-      exact (no_literal u (rational (by
-        exact ⟨1,2^k,by positivity,by rw [Rat.cast_one,Real.rpow_one,v]; norm_num⟩))).elim
-    rcases h with ⟨h,_⟩ | ⟨h,_⟩ | ⟨_,h⟩
-    · omega
-    · omega
-    rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl
-    · exact hit 444 (by norm_num [Literal]) (by push_cast; exact e)
-    · exact hit (222/5) (by norm_num [Literal]) (by push_cast; exact e)
-    · exact hit (111/25) (by norm_num [Literal]) (by push_cast; exact e)
-    · exact hit (111/250) (by norm_num [Literal]) (by push_cast; exact e)
-    · exact hit (400/9) (by norm_num [Literal]) (by push_cast; exact e)
-    · exact hit (40/9) (by norm_num [Literal]) (by push_cast; exact e)
-    · exact hit (4/9) (by norm_num [Literal]) (by push_cast; exact e)
-  | neg _ ih =>
-    intro he k e
-    exact ih he k (by simpa using e)
-  | sqrt _ hx ih =>
-    intro he k e
-    rw [abs_of_nonneg (Real.sqrt_nonneg _)] at e
-    exact ih he (k+1) (by rw [pow_succ (2:ℕ),pow_mul,← e,Real.sq_sqrt hx,abs_of_nonneg hx])
-  | fact =>
-    intro _ k e
-    rw [Nat.abs_cast] at e
-    exact (no_fact (by positivity : 0 < 2^k) (by exact_mod_cast e)).elim
-  | der =>
-    intro _ k e
-    rw [Nat.abs_cast] at e
-    exact (no_der (by positivity : 0 < 2^k) (by exact_mod_cast e)).elim
-  | add hx hy _ _ =>
-    intro he k e
-    exact reorder sc hx hy he (.inl (.inl e))
-  | sub hx hy _ _ =>
-    intro he k e
-    exact reorder sc hx hy he (.inl (.inr (.inl e)))
-  | mul hx hy _ _ =>
-    intro he k e
-    exact reorder sc hx hy he (.inl (.inr (.inr (.inl e))))
-  | div hx hy ne _ _ =>
-    intro he k e
-    exact reorder sc hx hy he (.inl (.inr (.inr (.inr (.inl ⟨ne,e⟩)))))
-  | pow hx hy _ _ _ =>
-    intro he k e
-    rw [abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)] at e
-    exact reorder sc hx hy he (.inr (.inl e))
-
-theorem reduction (w : Writes 3 (91:ℝ)) : Remaining :=
-  reduce OAI.NumberTheory.Transcendence.schanuel w rfl 0 (by norm_num)
 
 end ThreeFours.NinetyOne
 
@@ -700,32 +647,15 @@ private theorem RealRep.trace {x y : ℝ} {a b : F} (h : RealRep x a) (g : RealR
   | succ j ih =>
     have four : RealRep 4 4 := ⟨4,by norm_num,by simpa using Rep.nat 4⟩
     exact ⟨ih.1.square.add ih.2,(four.mul ih.1.square).mul ih.2⟩
+
 theorem no_irrational_sum {T k j : ℕ} {x u v : ℝ}
     (et : T = 91^(2^k:ℕ))
     (hx : Writes 1 x) (hi : Irrational x) (hu : Writes 1 u) (hv : Writes 1 v)
     (e : ((T:ℝ)+x)^(2^j : ℕ) = u+v) : False := by
   have ht : 0 < T := by rw [et]; positivity
-  have h := hx.one_dyadic
-  obtain ⟨a,b,_,hb,he⟩ := h.split_sum hi ht hu.one_radical hv.one_radical e (by positivity)
-  have both : Writes 1 (a:ℝ) ∧ Writes 1 ((b:ℝ)*x) ∧
-      ((T:ℝ)+x)^(2^j : ℕ) = (a:ℝ)+b*x := by
-    rcases he with ⟨rfl,rfl⟩|⟨rfl,rfl⟩
-    · exact ⟨hu,hv,e⟩
-    · exact ⟨hv,hu,e.trans (add_comm _ _)⟩
-  obtain ⟨wa,wb,eq⟩ := both
-  by_cases j0 : j = 0
-  · have ee : ((T:ℚ):ℝ)+((1:ℚ):ℝ)*x = (a:ℝ)+b*x := by simpa [j0] using eq
-    have ea := DyadicRoot.const_unique hi ee
-    rw [← ea] at wa
-    apply one wa
-    exact ⟨1,2^k,by positivity,by rw [Rat.cast_one,Real.rpow_one,Rat.cast_natCast,Nat.abs_cast,et,Nat.cast_pow]⟩
-  have hj : 0 < j := Nat.pos_of_ne_zero j0
-  have hs : 2 ≤ 2^j := by simpa using (Nat.pow_le_pow_right (by decide : 0 < 2) hj)
-  obtain ⟨A,hA⟩ := h.square_rational hi ht hu.one_radical hv.one_radical e hs
-  obtain ⟨p,q,hp,ep,eq'⟩ := quad_coords hA T j
-  have eap := DyadicRoot.const_unique hi (eq.symm.trans hp)
-  subst p
-  have ebq := add_left_cancel (eq.symm.trans hp)
+  rcases written_quad ht hx hi hu hv e with w|⟨A,hA,hj,wa,wb⟩
+  · apply one w
+    exact ⟨1,2^k,by positivity,by rw [Rat.cast_one,Real.rpow_one,Nat.abs_cast,et,Nat.cast_pow]⟩
   obtain ⟨t,mt,rt⟩ := qhere k
   have tr : RealRep T (t:F) := by
     refine ⟨T,by simp,?_⟩
@@ -738,61 +668,30 @@ theorem no_irrational_sum {T k j : ℕ} {x u v : ℝ}
   have ar : RealRep (x^2) (i:F) := ⟨A,hA,ri⟩
   obtain ⟨left,right⟩ := tr.trace ar j
   obtain ⟨l,r⟩ := quad_nonneg T x j
-  exact all_steps mt mi hj (left.image (by rw [ep]; exact wa) l)
-    (right.image (by rw [eq',← ebq]; exact wb.one_square (hi.ratCast_mul hb)) r)
+  exact all_steps mt mi hj (left.image wa l) (right.image wb r)
 
 variable {x y : ℝ} {k : ℕ}
 
+private theorem forbid_inner (k : ℕ) : NoInnerSum (91^(2^k:ℕ)) :=
+  fun _ _ _ _ hx hi hu hv => no_irrational_sum (k:=k) rfl hx hi hu hv
+
 theorem translate (sc : Schanuel) (hx : Writes 1 x) (hy : A₂ y)
     (e : x+y = (91:ℝ)^(2^k:ℕ)) : ∃ a b : ℚ, (a:ℝ) = x ∧ (b:ℝ) = y := by
-  let T := 91 ^ (2^k:ℕ)
-  have he : x+y = (T:ℝ) := by simpa [T] using e
-  have pos : 0 < T := by unfold T; positivity
-  have rx : ∃ q : ℚ, (q:ℝ) = x := by
-    by_contra ix
-    change Irrational x at ix
-    obtain ⟨j,f⟩ := hy
-    have av : IsAlgebraic ℚ y := by
-      rw [show y = (T:ℝ)-x by linarith]
-      exact (isAlgebraic_natCast _).sub hx.one_algebraic
-    rcases f.radical_or_sum sc (av.pow _) with r|⟨a,b,u,v,g⟩
-    · exact ix (hx.one_radical.rational_sum (Radical.of_pow (by positivity) r)
-        (r:=T) (by positivity) (by simpa using he)).1
-    exact no_irrational_sum (k:=k) (T:=T) rfl hx.neg ix.neg u v
-      (by rw [show (T:ℝ) + -x = y by linarith]; exact g)
-  obtain ⟨a,rfl⟩ := rx
-  exact ⟨a,T-a,rfl,by push_cast; linarith⟩
-
-end ThreeFours.NinetyOne
-
-
-namespace ThreeFours.NinetyOne
-open QDomain
-variable {x y : ℝ} {a b : ℚ} {n k : ℕ}
+  exact A₂.rational_addends sc (by positivity) (forbid_inner k) hx hy (by simpa using e)
 
 theorem shift (sc : Schanuel) (hx : Writes 1 x) (hy : A₂ y)
     (e : |x+y| = (91:ℝ)^(2^k:ℕ)) : Cut 91 := by
-  have aux {x y : ℝ} (a : Writes 1 x) (b : A₂ y) (d : x+y = (91:ℝ)^(2^k:ℕ)) : Cut 91 := by
-    obtain ⟨p,q,rfl,rfl⟩ := translate sc a b d
-    refine ⟨p,q,a,b.shadow sc,.inl ⟨k,?_⟩⟩
-    rw [show p+q=(91:ℚ)^(2^k:ℕ) by exact_mod_cast d,abs_of_nonneg (by positivity)]
-    norm_num
-  rcases abs_choice (x+y) with f|f <;> rw [f] at e
-  · exact aux hx hy e
-  rw [neg_add] at e
-  exact aux hx.neg hy.neg e
+  apply A₂.shift_cut sc (by decide) (forbid_inner k) hx hy
+  simpa only [Nat.cast_ofNat] using e
 
 theorem project (sc : Schanuel) (a : Writes 1 x) (b : A₂ y)
     (f : Arithmetic x y ((91:ℝ)^(2^k:ℕ))) : RationalCases 91 := by
-  have c := A₂.dilate (n:=91) (k:=k) sc (by decide) a.abs b.abs
-  norm_num only [Nat.cast_ofNat] at c
-  rcases f with f|f|f|⟨_,f⟩|⟨_,f⟩
-  · exact .inl (shift sc a b f)
-  · rw [sub_eq_add_neg] at f
-    exact .inl (shift sc a b.neg f)
-  · rw [abs_mul] at f; exact c (.inl f.symm)
-  · rw [abs_div] at f; exact c (.inr (.inl f.symm))
-  rw [abs_div] at f; exact c (.inr (.inr f.symm))
+  apply A₂.arithmetic sc (by decide) (forbid_inner k) a b
+  simpa only [Nat.cast_ofNat] using f
+
+theorem projected (w : Writes 3 (91:ℝ)) : RationalCases 91 := by
+  obtain ⟨k,_,_,a,b,f⟩ := reduction w
+  exact project OAI.NumberTheory.Transcendence.schanuel a (b.surface rfl) f
 
 open Cancel
 
@@ -801,9 +700,7 @@ effect of a common radical in three irrational one-digit inputs. -/
 theorem rational_obstruction (w : Writes 3 (91:ℝ)) :
     Cut 91 ∨ ∃ (k h i j m : ℕ) (X Y q Q Z : ℚ), Entry i X ∧ Entry j Y ∧ Entry m Z ∧
       SumData X Y q Q h ∧ Relation ((91:ℚ)^(2^k*h)) Q Z := by
-  obtain ⟨k,_,_,a,b,f⟩ := reduction w
-  rcases project OAI.NumberTheory.Transcendence.schanuel a (b.surface rfl) f with
-    cut|⟨l,_,_,u,irr,v,e⟩
+  rcases projected w with cut|⟨l,_,_,u,irr,v,e⟩
   · exact .inl cut
   refine .inr ⟨l,?_⟩
   simpa only [Nat.cast_ofNat] using to_entries (by decide : 0 < 91) u irr v e

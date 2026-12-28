@@ -12,7 +12,7 @@ import Proofs.Collatz.RelaxedToOne.Proof
 #check RelaxedCollatz.reach
 ```
 
-`reach` proves more. Any positive start can reach any positive target coprime to 3. Apply [`Stair.join`](../../../Math/Shared/CollatzStaircase.lean) to the negated endpoints and negate every step back. The target 1 gives `reach_one`.
+`reach` proves more. Any positive start can reach any positive target coprime to 3. Apply [`Stair.walk_of_same_sign`](../../../Math/Shared/CollatzStaircase.lean) to the negated endpoints and negate every step back. The target 1 gives `reach_one`.
 
 `via_interval` gives a second proof using a single box of the same certificate. For a ≥ 250, `near_double` reaches every b between 1.99a and 2.01a that is congruent to 1 modulo 3. An initial run of triple steps and a final run of halvings bring the general problem into this interval.
 

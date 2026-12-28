@@ -10,7 +10,7 @@ Companion to Vjeran Crnjak's AI-assisted proof, with corollaries developed
 using Codex. The imported module is extracted from the merged file at
 https://github.com/lefttosolve2/open-math-agents/pull/368327.
 
-* reach_one answers MathOverflow 216358 by negating Stair.join.
+* reach_one answers MathOverflow 216358 by negating Stair.walk_of_same_sign.
 * offset_window and window_path use the single grid box (190, 195).
 * near_double gives all targets b in [1.99a, 2.01a] with b = 1 mod 3
   when a >= 250.
@@ -34,8 +34,7 @@ private lemma reflect_walk {a b : ℤ} (ha : a < 0) (h : Stair.Walk a b) :
 theorem reach (x y : ℕ) (hx : 0 < x) (hy : 0 < y) (hu : ¬ 3 ∣ y) :
     Reaches x y := by
   have w : Stair.Walk (-(x:ℤ)) (-(y:ℤ)) :=
-    Stair.join (Or.inr ⟨by omega, by omega⟩) (by omega)
-      (fun _ => Stair.closed) (fun _ _ => Stair.cases_ok) Stair.init
+    Stair.walk_of_same_sign (Or.inr ⟨by omega, by omega⟩) (by omega)
   simpa using reflect_walk (by omega) w
 
 /-- The direction in Max Alekseyev's question, with no restriction modulo 3 on n. -/

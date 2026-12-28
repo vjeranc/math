@@ -1,6 +1,7 @@
 -- Adapted from @vjeranc’s A166549 proof. The generic trajectory bridge is in Math.Collatz.
 -- See ../../../Math/Collatz/LICENSE and ../../../Math/Collatz/NOTICE.
 import Proofs.Collatz.HalvingCount.Statement
+import Math.Shared.FiniteRange
 
 -- Credit: @vjeranc with Codex
 -- Source: https://oeis.org/A166549
@@ -82,19 +83,12 @@ def test (v : ℕ) : Bool :=
   let b := branch 1 v
   decide (3*num a * den b * den v + 3*num b * den a * den v + toll v * den a * den b * den v ≤
     6*num v * den a * den b)
-def every (f : ℕ → Bool) : ℕ → Bool
-  | 0 => true
-  | n+1 => f n && every f n
+
+abbrev every := FiniteRange.all
 
 lemma every_spec {f : ℕ → Bool} {n i : ℕ} (h : every f n = true) (hi : i < n) :
-    f i = true := by
-  induction n with
-  | zero => omega
-  | succ n ih =>
-    rw [every, Bool.and_eq_true] at h
-    rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ hi) with rfl|lt
-    · exact h.1
-    exact ih h.2 lt
+    f i = true :=
+  FiniteRange.all_spec h hi
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 20000 in

@@ -1,3 +1,4 @@
+import Math.Shared.UnaryBounds
 import Proofs.Expressions.CompareGrammars91.Statement
 import Proofs.Expressions.Natural.MinimalAlphabet34578.Proof
 
@@ -5,38 +6,25 @@ namespace Proofs.Expressions.CompareGrammars91
 open ThreeFours.Quotient ThreeFours.Quotient.Letters ThreeFours.Quotient.Letters.Variety
 set_option autoImplicit false
 
-/-- All small unary outputs fit this list, even with no bound on the input. -/
-private def Small (x : ℕ) := x ≤ 9 ∨ x = 24 ∨ x = 44
-
-private theorem factor (n : ℕ) (h : n.factorial ≤ 91) : Small n.factorial := by
-  have hn : n < 5 := by
-    by_contra! h5
-    exact (by decide : ¬ (5:ℕ).factorial ≤ 91) ((Nat.factorial_le h5).trans h)
-  interval_cases n <;> unfold Small <;> decide
-
-private theorem derange (n : ℕ) (h : numDerangements n ≤ 91) : Small (numDerangements n) := by
-  have hn : n ≤ 5 := by
-    by_contra! h5
-    exact (by decide : ¬ 5 * numDerangements 5 ≤ 91) ((large_D (by decide) h5).trans h)
-  interval_cases n <;> unfold Small <;> decide
+open ThreeFours.UnaryBounds (SmallOutput small_factorial small_derangement)
 
 private theorem small {k} (e : Tree digits k) (hk : k = 1) (h : run id e ≤ 91) :
-    Small (run id e) := by
+    SmallOutput (run id e) := by
   cases e with
   | atom _ _ w => exact .inl w.1
-  | fact t => exact factor _ h
-  | der t => exact derange _ h
+  | fact t => exact small_factorial (h.trans_lt (by decide : 91 < 120))
+  | der t => exact small_derangement (h.trans_lt (by decide : 91 < 120))
   | add s t | mul s t | pow s t => have := positive s; have := positive t; omega
 
-private theorem sum {x y : ℕ} (a : x ≤ 91 → Small x) (b : y ≤ 91 → Small y) :
+private theorem sum {x y : ℕ} (a : x ≤ 91 → SmallOutput x) (b : y ≤ 91 → SmallOutput y) :
     x + y ≠ 91 := by
   intro h
   have ha := a (by omega)
   have hb := b (by omega)
-  unfold Small at *
+  unfold SmallOutput at *
   omega
 
-private theorem product {x y : ℕ} (a : x ≤ 91 → Small x) (b : y ≤ 91 → Small y) :
+private theorem product {x y : ℕ} (a : x ≤ 91 → SmallOutput x) (b : y ≤ 91 → SmallOutput y) :
     x * y ≠ 91 := by
   intro h
   have dx : x ∣ 91 := ⟨y,h.symm⟩
@@ -46,14 +34,14 @@ private theorem product {x y : ℕ} (a : x ≤ 91 → Small x) (b : y ≤ 91 →
   have := Nat.mul_le_mul hx hy
   omega
 
-private theorem power {x y : ℕ} (a : x ≤ 91 → Small x) : x^y ≠ 91 := by
+private theorem power {x y : ℕ} (a : x ≤ 91 → SmallOutput x) : x^y ≠ 91 := by
   intro h
   by_cases hy : y < 2
   · interval_cases y
     · norm_num at h
     · rw [pow_one] at h
       have := a h.le
-      unfold Small at this
+      unfold SmallOutput at this
       omega
   have d : 7 ∣ x := (by decide : Nat.Prime 7).dvd_of_dvd_pow (h.symm ▸ (by decide : 7 ∣ 91))
   have dd : 7^2 ∣ x^y := (pow_dvd_pow_of_dvd d 2).trans (pow_dvd_pow x (by omega))
@@ -64,11 +52,11 @@ theorem digits91 : IsLeast (costs digits id 91) 3 := by
   refine ⟨⟨.mul a7 (.add a4 (.der a4)),by decide⟩, ?_⟩
   rintro k ⟨e,he⟩
   by_contra! hk
-  have no : ¬Small (run id e) := by rw [he]; unfold Small; decide
+  have no : ¬SmallOutput (run id e) := by rw [he]; unfold SmallOutput; decide
   cases e with
   | atom _ _ w => exact no (.inl w.1)
-  | fact _ => exact no (factor _ he.le)
-  | der _ => exact no (derange _ he.le)
+  | fact _ => exact no (small_factorial (he.le.trans_lt (by decide : 91 < 120)))
+  | der _ => exact no (small_derangement (he.le.trans_lt (by decide : 91 < 120)))
   | add s t | mul s t | pow s t =>
     have := positive s
     have := positive t

@@ -1,3 +1,6 @@
+import Math.ThreeFours.Translation
+import Math.ThreeFours.DerangementMasks
+import Math.ThreeFours.SingleDigit
 import Math.ThreeFours.Exclusion
 import Math.ThreeFours.PowerAxes
 
@@ -13,45 +16,14 @@ theorem good : c.Good := by decide +kernel
 abbrev M := c.M
 abbrev V := ZMod M
 local notation "D" => numDerangements
-private def orient {q : ℕ} (m : ℕ) (x : ZMod q) : ZMod q :=
-  if m%2=0 then x else -x
 
-private theorem project {q mask : ℕ} [NeZero q] (div : q ∣ M)
-    (table : ∀ i : Fin (2*q),
-      Nat.testBit mask (orient i.val (derMod (2*q) i.val : ZMod q)).val = true) (m : ℕ) :
-    Nat.testBit mask ((orient m (D m : V)).val % q) = true := by
-  have : NeZero M := ⟨by decide⟩
-  have eq : ((orient m (D m : V)).val : ZMod q) = orient m (D m : ZMod q) := by
-    have e := congrArg (ZMod.castHom div (ZMod q)) (ZMod.natCast_zmod_val (orient m (D m : V)))
-    rw [map_natCast] at e
-    unfold orient at *
-    split_ifs at * <;> simpa only [map_natCast,map_neg] using e
-  have pos : 0 < 2*q := Nat.mul_pos (by decide) (NeZero.pos _)
-  have mod : (D m : ZMod q) = (derMod (2*q) (m%(2*q)) : ZMod q) := by
-    rw [← der_period _ _ pos (even_two_mul _)]
-    exact (ZMod.natCast_eq_natCast_iff _ _ q).mpr
-      (Nat.mod_mod_of_dvd _ (dvd_mul_left q 2)).symm
-  rw [← ZMod.val_natCast,eq,mod]
-  have h := table ⟨m%(2*q),Nat.mod_lt _ pos⟩
-  simp only [orient,Nat.mod_mod_of_dvd _ (dvd_mul_right 2 q)] at h ⊢
-  exact h
+open DerangementMasks (orient)
 
-/-- Keep the parity of the index synchronized across all prime coordinates. -/
-def masks : List (ℕ × ℕ) := eval% ps.tail.map fun q =>
-  (q, (List.range (2*q)).foldl (fun w i =>
-    w ||| (1 <<< ((if i%2=0 then derMod (2*q) i else 2*q - derMod (2*q) i) % q))) 0)
+def masks : List (ℕ × ℕ) := eval% DerangementMasks.masks ps.tail
+def allowed (x : V) : Bool := DerangementMasks.allowed masks x
 
-def allowed (x : V) : Bool := masks.all fun a => a.2.testBit (x.val % a.1)
-
-theorem image (m : ℕ) : allowed (orient m (D m : V)) = true := by
-  have covers : ∀ a ∈ masks, a.1 ≠ 0 ∧ a.1 ∣ M ∧ ∀ i : Fin (2*a.1),
-      a.2.testBit (orient i.val (derMod (2*a.1) i.val : ZMod a.1)).val = true := by
-    decide +kernel
-  apply List.all_eq_true.mpr
-  intro a ha
-  obtain ⟨n,d,e⟩ := covers _ ha
-  let : NeZero a.1 := ⟨n⟩
-  exact project d e m
+theorem image (m : ℕ) : allowed (orient m (D m : V)) = true :=
+  DerangementMasks.image (M := M) (ms := masks) (by decide) (by decide +kernel) m
 
 def rejects (x : V) : Prop :=
   allowed x = false ∧ allowed (-x) = false ∧ allowed (x*x) = false
@@ -325,18 +297,11 @@ local instance : Fact (Nat.Prime 199) := ⟨by norm_num⟩
 local instance : Fact (Nat.Prime 59) := ⟨by decide⟩
 variable {a b x y u T Z B : ℚ} {n s : ℕ}
 
-private theorem digit (w : Atom x) : Digit |x| := by
-  refine ⟨abs_nonneg _,?_⟩
-  rcases abs_choice x with h|h
-  · rwa [h]
-  · rw [h]; exact w.neg
+open SingleDigit (magnitude_digit)
 
 private theorem signs (x y : ℚ) : EitherSign |x+y| |x| |y| := by
-  rcases abs_choice x with hx|hx <;> rcases abs_choice y with hy|hy <;> rw [hx,hy]
-  · exact .inl rfl
-  · exact .inr (by rw [sub_neg_eq_add])
-  · exact .inr (by rw [show -x-y = -(x+y) by ring,abs_neg])
-  · exact .inl (by rw [← neg_add,abs_neg])
+  simpa only [EitherSign, abs_of_nonneg (add_nonneg (abs_nonneg x) (abs_nonneg y))]
+    using SingleDigit.signs x y
 
 private theorem outer_signs (x y : ℚ) : EitherSign |y| |x+y| |x| := by
   have h := signs (x+y) (-x)
@@ -376,13 +341,13 @@ theorem no_cut {L : ℕ} (hl : A 6 ≤ L) : ¬ Cut (Family.N L) := by
     | sum a b => exact mark.conflict (.sum a b)
     | mul a b => exact mark.conflict (.mul a b)
     | pow a b p _ eq => exact mark.power a b p eq
-    | der m => exact DSet.excludes (m:=m) (s:=s) low (digit wx) (abs_pos.mpr ny) out (by rw [← e,Nat.abs_cast])
+    | der m => exact DSet.excludes (m:=m) (s:=s) low (magnitude_digit wx) (abs_pos.mpr ny) out (by rw [← e,Nat.abs_cast])
     | div wa wb nb =>
-        exact no_ratio (s:=s) low (digit wx) (abs_pos.mpr ny) out (digit wa) (digit wb)
+        exact no_ratio (s:=s) low (magnitude_digit wx) (abs_pos.mpr ny) out (magnitude_digit wa) (magnitude_digit wb)
           (abs_pos.mpr nb) (by rw [← e,abs_div])
   obtain ⟨nx,ny⟩ := h.ne t
   obtain ⟨k,out⟩ := scale h t
-  have d := digit wx
+  have d := magnitude_digit wx
   have a := aim hl k
   have nu : u ≠ 0 := abs_ne_zero.mp (e.trans_ne (pow_ne_zero _ (abs_ne_zero.mpr ny)))
   have px := abs_pos.mpr nx
@@ -406,16 +371,16 @@ theorem no_cut {L : ℕ} (hl : A 6 ≤ L) : ¬ Cut (Family.N L) := by
     apply no_unary (t.pow_two k) (t.bits.trans (dvd_pow_self _ np.ne'))
       ((Der.family low).pow np) (by rwa [Nat.cast_pow]) d px py out (m:=m) _ e.symm
     first | exact .inl rfl | exact .inr rfl
-  | sum u v => exact no_sum (s:=s) a d px py out (digit u) (digit v) (by rw [← e]; exact signs _ _)
+  | sum u v => exact no_sum (s:=s) a d px py out (magnitude_digit u) (magnitude_digit v) (by rw [← e]; exact signs _ _)
   | pow u _ ha hu pow => exact no_power a d px py out ⟨ha.le,u⟩ ha (lift_power _ hu pow e)
   | @mul v w U V =>
     have nv := left_ne_zero_of_mul nu
     have nw := right_ne_zero_of_mul nu
-    exact no_pair a d px py out (s:=s) (digit U) (digit V) (abs_pos.mpr nv)
+    exact no_pair a d px py out (s:=s) (magnitude_digit U) (magnitude_digit V) (abs_pos.mpr nv)
       (abs_pos.mpr nw) (.inl (by rw [← e,abs_mul]))
   | @div v w U V nw =>
     have nv : v ≠ 0 := by rintro rfl; simp at nu
-    exact no_pair a d px py out (s:=s) (digit U) (digit V) (abs_pos.mpr nv)
+    exact no_pair a d px py out (s:=s) (magnitude_digit U) (magnitude_digit V) (abs_pos.mpr nv)
       (abs_pos.mpr nw) (.inr (by rw [← e,abs_div]))
 
 end ThreeFours.QDomain.Table
@@ -433,37 +398,23 @@ theorem Family.cycle109 (L k : ℕ) : Cycle109 ((N L : ZMod 109)^(2^k : ℕ)) :=
     decide
   | succ k ih => rw [pow_succ,pow_mul]; exact ih.sq
 
+private theorem Family.forbid_inner (h : 0 < L) (k : ℕ) :
+    NoInnerSum (N L ^ (2^k:ℕ)) := by
+  have t := (target h).pow_two k
+  have pos : 0 < N L ^ (2^k:ℕ) := by have := t.large; omega
+  have hc : Cycle109 (N L ^ (2^k:ℕ) : ℕ) := by rw [Nat.cast_pow]; exact cycle109 L k
+  intro j x u v hx hi hu hv
+  exact no_irrational_inner_sum pos t.separated.1 hc hx hi hu hv
+
 /-- Additive translates of the target intersect the two-digit set only
 at rational points. This test needs a single projection of A₂. -/
 theorem A₂.translate (sc : Schanuel) (h : 0 < L)
     (hx : Writes 1 x) (hy : A₂ y) (e : x+y = (Family.N L:ℝ)^(2^k:ℕ)) : Cut (Family.N L) := by
-  let T := Family.N L ^ (2^k:ℕ)
-  have he : x+y = T := by simpa [T] using e
-  have t := (Family.target h).pow_two k
-  have pos : 0 < T := by have := t.large; unfold T; omega
-  have rx : ∃ q : ℚ, (q:ℝ) = x := by
-    by_contra ix
-    change Irrational x at ix
-    obtain ⟨j,f⟩ := hy
-    have av : IsAlgebraic ℚ y := by
-      rw [show y = (T:ℝ)-x by linarith]
-      exact (isAlgebraic_natCast _).sub hx.one_algebraic
-    rcases f.radical_or_sum sc (av.pow _) with r|⟨a,b,u,v,g⟩
-    · exact ix (hx.one_radical.rational_sum (Radical.of_pow (by positivity) r)
-        (r:=T) (by positivity) (by simpa using he)).1
-    have hc : Cycle109 (T : ZMod 109) := by unfold T; rw [Nat.cast_pow]; exact Family.cycle109 L k
-    exact no_irrational_inner_sum pos t.separated.1 hc hx.neg ix.neg u v
-      (by rw [show (T:ℝ) + -x = y by linarith]; exact g)
-  obtain ⟨a,rfl⟩ := rx
-  obtain ⟨b,rfl⟩ : ∃ b : ℚ, (b:ℝ) = y := ⟨T-a,by push_cast; linarith⟩
-  exact ⟨a,b,hx,hy.shadow sc,.inl ⟨k,by rw [show a+b=(Family.N L:ℚ)^(2^k:ℕ)
-    by exact_mod_cast e,abs_of_nonneg (by positivity)]⟩⟩
+  exact translated_cut sc (h.trans (Family.grows L)) (Family.forbid_inner h k) hx hy e
 
 theorem A₂.shift (sc : Schanuel) (h : 0 < L) (hx : Writes 1 x) (hy : A₂ y)
     (e : |x+y| = (Family.N L:ℝ)^(2^k:ℕ)) : Cut (Family.N L) := by
-  rcases abs_choice (x+y) with f|f <;> rw [f] at e
-  · exact translate sc h hx hy e
-  rw [neg_add] at e; exact translate sc h hx.neg hy.neg e
+  exact shift_cut sc (h.trans (Family.grows L)) (Family.forbid_inner h k) hx hy e
 
 end ThreeFours
 
@@ -643,7 +594,7 @@ theorem Face.sector (hl : A 6 ≤ L) (h : Face z) : Sector (Family.N L) z := by
 
 theorem A₂.sector (hl : A 6 ≤ L) (w : A₂ x) : Sector (Family.N L) x := by
   obtain ⟨j,f⟩ := w
-  obtain ⟨b,c,p,h,a,g,e⟩ := f.sector hl
+  obtain ⟨b,c,p,h,a,g,e⟩ := Face.sector hl f
   let d := (2^j:ℕ)
   have dp : 0 < d := by unfold d; positivity
   have nd : (d:ℝ) ≠ 0 := by positivity
@@ -674,16 +625,7 @@ theorem A₂.separate (sc : Schanuel) {L k : ℕ} (hl : A 6 ≤ L)
       Cancel.to_entries ((Nat.zero_le _).trans_lt (Family.grows L)) u i v f
     exact Cancel.no_relation_from ((A_mono (by decide : 6 ≤ 6)).trans hl) (k := j) u v z s rel
   rintro (ar|e|e)
-  · rcases ar with e|e|e|⟨_,e⟩|⟨_,e⟩
-    · exact Table.no_cut hl (shift sc h hx hy e)
-    · rw [sub_eq_add_neg] at e
-      exact Table.no_cut hl (shift sc h hx hy.neg e)
-    · rw [abs_mul] at e
-      exact eliminate (dilate sc t.toTarget.separated.ne_zero hx.abs hy.abs (.inl e.symm))
-    · rw [abs_div] at e
-      exact eliminate (dilate sc t.toTarget.separated.ne_zero hx.abs hy.abs (.inr (.inl e.symm)))
-    · rw [abs_div] at e
-      exact eliminate (dilate sc t.toTarget.separated.ne_zero hx.abs hy.abs (.inr (.inr e.symm)))
+  · exact eliminate (arithmetic sc (h.trans (Family.grows L)) (Family.forbid_inner h k) hx hy ar)
   · exact Sector.excludes sc t (by positivity : 0 < 2^k) sx sy e
   exact Sector.excludes sc t (by positivity : 0 < 2^k) sy sx e
 

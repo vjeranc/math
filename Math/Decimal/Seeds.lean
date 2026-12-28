@@ -1,3 +1,4 @@
+import Math.Shared.UnaryBounds
 import Math.ThreeFours.Unary
 
 set_option autoImplicit false
@@ -20,18 +21,15 @@ variable {a b n m : ℕ}
 
 /-- Only twelve inputs can occur below 120. -/
 theorem Seed.size (w : Seed n) : n ≤ 9 ∨ n = 24 ∨ n = 44 ∨ 120 ≤ n := by
-  cases w with
-  | digit h => exact .inl h
-  | @fact i =>
-    by_cases h : 5 ≤ i
-    · exact .inr (.inr (.inr ((show 120 ≤ 5! by decide).trans (factorial_le h))))
-    interval_cases i <;> decide
-  | @der i =>
-    by_cases h : 6 ≤ i
-    · have a := (show 720 ≤ 6! by decide).trans (factorial_le h)
-      have := der_bounds (show 3 ≤ i by omega)
-      omega
-    interval_cases i <;> decide
+  by_cases hn : 120 ≤ n
+  · exact .inr (.inr (.inr hn))
+  have small : UnaryBounds.SmallOutput n := by
+    cases w with
+    | digit h => exact .inl h
+    | fact => exact UnaryBounds.small_factorial (lt_of_not_ge hn)
+    | der => exact UnaryBounds.small_derangement (lt_of_not_ge hn)
+  unfold UnaryBounds.SmallOutput at small
+  omega
 
 theorem Seed.mod8 (w : Seed n) : n ≤ 9 ∨ n = 44 ∨ n = 1854 ∨ n%8 = 0 ∨ n%8 = 1 := by
   induction w with

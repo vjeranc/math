@@ -1,342 +1,7 @@
 import Math.Shared.FiniteChecks
-import Math.ThreeFours.Family
+import Math.ThreeFours.ResidueSieve
 
 set_option autoImplicit false
-
-/-! ## Residue certificates and divisibility of ratios -/
-
-/-! Arithmetic shared by the remaining finite checks. The modulus can be
-composite. The two integers in Rep need not be relatively prime. -/
-namespace ThreeFours.QDomain.Checks
-open Nat
-variable {M : ℕ}
-
-def Rep (x : ℚ) (a : (ZMod M)) : Prop :=
-  ∃ u v : ℤ, v ≠ 0 ∧ IsUnit (v:(ZMod M)) ∧ x*(v:ℚ) = u ∧ (u:(ZMod M)) = a*(v:(ZMod M))
-
-variable {a b : (ZMod M)} {x y : ℚ}
-
-theorem Rep.nat (n : ℕ) : Rep n (n : (ZMod M)) :=
-  ⟨n,1,by decide,by simp,by simp,by simp⟩
-
-theorem Rep.fraction (m n : ℕ) (hn : n ≠ 0) (cp : n.Coprime M) (h : (m:(ZMod M)) = a*n) :
-    Rep ((m:ℚ)/n) a := by
-  refine ⟨m,n,by exact_mod_cast hn,?_,?_,?_⟩
-  · rw [Int.cast_natCast]; exact (ZMod.isUnit_iff_coprime _ _).mpr cp
-  · push_cast; exact div_mul_cancel₀ _ (by exact_mod_cast hn)
-  · push_cast; exact h
-
-theorem Rep.unique (h : Rep x a) (g : Rep x b) : a = b := by
-  obtain ⟨m,n,_,hn,e,r⟩ := h
-  obtain ⟨u,v,_,hv,f,s⟩ := g
-  have eq : m*v = u*n := by
-    have q : (m:ℚ)*v = (u:ℚ)*n := by rw [← e,← f]; ring
-    exact_mod_cast q
-  have z := congrArg (Int.cast (R := (ZMod M))) eq
-  rw [Int.cast_mul,Int.cast_mul,r,s] at z
-  exact (hn.mul hv).mul_right_cancel (by rw [← mul_assoc,z]; ring)
-
-theorem Rep.neg (h : Rep x a) : Rep (-x) (-a) := by
-  obtain ⟨m,n,v,hn,e,r⟩ := h
-  exact ⟨-m,n,v,hn,by rw [Int.cast_neg,neg_mul,e],by rw [Int.cast_neg,neg_mul,r]⟩
-
-theorem Rep.add (h : Rep x a) (g : Rep y b) : Rep (x+y) (a+b) := by
-  obtain ⟨m,n,vn,hn,e,r⟩ := h
-  obtain ⟨u,v,vv,hv,f,s⟩ := g
-  refine ⟨m*v+u*n,n*v,mul_ne_zero vn vv,by rw [Int.cast_mul]; exact hn.mul hv,?_,?_⟩
-  · push_cast; rw [← e,← f]; ring
-  · push_cast; rw [r,s]; ring
-
-theorem Rep.mul (h : Rep x a) (g : Rep y b) : Rep (x*y) (a*b) := by
-  obtain ⟨m,n,vn,hn,e,r⟩ := h
-  obtain ⟨u,v,vv,hv,f,s⟩ := g
-  refine ⟨m*u,n*v,mul_ne_zero vn vv,by rw [Int.cast_mul]; exact hn.mul hv,?_,?_⟩
-  · push_cast; rw [← e,← f]; ring
-  · push_cast; rw [r,s]; ring
-
-theorem Rep.pow (h : Rep x a) (n : ℕ) : Rep (x^n) (a^n) := by
-  induction n with
-  | zero => simpa using Rep.nat 1
-  | succ n ih => rw [pow_succ,pow_succ]; exact ih.mul h
-
-theorem Rep.reduce {q : ℕ} (h : Rep x a) (d : q ∣ M) :
-    Rep x (ZMod.castHom d (ZMod q) a) := by
-  obtain ⟨m,n,nz,u,e,r⟩ := h
-  have v := u.map (ZMod.castHom d (ZMod q))
-  have s := congrArg (ZMod.castHom d (ZMod q)) r
-  rw [map_mul,map_intCast,map_intCast] at s
-  exact ⟨m,n,nz,by simpa using v,e,by simpa using s⟩
-
-theorem Rep.project {q n : ℕ} (h : Rep x (n : (ZMod M))) (d : q ∣ M) : Rep x (n : ZMod q) := by
-  simpa using h.reduce d
-
-theorem project {m r w p d : ℕ} (hr : m ≡ r [MOD M])
-    (pd : p ∣ d) (dm : d ∣ M) (hd : 0 < d) (he : Even d)
-    (h : derMod d (r%d)%p = w%p) : numDerangements m ≡ w [MOD p] := by
-  change numDerangements m % p = w % p
-  rw [← Nat.mod_mod_of_dvd _ pd,der_period d m hd he,show m%d = r%d from hr.of_dvd dm,h]
-
-theorem natural {ns : List ℕ} (fact : M ∣ (265:ℕ).factorial)
-    (seeds : ∀ i ∈ [0,1,2,3,4,6,9,24,(6:ℕ).factorial,(9:ℕ).factorial,(24:ℕ).factorial], i%M ∈ ns)
-    (closed : ∀ r ∈ ns, ∀ n : ℕ, n ≡ r [MOD M] → ∃ t ∈ ns, numDerangements n ≡ t [MOD M])
-    {n : ℕ} (w : Writes 1 n) : ∃ t ∈ ns, n ≡ t [MOD M] := by
-  have seed (a : ℕ) (h : a ∈ [0,1,2,3,4,6,9,24,(6:ℕ).factorial,(9:ℕ).factorial,(24:ℕ).factorial]) :
-      ∃ t ∈ ns, a ≡ t [MOD M] := ⟨_,seeds _ h,(Nat.mod_mod _ _).symm⟩
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    by_cases hn : 265 ≤ n
-    · obtain ⟨m,wm,p⟩ := w.origin hn
-      have hm := p.input hn
-      have lt := (p.bounds hm).2.2
-      rcases p with rfl|rfl
-      · by_cases hi : 265 ≤ m
-        · obtain ⟨t,mt,ht⟩ := seed 0 (by decide)
-          exact ⟨t,mt,(Nat.modEq_zero_iff_dvd.mpr
-            (dvd_trans fact (Nat.factorial_dvd_factorial hi))).trans ht⟩
-        have := wm.oneShape.natural.size
-        obtain rfl|rfl|rfl : m = 6 ∨ m = 9 ∨ m = 24 := by omega
-        all_goals exact seed _ (by decide)
-      · obtain ⟨r,rr,hr⟩ := ih _ lt wm
-        exact closed r rr m hr
-    have := w.oneShape.natural.size
-    obtain rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl :
-        n=0 ∨ n=1 ∨ n=2 ∨ n=3 ∨ n=4 ∨ n=6 ∨ n=9 ∨ n=24 := by omega
-    all_goals exact seed _ (by decide)
-
-theorem target {ts : List ℕ} {u L : ℕ} (start : Family.N L ≡ u [MOD M])
-    (mem : u ∈ ts) (orbit : ∀ x ∈ ts, x^2%M ∈ ts) (k : ℕ) :
-    ∃ r ∈ ts, (Family.N L)^(2^k : ℕ) ≡ r [MOD M] := by
-  induction k with
-  | zero => exact ⟨u,mem,by rw [pow_zero,pow_one]; exact start⟩
-  | succ k ih =>
-    obtain ⟨r,rr,hr⟩ := ih
-    rw [pow_succ,pow_mul]
-    exact ⟨_,orbit _ rr,(hr.pow 2).trans (Nat.mod_mod _ _).symm⟩
-
-end ThreeFours.QDomain.Checks
-
-/-! A finite projection of the two independent squaring orbits. -/
-namespace ThreeFours.QDomain.Depth
-open Nat Checks
-
-/-- CRT interpolation proposes the small orbits. No correctness property of
-this code is assumed. The kernel checks the initial states and closure. -/
-def crt (ps : List ℕ) (f : ℕ → ℕ) : ℕ :=
-  (ps.map fun q =>
-    let u := ps.prod / q
-    u * (((List.range q).find? fun i => u*i%q == 1).getD 0) * f q).sum % ps.prod
-
-def period (q : ℕ) : ℕ := if q%2=0 then q else 2*q
-def advance (q r : ℕ) : ℕ := derMod (period q) (r % period q) % q
-def seeds := [0,1,2,3,4,6,9,24,(6:ℕ).factorial,(9:ℕ).factorial,(24:ℕ).factorial]
-
-def close (f : ℕ → ℕ) (fuel : ℕ) (init : List ℕ) : List ℕ :=
-  init.foldl (fun seen a => Id.run do
-    let mut rs := seen
-    let mut x := a
-    for _ in [:fuel] do
-      if x ∈ rs then break
-      rs := x :: rs
-      x := f x
-    return rs) []
-
-def edges (ps : List ℕ) : List (ℕ × ℕ) :=
-  let step := fun r => crt ps fun q => advance q r
-  let ns := close step 500 (seeds.map (· % ps.prod))
-  (ns.mergeSort (· ≤ ·)).map fun r => (r,step r)
-
-def targets (ps : List ℕ) : List ℕ :=
-  let init := crt ps (fun q => if q%2=0 then 0 else Family.residue q)
-  (close (fun x => x*x%ps.prod) 24 [init]).reverse
-
-def frac (ps : List ℕ) (a b : ℕ) : ℕ :=
-  crt ps fun q => a * (((List.range q).find? fun i => i*b%q == 1).getD 0)
-
-structure Chart where
-  parts : List ℕ
-  states : List (ℕ × ℕ)
-  ts : List ℕ
-  f : ℕ
-  g : ℕ
-  h : ℕ
-
-namespace Chart
-variable (c : Chart)
-def M := c.parts.prod
-def ns := c.states.map Prod.fst
-def mag := c.f :: c.g :: c.h :: c.ns
-
-def Closed : Prop :=
-  c.parts.Pairwise Coprime ∧ c.M ∣ (265:ℕ).factorial ∧
-  (∀ q ∈ c.parts, 0 < period q ∧ Even (period q) ∧ q ∣ period q ∧ period q ∣ c.M) ∧
-  (∀ n ∈ seeds, n%c.M ∈ c.ns) ∧
-  (∀ t ∈ c.states, t.2 ∈ c.ns ∧ ∀ q ∈ c.parts, advance q t.1 = t.2%q) ∧
-  Coprime 5 c.M ∧ Coprime 9 c.M ∧ Coprime 3 c.M ∧
-  (2:ZMod c.M) = c.f*5 ∧ (4:ZMod c.M) = c.g*9 ∧ (2:ZMod c.M) = c.h*3
-
-instance : Decidable c.Closed := by unfold Closed; infer_instance
-
-def Good : Prop := c.Closed ∧
-  c.ts.headD 0 ∈ c.ts ∧
-  (∀ q ∈ c.parts, (q ∣ 512 ∧ c.ts.headD 0 % q = 0) ∨
-     (q ∈ Family.tests ∧ Family.residue q = c.ts.headD 0 % q)) ∧
-  (∀ t ∈ c.ts, t^2%c.M ∈ c.ts)
-
-instance : Decidable c.Good := by unfold Good; infer_instance
-
-variable {c}
-theorem Closed.digit (ok : c.Closed) {x : ℚ} (w : Atom x) :
-    ∃ r ∈ c.mag, Rep |x| (r:ZMod c.M) := by
-  obtain ⟨co,f,pr,init,step,cp,cn,ct,u,v,t⟩ := ok
-  rcases magnitude w with ⟨n,g,e⟩|e|e|e
-  · have cl : ∀ a ∈ c.ns, ∀ b : ℕ, b ≡ a [MOD c.M] →
-        ∃ i ∈ c.ns, numDerangements b ≡ i [MOD c.M] := by
-      intro a ha b hb
-      obtain ⟨z,hz,rfl⟩ := List.mem_map.mp ha
-      obtain ⟨hz',eq⟩ := step z hz
-      refine ⟨z.2,hz',(modEq_list_prod_iff co).mpr fun i => ?_⟩
-      have l := c.parts.get_mem i
-      obtain ⟨pos,ev,d,d'⟩ := pr _ l
-      exact Checks.project hb d d' pos ev (eq _ l)
-    obtain ⟨a,ma,ha⟩ := Checks.natural f init cl g
-    refine ⟨a,List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ ma)),?_⟩
-    rw [e,← (ZMod.natCast_eq_natCast_iff n a c.M).mpr ha]
-    exact Rep.nat _
-  · rw [e]; exact ⟨c.f,by simp [mag],Rep.fraction 2 5 (by decide) cp (by simpa using u)⟩
-  · rw [e]; exact ⟨c.g,by simp [mag],Rep.fraction 4 9 (by decide) cn (by simpa using v)⟩
-  · rw [e]; exact ⟨c.h,by simp [mag],Rep.fraction 2 3 (by decide) ct (by simpa using t)⟩
-
-theorem Good.hit (ok : c.Good) {L : ℕ} (hl : 9 ≤ L) (k : ℕ) :
-    ∃ t ∈ c.ts, Rep ((Family.N L:ℚ)^(2^k:ℕ)) (t:ZMod c.M) := by
-  obtain ⟨cl,mem,start,loop⟩ := ok
-  have co := cl.1
-  have st : Family.N L ≡ c.ts.headD 0 [MOD c.M] := by
-    refine (modEq_list_prod_iff co).mpr fun i => ?_
-    rcases start _ (c.parts.get_mem i) with ⟨d,a⟩|⟨d,a⟩
-    · exact (Nat.modEq_zero_iff_dvd.mpr (dvd_trans d (family_test hl).bits)).trans a.symm
-    exact (Family.at_test L d).1.trans a
-  obtain ⟨t,mt,e⟩ := Checks.target st mem loop k
-  refine ⟨t,mt,?_⟩
-  rw [← (ZMod.natCast_eq_natCast_iff _ _ c.M).mpr e]
-  push_cast
-  exact (Rep.nat _).pow _
-
-end Chart
-end ThreeFours.QDomain.Depth
-
-namespace ThreeFours.QDomain.Depth
-open Checks
-
-/-- Squaring is cheaper to evaluate in the finite ring than an unreduced power. -/
-def sqIter {R : Type*} [Monoid R] (x : R) : ℕ → R
-  | 0 => x
-  | n+1 => let y := sqIter x n; y * y
-
-theorem sqIter_eq {R : Type*} [Monoid R] (x : R) (n : ℕ) :
-    sqIter x n = x^(2^n : ℕ) := by
-  induction n with
-  | zero => simp [sqIter]
-  | succ n ih => rw [sqIter,ih,pow_succ (2 : ℕ),pow_mul,sq]
-
-/-- Every inner orbit from a point on the translated outer orbit is tested
-for its transient and one period. The two indices are independent. -/
-def Fibre {M : ℕ} (test : ZMod M → Prop) (x : ZMod M) : Prop :=
-  sqIter x 15 = sqIter x 3 ∧ ∀ i : Fin 15, test (sqIter x i.val)
-
-instance {M : ℕ} (test : ZMod M → Prop) [DecidablePred test] (x : ZMod M) :
-    Decidable (Fibre test x) := by unfold Fibre; infer_instance
-
-theorem Fibre.all {M : ℕ} {test : ZMod M → Prop} {x : ZMod M}
-    (h : Fibre test x) (s : ℕ) : test (x^(2^s : ℕ)) := by
-  induction s using Nat.strong_induction_on with
-  | h s ih =>
-    by_cases hs : s < 15
-    · rw [← sqIter_eq]; exact h.2 ⟨s,hs⟩
-    obtain ⟨j,rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_gt hs)
-    have e := h.1
-    rw [sqIter_eq,sqIter_eq] at e
-    rw [pow_add,pow_mul,e,← pow_mul,← pow_add]
-    exact ih _ (by omega)
-
-/-- A translated target has one of the tested residues, up to sign. -/
-theorem translated {c : Chart} (ok : c.Good) {test : ZMod c.M → Prop}
-    (cover : ∀ t ∈ c.ts, ∀ z ∈ c.mag, test ((t:ZMod c.M)+z) ∧ test ((t:ZMod c.M)-z))
-    {L : ℕ} (hl : 9 ≤ L) (k : ℕ) {Z B : ℚ} (hz : Atom Z)
-    (cut : |B| = |(Family.N L:ℚ)^(2^k:ℕ) + Z|) :
-    ∃ b, test b ∧ (Rep B b ∨ Rep B (-b)) := by
-  obtain ⟨t,mt,ht⟩ := ok.hit hl k
-  obtain ⟨z,mz,hz'⟩ := ok.1.digit hz
-  obtain ⟨a,ha,e⟩ : ∃ a : ZMod c.M, Rep ((Family.N L:ℚ)^(2^k:ℕ) + Z) a ∧ test a := by
-    rcases abs_choice Z with u|u
-    · rw [u] at hz'
-      exact ⟨_,ht.add hz',(cover _ mt _ mz).1⟩
-    · rw [u] at hz'
-      have v := hz'.neg
-      rw [neg_neg] at v
-      exact ⟨_,ht.add v,by rw [← sub_eq_add_neg]; exact (cover _ mt _ mz).2⟩
-  rcases abs_eq_abs.mp cut with rfl|rfl
-  · exact ⟨_,e,.inl ha⟩
-  exact ⟨_,e,.inr ha.neg⟩
-
-theorem rectangle {c : Chart} (ok : c.Good) {test : ZMod c.M → Prop}
-    (flip : ∀ a, test a → test (-a))
-    (cover : ∀ t ∈ c.ts, ∀ z ∈ c.mag,
-      Fibre test ((t:ZMod c.M)+z) ∧ Fibre test ((t:ZMod c.M)-z))
-    {L : ℕ} (hl : 9 ≤ L) (k s : ℕ) {Z B : ℚ} (hz : Atom Z)
-    (cut : |B| = |(Family.N L:ℚ)^(2^k:ℕ) + Z|) :
-    ∃ b, Rep B b ∧ test (b^(2^s:ℕ)) := by
-  obtain ⟨a,e,ha|ha⟩ := translated ok (test:=Fibre test) cover hl k hz cut
-  · exact ⟨a,ha,e.all s⟩
-  refine ⟨-a,ha,?_⟩
-  rcases Nat.even_or_odd (2^s) with f|f
-  · rw [f.neg_pow]; exact e.all _
-  rw [f.neg_pow]; exact flip _ (e.all _)
-
-end ThreeFours.QDomain.Depth
-
-namespace ThreeFours.QDomain.Depth
-
-/-- Propose a separator for two finite sets using three bit lookups.
-Each key gives one linear equation over the two-element field. Peel off
-equations with a variable used just once, then solve in reverse order.
-The kernel independently checks every needed output of the separator. -/
-def separate (a b c : ℕ) (yes no : List ℕ) : ℕ × ℕ × ℕ := Id.run do
-  let keys := Std.HashSet.ofList ((yes.map (2*·+1)) ++ (no.map (2*·)))
-  let vertices := fun x => [x%a,a+x%b,a+b+x%c]
-  let mut graph := Array.replicate (a+b+c) ((0,0) : ℕ × ℕ)
-  for key in keys do
-    for i in vertices (key/2) do
-      graph := graph.modify i fun (deg,sum) => (deg+1,sum+key)
-  let mut stack := []
-  for i in [:a+b+c] do
-    if graph[i]!.1 = 1 then stack := i :: stack
-  let mut order := []
-  for _ in [:a+b+c] do
-    let i :: rest := stack | break
-    stack := rest
-    let (deg,key) := graph[i]!
-    if deg ≠ 1 then continue
-    order := (i,key) :: order
-    for j in vertices (key/2) do
-      graph := graph.modify j fun (d,s) => (d-1,s-key)
-      if graph[j]!.1 = 1 then stack := j :: stack
-  let mut bits := Array.replicate (a+b+c) false
-  for (i,key) in order do
-    let mut bit := key%2 == 1
-    for j in vertices (key/2) do bit := bit ^^ bits[j]!
-    bits := bits.set! i bit
-  let pack := fun i n => (List.range n).foldl (fun x j =>
-    if bits[i+j]! then x ||| (1 <<< j) else x) (0:ℕ)
-  return (pack 0 a,pack a b,pack (a+b) c)
-
-def key (m x : ℕ) := min (x%m) ((m-x%m)%m)
-
-def points (c : Chart) : List ℕ :=
-  c.ts.flatMap fun t => c.mag.flatMap fun z =>
-    [t+z,t+c.M-z].flatMap fun b => (List.range 15).map fun i =>
-      key c.M (sqIter (b:ZMod c.M) i).val
-
-end ThreeFours.QDomain.Depth
 
 /-! ## Residues for the additive cases -/
 
@@ -352,14 +17,6 @@ theorem ok : atlas.Good := by decide +kernel
 abbrev M := atlas.M
 abbrev mag := atlas.mag
 
-def exps : List Nat := [
-  0, 1, 2, 3, 4, 6, 9, 24, 216, 265, 504, 505, 576, 720, 721, 1009, 1441, 1489, 1729, 1800,
-  1945, 2016, 2304, 2456]
-
-def reps : List Nat := [
-  0, 1, 2, 3, 4, 2520, 2521, 2522, 2523, 2524, 2526, 2529, 2544, 2736, 2785, 3024, 3025, 3096,
-  3240, 3241, 3529, 3961, 4009, 4249, 4320, 4465, 4536, 4824, 4976]
-
 def inverses : List Nat := eval% (mag.filter (fun y => y.gcd M == 1)).map fun y =>
   Depth.frac ps 1 y
 
@@ -367,14 +24,13 @@ def bases := mag ++ inverses
 def bits : ℕ × ℕ × ℕ := eval% Depth.separate 23743 21121 22501 (Depth.points atlas)
   (((mag.flatMap fun a => mag.flatMap fun b => [a+b, a+M-b, a*b]) ++
     ((List.range 62).map Nat.factorial) ++
-    [44,811598973790,81159897379,901776637544,901776637540] ++
+    twoDigitResidues ps ++
     (bases.flatMap fun x => reps.map fun n => ((x : ZMod M)^n).val)).map (Depth.key M))
 
 def tag (x : ℕ) : Bool :=
   bits.1.testBit (x%23743) ^^ bits.2.1.testBit (x%21121) ^^ bits.2.2.testBit (x%22501)
 
-def smallMask (p : ℕ) : ℕ :=
-  (bases.flatMap fun a => [a^2,a^4]).foldl (fun m x => m ||| (1 <<< (Depth.key M x % p))) 0
+def smallMask (p : ℕ) : ℕ := numeratorMask M bases p
 
 def smallTag (n : ℕ) : Bool :=
   (eval% smallMask 8137).testBit (n%8137) && (eval% smallMask 8191).testBit (n%8191) &&
@@ -385,14 +41,10 @@ abbrev R := ZMod M
 
 def small (x : R) : Bool := smallTag (min x.val (-x).val)
 
-def side (x : R) : Bool :=
-  tag (min x.val (-x).val) && !small (x^3) && !small (x^5) && !small (x^9)
+def side (x : R) : Bool := rootFilter tag small x
 
-@[simp] theorem side_neg (x : R) : side (-x) = side x := by
-  have f (m : ℕ) (hm : Odd m) : small ((-x)^m) = small (x^m) := by
-    rw [hm.neg_pow]; simp only [small,neg_neg,min_comm]
-  rw [side,neg_neg,min_comm (-x).val,f 3 (by decide),f 5 (by decide),f 9 (by decide)]
-  rfl
+@[simp] theorem side_neg (x : R) : side (-x) = side x :=
+  rootFilter_neg tag smallTag x
 
 set_option maxRecDepth 8192
 set_option maxHeartbeats 60000000
@@ -418,26 +70,16 @@ theorem left : ∀ t ∈ atlas.ts, ∀ z ∈ atlas.mag,
 variable {x y : ℚ}
 theorem unsigned (w : Atom x) : ∃ t ∈ mag, Rep |x| (t:R) := ok.1.digit w
 
-theorem digit (w : Atom x) : ∃ t ∈ mag, Rep x (t:R) ∨ Rep x (- (t:R)) := by
-  obtain ⟨t,tm,h⟩ := unsigned w
-  refine ⟨t,tm,?_⟩
-  rcases abs_choice x with e|e
-  · exact Or.inl (e ▸ h)
-  · right; simpa only [e,neg_neg] using h.neg
+theorem digit (w : Atom x) : ∃ t ∈ mag, Rep x (t:R) ∨ Rep x (- (t:R)) :=
+  ok.1.signed w
 
-def Mark (x : ℚ) (c : Bool) : Prop := ∃ a : R, Rep x a ∧ side a = c
+def Mark (x : ℚ) (c : Bool) : Prop := Marked side x c
 
-theorem Mark.conflict (h : Mark x true) (g : Mark x false) : False := by
-  obtain ⟨_,u,c⟩ := h
-  obtain ⟨_,v,d⟩ := g
-  rw [u.unique v,d] at c
-  contradiction
+theorem Mark.conflict (h : Mark x true) (g : Mark x false) : False :=
+  Marked.conflict h g
 
-theorem Mark.of_abs {c : Bool} (h : Mark x c) (e : |y| = |x|) : Mark y c := by
-  rcases abs_eq_abs.mp e with rfl|rfl
-  · exact h
-  obtain ⟨a,u,v⟩ := h
-  exact ⟨-a,u.neg,by rw [side_neg,v]⟩
+theorem Mark.of_abs {c : Bool} (h : Mark x c) (e : |y| = |x|) : Mark y c :=
+  Marked.of_abs side_neg h e
 
 theorem Mark.outer {L s : ℕ} {u : ℚ} (hl : 9 ≤ L) (w : Atom x)
     (g : Outer (Family.N L) (x+y)) (e : |u| = |y|^(2^s : ℕ)) : Mark u true := by
@@ -452,74 +94,12 @@ theorem Mark.outer {L s : ℕ} {u : ℚ} (hl : 9 ≤ L) (w : Atom x)
     (by intro a; unfold Pass; rw [side_neg]; exact id) left hl k s wz hz
   exact Mark.of_abs (x := y^(2^s:ℕ)) ⟨_,hb.pow _,hp⟩ (by rw [e,abs_pow])
 
-end ThreeFours.QDomain.Sieve
-
-/-! Any nonnegative one-4 exponent can be replaced by one of 29
-representatives on the allowed bases and their modular inverses.
-The five small exponents are kept separately because of nonunits. -/
-namespace ThreeFours.QDomain.Sieve
-
-set_option maxRecDepth 8192
-set_option maxHeartbeats 6000000
-
-private theorem closedIndex : ∀ t ∈ exps, derMod 2520 t ∈ exps := by decide +kernel
-
-theorem exp_residue {n : ℕ} (w : Writes 1 n) : n%2520 ∈ exps := by
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    by_cases hn : 265 ≤ n
-    · obtain ⟨m,wm,p⟩ := w.origin hn
-      have hm := p.input hn
-      have lt := (p.bounds hm).2.2
-      rcases p with rfl|rfl
-      · by_cases hi : 9 ≤ m
-        · have d : 2520 ∣ m.factorial :=
-            dvd_trans (show 2520 ∣ Nat.factorial 9 by decide) (Nat.factorial_dvd_factorial hi)
-          rw [Nat.mod_eq_zero_of_dvd d]
-          decide
-        have := wm.oneShape.natural.size
-        obtain rfl : m = 6 := by omega
-        decide
-      · rw [der_period 2520 m (by decide) (by decide)]
-        exact closedIndex _ (ih _ lt wm)
-    have := w.oneShape.natural.size
-    obtain rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl :
-        n=0 ∨ n=1 ∨ n=2 ∨ n=3 ∨ n=4 ∨ n=6 ∨ n=9 ∨ n=24 := by omega
-    all_goals decide
-
-private theorem period : ∀ a ∈ bases, a^2525%M = a^5%M := by decide +kernel
+private theorem period : ∀ a ∈ bases, a^(2520+5)%M = a^5%M := by decide +kernel
 
 theorem reduce_index {a n : ℕ} (ha : a ∈ bases) (w : Writes 1 n) :
-    ∃ k ∈ reps, (a : ZMod M)^n = (a : ZMod M)^k := by
-  by_cases hn : n < 5
-  · exact ⟨n,by interval_cases n <;> decide,rfl⟩
-  have p : (a : ZMod M)^2525 = (a : ZMod M)^5 := by
-    rw [← Nat.cast_pow,← Nat.cast_pow]
-    exact (ZMod.natCast_eq_natCast_iff _ _ M).mpr (period a ha)
-  have loop (m : ℕ) (hm : 5 ≤ m) (t : ℕ) :
-      (a : ZMod M)^(m + 2520*t) = (a : ZMod M)^m := by
-    induction t with
-    | zero => simp
-    | succ i ih =>
-      rw [show m + 2520*(i+1) = m + 2520*i - 5 + 2525 by omega, pow_add, p,
-        ← pow_add,Nat.sub_add_cancel (by omega)]
-      exact ih
-  have mem : ∀ b ∈ exps, 2520+b ∈ reps := by decide +kernel
-  refine ⟨2520+n%2520,mem _ (exp_residue w),?_⟩
-  have h := loop n (by omega) 1
-  have r := loop (2520+n%2520) (by omega) (n/2520)
-  rw [show 2520+n%2520+2520*(n/2520) = n+2520*1 by omega,h] at r
-  exact r
+    ∃ k ∈ reps, (a : ZMod M)^n = (a : ZMod M)^k :=
+  QDomain.Sieve.reduce_period (period a ha) w
 
-end ThreeFours.QDomain.Sieve
-
-/-! A rational power formed with two 4s cannot complete the final
-sum. Negative exponents require a modular inverse only after its
-existence has been deduced from the rational equality. -/
-namespace ThreeFours.QDomain.Sieve
-open Checks
-
-set_option maxRecDepth 8192
 set_option maxHeartbeats 8000000
 
 private theorem table : ∀ a ∈ bases, ∀ n ∈ reps, side ((↑(a^n:ℕ)):R) = false := by
@@ -528,55 +108,12 @@ private theorem table : ∀ a ∈ bases, ∀ n ∈ reps, side ((↑(a^n:ℕ)):R)
 private theorem fractions : ∀ a ∈ bases, small ((a:R)^2) = true ∧ small ((a:R)^4) = true := by
   decide +kernel
 
-theorem index_shape {v : ℚ} (w : Atom v) :
-    (v.den = 1 ∧ Writes 1 v.num.natAbs) ∨
-    ((v.den = 3 ∨ v.den = 5 ∨ v.den = 9) ∧ (v.num.natAbs = 2 ∨ v.num.natAbs = 4)) := by
-  have g : |v|.den = v.den ∧ |v|.num.natAbs = v.num.natAbs := by
-    rcases abs_choice v with h|h <;> simp [h]
-  rw [← g.1,← g.2]
-  rcases magnitude w with ⟨n,h,e⟩|e|e|e
-  · rw [e]; left; simpa
-  all_goals rw [e]; right; decide +kernel
-
-private theorem reduce_power {x u v : ℚ} {r : R} (h : Rep u r) (wx : Atom x)
-    (hx : 0 < x) (eq : u^v.den = x^v.num) :
-    ∃ a ∈ bases, r^v.den = (a:R)^v.num.natAbs := by
-  obtain ⟨a,ma,ha⟩ := unsigned wx
-  rw [abs_of_pos hx] at ha
-  have hv := h.pow v.den
-  rw [eq] at hv
-  cases e : v.num with
-  | ofNat n =>
-    rw [e,Int.ofNat_eq_natCast,zpow_natCast] at hv
-    exact ⟨a,List.mem_append_left _ ma,hv.unique (ha.pow n)⟩
-  | negSucc n =>
-    rw [e,zpow_negSucc] at hv
-    have q := (ha.pow (n+1)).mul hv
-    rw [mul_inv_cancel₀ (by positivity)] at q
-    have one : (a:R)^(n+1) * r^v.den = 1 := q.unique (by simpa using Rep.nat (M:=M) 1)
-    have unit : IsUnit ((a:R)^(n+1)) :=
-      isUnit_of_mul_isUnit_left (y := r^v.den) (by rw [one]; exact isUnit_one)
-    have ua := (isUnit_pow_iff (by omega : n+1 ≠ 0)).mp unit
-    obtain ⟨d,md,hd⟩ := units a ma ((ZMod.isUnit_iff_coprime _ _).mp ua)
-    refine ⟨d,List.mem_append_right _ md,unit.mul_left_cancel ?_⟩
-    change (a:R)^(n+1)*r^v.den = (a:R)^(n+1)*(d:R)^(n+1)
-    rw [one,← mul_pow,hd,one_pow]
-
 theorem Mark.power {x v u : ℚ} (h : Mark u true) (wx : Atom x) (wv : Atom v)
     (hx : 0 < x) (eq : u^v.den = x^v.num) : False := by
   obtain ⟨r,hr,tr⟩ := h
-  obtain ⟨a,ma,p⟩ := reduce_power hr wx hx eq
-  rcases index_shape wv with ⟨d,w⟩|⟨d,b⟩
-  · obtain ⟨k,mk,z⟩ := reduce_index ma w
-    have v := table _ ma _ mk
-    rw [Nat.cast_pow,← z,← p,d,pow_one,tr] at v
-    contradiction
-  · have u : small (r^v.den) = true := by
-      rw [p]
-      rcases b with b|b
-      · rw [b]; exact (fractions _ ma).1
-      · rw [b]; exact (fractions _ ma).2
-    rcases d with d|d|d <;> rw [d] at u <;> simp [side,u] at tr
+  exact ok.1.exclude_power (evaluate := fun a n => (a:R)^n) (label := side) (bit := false)
+    units reduce_index (cast_power_table table) fractions
+    hr (by simp [tr]) (rootFilter_pass tr).2 wx wv hx eq
 
 end ThreeFours.QDomain.Sieve
 
@@ -1027,40 +564,17 @@ namespace Sieve
 open Checks
 variable {x y u : ℚ}
 
-theorem Mark.sum (wx : Atom x) (wy : Atom y) : Mark (x+y) false := by
-  obtain ⟨a,ma,ha⟩ := digit wx
-  obtain ⟨b,mb,hb⟩ := digit wy
-  obtain ⟨p,q,_⟩ := right _ ma _ mb
-  rw [sub_eq_add_neg] at q
-  rcases ha with ha|ha <;> rcases hb with hb|hb <;> refine ⟨_,ha.add hb,?_⟩
-  · exact p
-  · exact q
-  · rw [show -(a:R)+b = -((a:R)+ -b) by ring,side_neg,q]
-  · rw [← neg_add,side_neg,p]
+theorem Mark.sum (wx : Atom x) (wy : Atom y) : Mark (x+y) false :=
+  ok.1.sum side_neg right wx wy
 
-theorem Mark.mul (wx : Atom x) (wy : Atom y) : Mark (x*y) false := by
-  obtain ⟨a,ma,ha⟩ := digit wx
-  obtain ⟨b,mb,hb⟩ := digit wy
-  have p := (right _ ma _ mb).2.2
-  rcases ha with ha|ha <;> rcases hb with hb|hb <;>
-    exact ⟨_,ha.mul hb,by simp only [neg_mul,mul_neg,side_neg,p]⟩
+theorem Mark.mul (wx : Atom x) (wy : Atom y) : Mark (x*y) false :=
+  ok.1.mul side_neg right wx wy
 
-theorem Mark.fact (m : ℕ) : Mark m.factorial false := by
-  refine ⟨_,Rep.nat _,?_⟩
-  by_cases hm : m < 62
-  · exact fact_right ⟨m,hm⟩
-  have d : M ∣ m.factorial := dvd_trans (show M ∣ Nat.factorial 61 by decide)
-    (Nat.factorial_dvd_factorial (by omega))
-  rw [(ZMod.natCast_eq_natCast_iff _ _ M).mpr (Nat.modEq_zero_iff_dvd.mpr d)]
-  decide +kernel
+theorem Mark.fact (m : ℕ) : Mark m.factorial false :=
+  Marked.factorial (by decide : M ∣ Nat.factorial 61) fact_right m
 
-theorem Mark.lit (h : Literal 2 u) : Mark u false := by
-  rcases lit_two h with rfl|rfl|rfl|rfl|rfl
-  · exact ⟨_,by simpa using Rep.nat (M:=M) 44,by decide +kernel⟩
-  · exact ⟨(811598973790:ℕ),Rep.fraction 22 5 (by decide) (by decide) (by decide),by decide⟩
-  · exact ⟨(81159897379:ℕ),Rep.fraction 11 25 (by decide) (by decide) (by decide),by decide⟩
-  · exact ⟨(901776637544:ℕ),Rep.fraction 40 9 (by decide) (by decide) (by decide),by decide⟩
-  · exact ⟨(901776637540:ℕ),Rep.fraction 4 9 (by decide) (by decide) (by decide),by decide⟩
+theorem Mark.lit (h : Literal 2 u) : Mark u false :=
+  Marked.literal ps (by decide +kernel) h
 
 end Sieve
 end ThreeFours.QDomain
