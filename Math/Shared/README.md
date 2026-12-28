@@ -14,7 +14,7 @@ Import [`Math.Shared`](../Shared.lean) for the full library, or import a module 
 | [Derangements](Derangements.lean) | Congruences, periods and bounds for subfactorials | Both expression grammars |
 | [FactorialRatio](FactorialRatio.lean) | A factorial ratio greater than one and coprime to three has at most two consecutive factors. | The infinite family and 91 |
 | [Projection](Projection.lean) | Eliminating a common scale from two valuations and a logarithm | The three-fours growth estimates |
-| [CollatzStaircase](CollatzStaircase.lean) | One certificate for integer paths with either sign | [Relaxed Collatz and inverse rules](../Collatz/README.md) |
+| [CollatzStaircase](CollatzStaircase.lean) | [Constructing the table](CollatzStaircase/README.md) for integer paths with either sign | [Relaxed Collatz and inverse rules](../Collatz/README.md) |
 
 ## Which cost model applies?
 

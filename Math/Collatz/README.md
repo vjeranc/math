@@ -18,6 +18,8 @@ Import [`Math.Collatz`](../Collatz.lean) for the reusable [relaxed relation](Rel
 
 ## One certificate for both signs
 
+[How Lean builds the table](../Shared/CollatzStaircase/README.md) walks through one discarded state and one retained state. Lean computes the 5,408 masks once and caches them in the compiled module. The [kernel checks](../Shared/CollatzStaircase/Checks.lean) verify the resulting table independently.
+
 [`Math.Shared.CollatzStaircase`](../Shared/CollatzStaircase.lean) uses integer paths allowing 3x − 1 at every input and halving at even inputs. Positive paths give the inverse relation. Negating the values on a negative path changes the sign in the triple step and preserves halving.
 
 ```math

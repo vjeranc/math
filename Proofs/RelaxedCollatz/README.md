@@ -16,4 +16,4 @@ import Proofs.RelaxedCollatz.Proof
 
 `via_interval` gives a second proof using a single box of the same certificate. For a ≥ 250, `near_double` reaches every b between 1.99a and 2.01a that is congruent to 1 modulo 3. An initial run of triple steps and a final run of halvings bring the general problem into this interval.
 
-Run `lake build Proofs.RelaxedCollatz.Proof` to check `Proofs.RelaxedCollatz.proof`. The [common certificate](../../Math/Collatz/README.md) adapts [@vjeranc’s proof for A125731](https://github.com/lefttosolve2/open-math-agents/pull/368327). See the upstream [license](../../Math/Collatz/LICENSE) and [notice](../../Math/Collatz/NOTICE).
+Run `lake build Proofs.RelaxedCollatz.Proof` to check `Proofs.RelaxedCollatz.proof`. The [table construction](../../Math/Shared/CollatzStaircase/README.md) shows how the proof selects a set of states closed under descent. The [common certificate](../../Math/Collatz/README.md) adapts [@vjeranc’s proof for A125731](https://github.com/lefttosolve2/open-math-agents/pull/368327). See the upstream [license](../../Math/Collatz/LICENSE) and [notice](../../Math/Collatz/NOTICE).

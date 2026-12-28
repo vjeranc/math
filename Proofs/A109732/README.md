@@ -12,7 +12,7 @@ import Proofs.A109732.Proof
 #check InverseCollatz.all_odd
 ```
 
-Write m = 2n − 1. In these coordinates the reversed moves on n are halving when even and applying 3n − 1 at every input. The positive half of the [signed staircase](../../Math/Shared/CollatzStaircase.lean) reduces any positive n to 1. [`generate`](../../Math/Collatz/Inverse.lean) reads that reduction backwards.
+Write m = 2n − 1. In these coordinates the reversed moves on n are halving when even and applying 3n − 1 at every input. The positive half of the [signed staircase](../../Math/Shared/CollatzStaircase.lean) reduces any positive n to 1 using the same [table](../../Math/Shared/CollatzStaircase/README.md) as relaxed Collatz. [`generate`](../../Math/Collatz/Inverse.lean) reads that reduction backwards.
 
 Lean proves membership in the closure. To pass to the enumeration, observe that an eligible value stays eligible and can wait only for the finitely many smaller values. Induction over a generation path then gives eventual appearance.
 
