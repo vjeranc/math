@@ -13,6 +13,7 @@ theorem label_neg (x : V) : label (-x) = label x := by rw [label,neg_neg,min_com
 
 theorem right : ∀ a ∈ mag, ∀ b ∈ mag,
     label ((a:R)+b) = false ∧ label ((a:R)-b) = false ∧ label ((a:R)*b) = false := by
+  apply unordered_pairs label_neg
   iterate 3 all_goals apply List.forall_mem_of_halves
   all_goals decide +kernel
 

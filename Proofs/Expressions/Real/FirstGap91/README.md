@@ -8,7 +8,7 @@ In the [real four puzzle](../ThreeFoursGaps/README.md#rules), a positive integer
 E_3\cap\{1,\ldots,100\}=\{1,\ldots,90\}\cup\{92,\ldots,100\}.
 ```
 
-The two directions have separate dependencies. [Coverage](Coverage.lean) provides the 99 witnesses in a [rational grammar](../../../../Math/ThreeFours/Rational.lean) that embeds into the real one. To exclude 91, [Proof](Proof.lean) invokes the [unrestricted lower bound](../MinimumFor91/README.md).
+The two directions have separate dependencies. [Coverage](Coverage.lean) combines six [batches of witnesses](../../../../Math/FourCountBounds/BatchUpper.lean). Multiplication by a one-four expression for 1 brings shorter expressions to exactly three fours. The kernel checks that the batches cover the required range. See the [99 examples](Witnesses.md) for individual expressions. To exclude 91, [Proof](Proof.lean) invokes the [unrestricted lower bound](../MinimumFor91/README.md).
 
 [Statement](Statement.lean) · [Proof](Proof.lean)
 

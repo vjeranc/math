@@ -11,6 +11,23 @@ namespace ThreeFours.QDomain.Checks
 
 variable {M : ℕ} {label : ZMod M → Bool} {x y : ℚ}
 
+/-- The noncommutative entry changes sign on exchanging the inputs.
+An even label therefore needs only the triangular part of the table. -/
+theorem unordered_pairs {xs : List ℕ} (evenLabel : ∀ a, label (-a) = label a)
+    (test : ∀ a ∈ xs, ∀ b ∈ xs, a ≤ b →
+      label ((a:ZMod M)+b) = false ∧ label ((a:ZMod M)-b) = false ∧
+      label ((a:ZMod M)*b) = false) :
+    ∀ a ∈ xs, ∀ b ∈ xs, label ((a:ZMod M)+b) = false ∧
+      label ((a:ZMod M)-b) = false ∧ label ((a:ZMod M)*b) = false := by
+  intro a ha b hb
+  rcases le_total a b with h|h
+  · exact test a ha b hb h
+  obtain ⟨s,d,p⟩ := test b hb a ha h
+  exact ⟨by rw [add_comm,s], by rw [← evenLabel,neg_sub,d], by rw [mul_comm,p]⟩
+
+def pairKeys (M : ℕ) (xs : List ℕ) : List ℕ :=
+  xs.flatMap fun a => xs.flatMap fun b => if a ≤ b then [a+b, a+M-b, a*b] else []
+
 /-- A label on a rational value is witnessed by an admissible residue.
 No invertibility assumption is needed on unrelated denominators. -/
 def Marked (label : ZMod M → Bool) (x : ℚ) (b : Bool) : Prop :=
@@ -149,7 +166,7 @@ open Checks
 set_option maxRecDepth 8192
 set_option maxHeartbeats 6000000
 
-/- The two additive sieves have different moduli but share this period. -/
+/- The joint additive sieve reduces integer exponents modulo this period. -/
 def exps : List Nat := [
   0, 1, 2, 3, 4, 6, 9, 24, 216, 265, 504, 505, 576, 720, 721, 1009, 1441, 1489, 1729, 1800,
   1945, 2016, 2304, 2456]

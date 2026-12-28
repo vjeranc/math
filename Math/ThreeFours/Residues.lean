@@ -3,120 +3,6 @@ import Math.ThreeFours.ResidueSieve
 
 set_option autoImplicit false
 
-/-! ## Residues for the additive cases -/
-
-namespace ThreeFours.QDomain.Sieve
-
-open Checks Depth
-set_option maxHeartbeats 60000000
-set_option maxRecDepth 8192
-def ps := [32,7,11,13,31,41,61,19,43]
-def atlas : Chart := ⟨ps,eval% edges ps,eval% Depth.targets ps,
-    eval% frac ps 2 5,eval% frac ps 4 9,eval% frac ps 2 3⟩
-theorem ok : atlas.Good := by decide +kernel
-abbrev M := atlas.M
-abbrev mag := atlas.mag
-
-def inverses : List Nat := eval% (mag.filter (fun y => y.gcd M == 1)).map fun y =>
-  Depth.frac ps 1 y
-
-def bases := mag ++ inverses
-def bits : ℕ × ℕ × ℕ := eval% Depth.separate 23743 21121 22501 (Depth.points atlas)
-  (((mag.flatMap fun a => mag.flatMap fun b => [a+b, a+M-b, a*b]) ++
-    ((List.range 62).map Nat.factorial) ++
-    twoDigitResidues ps ++
-    (bases.flatMap fun x => reps.map fun n => ((x : ZMod M)^n).val)).map (Depth.key M))
-
-def tag (x : ℕ) : Bool :=
-  bits.1.testBit (x%23743) ^^ bits.2.1.testBit (x%21121) ^^ bits.2.2.testBit (x%22501)
-
-def smallMask (p : ℕ) : ℕ := numeratorMask M bases p
-
-def smallTag (n : ℕ) : Bool :=
-  (eval% smallMask 8137).testBit (n%8137) && (eval% smallMask 8191).testBit (n%8191) &&
-  (eval% smallMask 8209).testBit (n%8209) && (eval% smallMask 8231).testBit (n%8231) &&
-  (eval% smallMask 8233).testBit (n%8233)
-
-abbrev R := ZMod M
-
-def small (x : R) : Bool := smallTag (min x.val (-x).val)
-
-def side (x : R) : Bool := rootFilter tag small x
-
-@[simp] theorem side_neg (x : R) : side (-x) = side x :=
-  rootFilter_neg tag smallTag x
-
-set_option maxRecDepth 8192
-set_option maxHeartbeats 60000000
-
-theorem right : ∀ a ∈ mag, ∀ b ∈ mag,
-    side ((a:R)+b) = false ∧ side ((a:R)-b) = false ∧ side ((a:R)*b) = false := by
-  decide +kernel
-
-theorem units : ∀ a ∈ mag, Nat.Coprime a M → ∃ d ∈ inverses, (a:R)*d = 1 := by
-  decide +kernel
-
-theorem fact_right : ∀ a : Fin 62, side ((a.val.factorial : ℕ):R) = false := by
-  decide +kernel
-
-def Pass (x : R) : Prop := side x = true
-instance : DecidablePred Pass := fun x => by unfold Pass; infer_instance
-
-theorem left : ∀ t ∈ atlas.ts, ∀ z ∈ atlas.mag,
-    Fibre Pass ((t:R)+z) ∧ Fibre Pass ((t:R)-z) := by
-  iterate 4 all_goals apply List.forall_mem_of_halves
-  all_goals decide +kernel
-
-variable {x y : ℚ}
-theorem unsigned (w : Atom x) : ∃ t ∈ mag, Rep |x| (t:R) := ok.1.digit w
-
-theorem digit (w : Atom x) : ∃ t ∈ mag, Rep x (t:R) ∨ Rep x (- (t:R)) :=
-  ok.1.signed w
-
-def Mark (x : ℚ) (c : Bool) : Prop := Marked side x c
-
-theorem Mark.conflict (h : Mark x true) (g : Mark x false) : False :=
-  Marked.conflict h g
-
-theorem Mark.of_abs {c : Bool} (h : Mark x c) (e : |y| = |x|) : Mark y c :=
-  Marked.of_abs side_neg h e
-
-theorem Mark.outer {L s : ℕ} {u : ℚ} (hl : 9 ≤ L) (w : Atom x)
-    (g : Outer (Family.N L) (x+y)) (e : |u| = |y|^(2^s : ℕ)) : Mark u true := by
-  obtain ⟨k,h⟩ := g
-  let T : ℚ := (Family.N L : ℚ)^(2^k : ℕ)
-  obtain ⟨z,wz,hz⟩ : ∃ z : ℚ, Atom z ∧ |y| = |T+z| := by
-    change |x+y| = T at h
-    rcases abs_choice (x+y) with f|f
-    · exact ⟨-x,w.neg,by rw [← h,f]; ring_nf⟩
-    · exact ⟨x,w,by rw [← h,f]; ring_nf; simp⟩
-  obtain ⟨b,hb,hp⟩ := rectangle ok (test := Pass)
-    (by intro a; unfold Pass; rw [side_neg]; exact id) left hl k s wz hz
-  exact Mark.of_abs (x := y^(2^s:ℕ)) ⟨_,hb.pow _,hp⟩ (by rw [e,abs_pow])
-
-private theorem period : ∀ a ∈ bases, a^(2520+5)%M = a^5%M := by decide +kernel
-
-theorem reduce_index {a n : ℕ} (ha : a ∈ bases) (w : Writes 1 n) :
-    ∃ k ∈ reps, (a : ZMod M)^n = (a : ZMod M)^k :=
-  QDomain.Sieve.reduce_period (period a ha) w
-
-set_option maxHeartbeats 8000000
-
-private theorem table : ∀ a ∈ bases, ∀ n ∈ reps, side ((↑(a^n:ℕ)):R) = false := by
-  decide +kernel
-
-private theorem fractions : ∀ a ∈ bases, small ((a:R)^2) = true ∧ small ((a:R)^4) = true := by
-  decide +kernel
-
-theorem Mark.power {x v u : ℚ} (h : Mark u true) (wx : Atom x) (wv : Atom v)
-    (hx : 0 < x) (eq : u^v.den = x^v.num) : False := by
-  obtain ⟨r,hr,tr⟩ := h
-  exact ok.1.exclude_power (evaluate := fun a n => (a:R)^n) (label := side) (bit := false)
-    units reduce_index (cast_power_table table) fractions
-    hr (by simp [tr]) (rootFilter_pass tr).2 wx wv hx eq
-
-end ThreeFours.QDomain.Sieve
-
 /-! Any even positive subfactorial is a nonsquare. Divisibility by a
 power of 59 forces an arbitrary subfactorial input to be at least that
 large. These statements require no grammar condition on the input. -/
@@ -558,27 +444,6 @@ theorem no_reverse_fact (t : Strong T) (e : a.factorial = T * D m) : False := by
 
 end ThreeFours.QDomain.Der
 
-/-! Separating the inner operations in the additive case. -/
-namespace ThreeFours.QDomain
-namespace Sieve
-open Checks
-variable {x y u : ℚ}
-
-theorem Mark.sum (wx : Atom x) (wy : Atom y) : Mark (x+y) false :=
-  ok.1.sum side_neg right wx wy
-
-theorem Mark.mul (wx : Atom x) (wy : Atom y) : Mark (x*y) false :=
-  ok.1.mul side_neg right wx wy
-
-theorem Mark.fact (m : ℕ) : Mark m.factorial false :=
-  Marked.factorial (by decide : M ∣ Nat.factorial 61) fact_right m
-
-theorem Mark.lit (h : Literal 2 u) : Mark u false :=
-  Marked.literal ps (by decide +kernel) h
-
-end Sieve
-end ThreeFours.QDomain
-
 /-! ## The affine and multiplicative relations -/
 namespace ThreeFours.QDomain.Table
 
@@ -794,7 +659,7 @@ theorem same {L k s : ℕ} {Z B X Y : ℚ} (hl : 9 ≤ L) (hz : Table.Digit Z) (
     (hx : Table.Digit X) (hy : Table.Digit Y) (ny : 0 < Y) (e : B^(2^s:ℕ) = X/Y)
     (py : 0 < p Y) (pe : p X = p Y) : False := by
   obtain ⟨z,wz,cut⟩ := sg.cut hz
-  obtain ⟨b,rep,hv⟩ := Depth.rectangle ok (test:=Pass) (fun _ => flip) check hl k s wz cut
+  obtain ⟨b,rep,hv⟩ := Depth.rectangle ok.1 (ok.hit hl k) (test:=Pass) (fun _ => flip) check s wz cut
   have rv := rep.pow (2^s:ℕ)
   obtain ⟨a,i,j,ha,eq,er⟩ := same_orbit hx hy py pe
   have nx := (div_pos_iff_of_pos_right ny).mp ((pow_pos hb (2^s:ℕ)).trans_eq e)

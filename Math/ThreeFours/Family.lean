@@ -1,4 +1,5 @@
 import Math.ThreeFours.Last
+import Math.ThreeFours.TargetScale
 import Math.ThreeFours.TwoDigit
 
 set_option autoImplicit false
@@ -368,8 +369,6 @@ theorem family_test {L : ℕ} (h : 9 ≤ L) : Test (Family.N L) := by
   rw [e,Family.scale]
   exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (Nat.pow_dvd_pow 2 h) _) _
 
-def Hit (n : ℕ) (x : ℚ) : Prop := ∃ k : ℤ, k ≠ 0 ∧ |x| = (n:ℚ)^k
-
 variable {n : ℕ} {x y z : ℚ}
 
 theorem Test.unit_weight (t : Test n) : ∃ c : ℕ, weight c n = 1 := by
@@ -380,6 +379,19 @@ theorem Test.unit_weight (t : Test n) : ∃ c : ℕ, weight c n = 1 := by
     ← Nat.factorization_def _ (by decide : Nat.Prime 59),← Nat.factorization_def _ Nat.prime_two,hc]
   push_cast
   ring
+
+/-- The family uses the weight v₅₉ − c v₂. The other tests on a target
+are independent of this choice of coordinate. -/
+noncomputable def Test.targetScale (t : Test n) : TargetScale n where
+  large := by have := t.large; omega
+  w := weight t.unit_weight.choose
+  mul := by
+    intro x y hx hy
+    unfold weight r
+    rw [padicValRat.mul hx.ne' hy.ne',padicValRat.mul hx.ne' hy.ne']
+    ring
+  pow := weight_pow _
+  unit := t.unit_weight.choose_spec
 
 theorem Hit.ne (h : Hit n x) (t : Test n) : x ≠ 0 := by
   obtain ⟨k,_,e⟩ := h
@@ -400,21 +412,8 @@ theorem Hit.not_level (h : Hit n x) (t : Test n) (l : Level (p x) (r x)) : False
 /-- Every rational base whose nonzero rational power is on the target
 line already lies on that line. Negative powers include reciprocals. -/
 theorem Hit.base (h : Hit n z) (t : Test n) (hx : 0 < x) (hz : 0 ≤ z)
-    (e : z^y.den = x^y.num) : Hit n x := by
-  obtain ⟨k,hk,hz'⟩ := h
-  rw [abs_of_nonneg hz] at hz'
-  have eq : x^y.num = (n:ℚ)^(k*(y.den:ℤ)) := by
-    rw [zpow_mul,← hz',zpow_natCast,e]
-  obtain ⟨c,hc⟩ := t.unit_weight
-  have hw := congrArg (weight c) eq
-  rw [weight_pow,weight_pow,hc,mul_one] at hw
-  have nz : y.num * weight c x ≠ 0 := by
-    rw [hw]
-    exact mul_ne_zero hk (by exact_mod_cast y.den_pos.ne')
-  refine ⟨weight c x,right_ne_zero_of_mul nz,?_⟩
-  rw [abs_of_pos hx]
-  apply (zpow_left_inj₀ hx.le (by positivity) (left_ne_zero_of_mul nz)).mp
-  rw [← zpow_mul,mul_comm (weight c x),hw,eq]
+    (e : z^y.den = x^y.num) : Hit n x :=
+  t.targetScale.base h hx hz e
 
 theorem Hit.positive_or_inverse (h : Hit n x) :
     ∃ k : ℕ, 0 < k ∧ (|x| = (n:ℚ)^k ∨ |x| = ((n:ℚ)^k)⁻¹) := by
@@ -423,26 +422,27 @@ theorem Hit.positive_or_inverse (h : Hit n x) :
   | ofNat k => exact ⟨k,Nat.pos_of_ne_zero (fun e => hm (by rw [e]; rfl)),Or.inl (by simpa using e)⟩
   | negSucc k => exact ⟨k+1,by omega,Or.inr (by rwa [zpow_negSucc] at e)⟩
 
-theorem Hit.large (t : Test n) {k : ℕ} (hk : 0 < k) : 444 < (n:ℚ)^k := by
-  exact_mod_cast t.large.trans_le (Nat.le_self_pow hk.ne' n)
-
-theorem Hit.integral (h : Hit n x) (t : Test n) (hz : ∃ z : ℤ, 45*x = z) :
+/-- If the magnitude is at least 1/M with M smaller than the target,
+a negative power is impossible. -/
+theorem Hit.forward (h : Hit n x) {M : ℚ} (hm : M < n) (lo : 1 ≤ M*|x|) :
     ∃ k : ℕ, 0 < k ∧ |x| = (n:ℚ)^k := by
   obtain ⟨k,hk,eq|eq⟩ := h.positive_or_inverse
   · exact ⟨k,hk,eq⟩
-  obtain ⟨z,iz⟩ := hz
-  have nz := h.ne t
-  have hv : 45*|x| = (z.natAbs:ℚ) := by
-    simpa [abs_mul] using congrArg abs iz
-  have l : 1 ≤ z.natAbs := by
-    have := abs_pos.mpr nz
-    by_contra! hsmall
-    rw [show z.natAbs = 0 by omega,Nat.cast_zero] at hv
-    linarith
-  have one : (1:ℚ) ≤ 45*|x| := by rw [hv]; exact_mod_cast l
-  have high := Hit.large t hk
-  rw [eq,← div_eq_mul_inv,le_div_iff₀ (by linarith : 0 < (n:ℚ)^k)] at one
-  linarith
+  have high : M < (n:ℚ)^k := hm.trans_le (by exact_mod_cast Nat.le_self_pow hk.ne' n)
+  have pos : 0 < M := pos_of_mul_pos_left (by linarith : 0 < M*|x|) (abs_nonneg _)
+  rw [eq,← div_eq_mul_inv,le_div_iff₀ (pos.trans high),one_mul] at lo
+  exact (high.not_ge lo).elim
+
+theorem Hit.integral (h : Hit n x) (t : Test n) (hz : ∃ z : ℤ, 45*x = z) :
+    ∃ k : ℕ, 0 < k ∧ |x| = (n:ℚ)^k := by
+  apply h.forward (M:=45) (by exact_mod_cast (show 45 < n by have := t.large; omega))
+  obtain ⟨z,e⟩ := hz
+  have nz : z ≠ 0 := by
+    intro he
+    rw [he,Int.cast_zero] at e
+    exact h.ne t ((mul_eq_zero.mp e).resolve_left (by decide))
+  rw [← abs_of_pos (by decide : (0:ℚ) < 45),← abs_mul,e,← Int.cast_abs]
+  exact_mod_cast Int.one_le_abs nz
 
 end ThreeFours.QDomain
 
@@ -464,24 +464,32 @@ theorem Hit.sum (h : Hit n (x+y)) (t : Test n) (a : Atom x) (b : Atom y) :
     exact_mod_cast g.symm
   omega
 
-theorem Hit.unary {m : ℕ} (h : Hit n m) (t : Test n) :
+theorem Hit.unary {m : ℕ} (h : Hit n m) (hn : 1 < n) :
     ∃ k : ℕ, 0 < k ∧ m = n^k := by
-  obtain ⟨k,hk,e⟩ := h.integral t ⟨45*m,by push_cast; rfl⟩
+  have pos : 0 < (n:ℚ) := by exact_mod_cast zero_lt_one.trans hn
+  have hm : 0 < m := by
+    obtain ⟨k,_,e⟩ := h
+    rw [Nat.abs_cast] at e
+    exact_mod_cast (show (0:ℚ) < m by rw [e]; positivity)
+  obtain ⟨k,hk,e⟩ := h.forward (M:=1) (by exact_mod_cast hn) (by
+    rw [one_mul,Nat.abs_cast]; exact_mod_cast hm)
   rw [Nat.abs_cast] at e
   exact ⟨k,hk,by exact_mod_cast e⟩
 
-theorem Hit.literal {i : ℕ} (h : Hit n x) (t : Test n) (l : Literal i x) : False := by
-  have bounds : (1:ℝ) ≤ 100*|(x:ℝ)| ∧ |(x:ℝ)| ≤ 444 := by
+/-- Among all literals, only 444 lies above 45. -/
+theorem Hit.literal {i : ℕ} (h : Hit n x) (hn : 45 < n) (exc : n ≠ 444)
+    (l : Literal i x) : False := by
+  have bounds : (1:ℝ) ≤ 45*|(x:ℝ)| ∧ (|(x:ℝ)| ≤ 45 ∨ |(x:ℝ)| = 444) := by
     rcases l with ⟨_,u|u|u⟩|⟨_,u|u|u|u|u⟩|⟨_,u|u|u|u|u|u|u⟩ <;> rw [u] <;> norm_num
   rw [← Rat.cast_abs] at bounds
-  obtain ⟨k,hk,e|e⟩ := h.positive_or_inverse
-  · have lo : |x| ≤ 444 := by exact_mod_cast bounds.2
-    exact (Hit.large t hk).not_ge (e ▸ lo)
-  · have low := bounds.1
-    have q : (1:ℚ) ≤ 100*|x| := by exact_mod_cast low
-    have big := Hit.large t hk
-    rw [e,← div_eq_mul_inv,le_div_iff₀ (by linarith : 0 < (n:ℚ)^k)] at q
-    linarith
+  obtain ⟨k,hk,e⟩ := h.forward (M:=45) (by exact_mod_cast hn) (by exact_mod_cast bounds.1)
+  rw [e] at bounds
+  have g : n^k ≤ 45 ∨ n^k = 444 := by exact_mod_cast bounds.2
+  have := Nat.le_self_pow hk.ne' n
+  by_cases f : k = 1
+  · rw [f,pow_one] at g; omega
+  have a : 45^2 ≤ n^k := (Nat.pow_le_pow_left hn.le _).trans (Nat.pow_le_pow_right (by omega) (by omega))
+  omega
 
 end ThreeFours.QDomain
 

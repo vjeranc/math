@@ -1,4 +1,4 @@
-import Proofs.Expressions.Real.MinimumFor91.DerSum
+import Math.ThreeFours.DerangementSieve
 import Proofs.Expressions.Real.MinimumFor91.Scale
 
 namespace ThreeFours.NinetyOne.Square
@@ -62,7 +62,7 @@ private theorem finite : (∀ t ∈ ts, ∀ z ∈ zs ++ zi, rejects ((t:V)*z)) �
 theorem excludes {k m : ℕ} (w : Digit Z) (l : p Z ≤ 0) (hb : 0 < B) (e : Table.Scale (T k) Z B)
     (eq : B^2 = (D m:ℚ)) (ev : m%2=0) (one : D m ≠ 1) : False := by
   have nsq : IsSquare (D m) := Rat.isSquare_natCast_iff.mp ⟨B,by rw [← eq,sq]⟩
-  have sq9 := DerSum.square9 nsq ev one
+  have sq9 := Der.square9 nsq ev one
   obtain ⟨a,ha⟩ := nsq
   have h : B = a := by
     refine (pow_left_inj₀ hb.le (Nat.cast_nonneg _) (by decide : (2:ℕ) ≠ 0)).mp ?_

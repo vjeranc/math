@@ -33,10 +33,26 @@ theorem J_T (k : ℕ) : J (T k) = 0 := by
   rw [T,J_pow,J,show padicValRat 7 (91:ℚ)=1 by decide +kernel]
   simp [len]
 
+/-- The height is the logarithm of the rational left after removing
+the power of 91. -/
+theorem J_is_log (hx : 0 < X) : J X = log (axis91.rep X : ℝ) := by
+  have hp : (X:ℝ) ≠ 0 := by exact_mod_cast hx.ne'
+  rw [TargetScale.rep,Rat.cast_div,Rat.cast_zpow,Real.log_div hp (by norm_num; positivity),
+    Real.log_zpow]
+  simp [J,len,axis91]
+
+/-- Equality of heights detects the entire orbit under integer powers of 91. -/
+theorem J_eq_iff (hx : 0 < X) (hy : 0 < Y) :
+    J X = J Y ↔ ∃ k : ℤ, X = Y * (91:ℚ)^k := by
+  have px : (0:ℝ) < axis91.rep X := by exact_mod_cast axis91.rep_pos hx
+  have py : (0:ℝ) < axis91.rep Y := by exact_mod_cast axis91.rep_pos hy
+  rw [J_is_log hx,J_is_log hy,Real.log_injOn_pos.eq_iff px py,
+    Rat.cast_inj,axis91.orbit_iff hy,Nat.cast_ofNat]
+
 theorem Linked.height (e : Linked X Y) (hx : 0 < X) (hy : 0 < Y) : J X = J Y := by
-  obtain ⟨k,s|s⟩ := e
-  · rw [s,J_mul (Tpos k) hy,J_T,zero_add]
-  rw [s,J_mul (Tpos k) hx,J_T,zero_add]
+  obtain ⟨k,h|h⟩ := e
+  · exact (J_eq_iff hx hy).mpr ⟨↑(2^k:ℕ),by rw [zpow_natCast,h,T,mul_comm]⟩
+  exact ((J_eq_iff hy hx).mpr ⟨↑(2^k:ℕ),by rw [zpow_natCast,h,T,mul_comm]⟩).symm
 
 theorem d7bound (l : 6 ≤ n) : 6 * padicValNat 7 (D n) ≤ n := by
   by_cases d : 7 ∣ D n

@@ -23,10 +23,14 @@
 | [Rational](Rational.lean) | Rational witnesses and their interpretation as real expressions |
 | [Last](Last.lean) | `Writes.ending` removes outer roots and signs. For a binary operation it puts the one-four operand first, keeping both orders of division and exponentiation. |
 | [TwoDigit](TwoDigit.lean), [Dilation](Dilation.lean), [Translation](Translation.lean) | Project two-four expressions through roots and combine them with a one-four operand |
+| [TargetScale](TargetScale.lean) | An integer exponent and an exact rational representative modulo powers of a target |
+| [PositiveSplits](PositiveSplits.lean), [DifferenceSplits](DifferenceSplits.lean) | Unique positive sums and the exact exceptions for subtraction |
+| [SumOrbits](SumOrbits.lean) | The exceptional exponent pair when the output orbit varies |
 | [Family](Family.lean) | Target tests and the Chinese remainder construction for infinitely many gaps |
 | [ResidueCharts](ResidueCharts.lean), [ResidueSieve](ResidueSieve.lean) | Rational residues modulo composite numbers, repeated squaring and finite tests for whole families of powers |
 | [ScalingResidues](ScalingResidues.lean), [DerangementMasks](DerangementMasks.lean) | Products and ratios of possible residues, and the period of the signed derangement sequence |
-| [Residues](Residues.lean) | Residue certificates for the infinite family |
+| [AdditiveCut](AdditiveCut.lean), [AdditiveSieve](AdditiveSieve.lean), [QuotientSieve](QuotientSieve.lean) | Translate the last sum and force its two-four part into a quotient with a positive valuation at 199 |
+| [DerangementSieve](DerangementSieve.lean), [Residues](Residues.lean) | Square residues of derangements, consequences of divisibility by 31 and the remaining tests for the infinite family |
 | [AlignedSums](AlignedSums.lean), [Cancellation](Cancellation.lean) | Common rational powers of radicals, cancellation and quadratic coordinates for sums |
 | [PowerAxes](PowerAxes.lean) | Exclude rational powers of the target when the final operation is exponentiation |
 | [Growth](Growth.lean), [Exclusion](Exclusion.lean) | Factorial growth, logarithmic gaps and the possible root depths of derangements |
@@ -43,9 +47,76 @@
 
 ## How the exclusions share a proof
 
+Suppose a target $n>1$ admits an integer weight $w$ on positive rationals with $w(xy)=w(x)+w(y)$ and $w(n)=1$. This excludes perfect powers. For example, $w(4)=2w(2)$ is even. [TargetScale](TargetScale.lean) separates $x$ into two coordinates.
+
+$$x=R(x)n^{w(x)}, \qquad R(x)=x/n^{w(x)}.$$
+
+Two positive rationals have the same representative $R$ exactly when their ratio is a power of $n$ with an integer exponent. That exponent is the difference of the weights. For 91 use $w=v_7$. The [family](Family.lean) admits $w=v_{59}-1000v_2$ because $v_{59}(N(L))=1000L+1$ and $v_2(N(L))=L$.
+
+[PowerAxes](PowerAxes.lean) handles real inputs whose absolute value raised to some rational power gives a positive integer power of $n$. Suppose such an input $z$ is irrational and $az$ is writable with one four, for nonzero rational $a$. At the first squaring depth where $az$ becomes rational, `Axis.odd_share` gives
+
+$$X=(az)^{2^{j+1}}=n^m a^{2^{j+1}}, \qquad m\text{ odd}.$$
+
+An even $m$ would make the preceding value rational. For 91 this forces $91X$ to be a rational square. For the family it forces $v_{59}(X)$ to be odd. Each proof supplies its own arithmetic obstruction. `AxisExclusion.powers` then rules out both orders of the final power using the same transcendence argument.
+
 A product or quotient can cancel an irrational sum. [`Cancel.to_digits`](AlignedSums.lean) raises all three one-four inputs to their first common rational power and keeps their witnesses. The [91 proof](../../Proofs/Expressions/Real/MinimumFor91/Sharp.lean) uses those witnesses directly. For the [infinite family](../../Proofs/Expressions/Real/ThreeFoursGaps/Separation.lean), `Cancel.to_entries` classifies the very same values by their possible factorial and derangement inputs.
 
 For addition, [`written_quad`](Cancellation.lean) turns a possible irrational split into conditions on the target or on two coordinates obtained by squaring. Each proof supplies its own residue obstruction. [`A₂.arithmetic`](Translation.lean) then handles all five ordered arithmetic cases, including subtraction and both quotients.
+
+## Positive sums up to powers of the target
+
+[PositiveSplits](PositiveSplits.lean) sharpens the [two possible exponent pairs](../Shared/Trees/Carry.lean) for a positive sum. Fix real $x,y>0$ with $x$ writable using one four. For every integer $n\ge 3$ the equation
+
+$$xn^a+yn^b=n^k, \qquad a,b,k\in\mathbb Z$$
+
+determines **at most one pair** $(a-k,b-k)$. This is `QDomain.relative_exponents`. At $n=2$ the two pairs $(-1,0)$ and $(0,-1)$ both work for $x=y=\sqrt{4/9}$ and $k=0$.
+
+To see why uniqueness holds, normalize the right side to 1. Two different alignments would force $x$ to be rational and its larger contribution to lie strictly between $1-1/n$ and 1. The fractional possibilities $2/5,4/9,2/3$ miss that interval at every integer shift. For an integer $x$, clearing the powers gives an impossible divisibility. The same divisibility argument works for every rational whose denominator is at most $n$.
+
+[SumOrbits](SumOrbits.lean) lets the output representative vary. Fix positive rationals $x,y$ and a target with a weight as above. Write $S(a)=R(xn^a+y)$.
+
+- If $R(x)\ne R(y)$, `unique_collision` proves that at most one pair $a<b$ has $S(a)=S(b)$ across the entire sequence. `collision_eq_candidate` recovers the only candidate from any prime dividing $n$ and the weight. One must still check that the pair is ordered and that its sums agree up to scaling. The bound is attained for $x=1,y=n+1$ at $a=-1,b=2$.
+- If $R(x)=R(y)$, `same_orbit_iff` shows that for $a<b$ the equality holds exactly when $a+b=2(w(y)-w(x))$. This exchanges the summands after scaling.
+
+For $n=91$, $x=1$ and $y=92$, either prime 7 or 13 gives the candidate $(-1,2)$. Indeed $91(91^{-1}+92)=91^2+92=8373$. Both sums have representative 8373. The uniqueness theorem for a positive split of a power concerns the specific output representative 1.
+
+These bounds apply to fixed positive operands. The grammar still admits infinitely many operands and unbounded unary chains.
+
+## Subtraction by moving a term
+
+[DifferenceSplits](DifferenceSplits.lean) uses the same positive-sum argument. For $x,y>0$ the change of coordinates in `FourCost.move_iff` gives
+
+$$xn^a-yn^b=n^k \iff n^{k-a}+yn^{b-a}=x.$$
+
+The new target is $x$. Dividing through by $x$ gives coefficients $1/x$ and $y/x$, neither of which has to be writable using one four. The [general bound of two](../Shared/Trees/Carry.lean) still applies.
+
+Fix an integer $n\ge3$ and suppose either $x$ or $y$ is writable with one four. Define $G_h(q)=1+q+\cdots+q^{h-1}$. Then `QDomain.two_differences_iff` says there are **exactly two** distinct relative pairs $(a-k,b-k)$ if and only if
+
+$$x=n^rG_{h+1}(n^j),\qquad y=n^sG_h(n^j)$$
+
+for some integers $r,s$ and positive integers $j,h$. In every other case there is at most one pair. This allows arbitrary positive real inputs. Two alignments force both to be rational.
+
+The two ways to split a geometric sum are $G_{h+1}(q)=1+qG_h(q)$ and $G_{h+1}(q)=q^h+G_h(q)$. At base 3, $13=1+3+9$ and $4=1+3$ give
+
+$$13-4\cdot3=1,\qquad 13\cdot3^{-2}-4\cdot3^{-2}=1.$$
+
+For necessity, eliminating one operand from two splits gives $x=n^r(n^{i+j}-1)/(n^j-1)$ and $y=n^s(n^i-1)/(n^j-1)$ with $i,j>0$. The one-four hypothesis forces $j\mid i$ using the [rational magnitudes](Radicals.lean). For an integer magnitude, cancel the powers of $n$ modulo $n^j-1$. The fractional magnitudes obey the same divisibility condition by the interval and divisibility tests in [PositiveSplits](PositiveSplits.lean). At $n=3$, multiplying $4/9$ by $3^2$ first gives the integer 4.
+
+This counts solutions of the scaling equation. Writing the scaled values in the grammar still requires witnesses at the claimed digit costs.
+
+## One translation for 91 and the infinite family
+
+The bounds on the number of alignments still allow a single solution. To exclude even that solution, [`high_quotient`](AdditiveCut.lean) starts with the rational split $|x+y|=T$, where $x$ is writable with one four, $y$ is in the two-four projection and $T=n^{2^k}$. [`move_atom`](ResidueCharts.lean) moves the signed operand across the equality. For some $z$ equal to $x$ or $-x$,
+
+$$|y|=|T+z|,\qquad |u|=|T+z|^{2^s}.$$
+
+Here $u$ is a two-four value before the last $s$ square roots. The same equation covers both orders of subtraction. The target $T$ ranges over the union of two squaring orbits, one starting at 91 and one starting at the common residue of the family. Each chart proves closure in its own modulus. For the inner depth $s$, a repeated square at indices $j$ and $j+12$ certifies every later index. Lean checks the repetition for each starting point.
+
+1. [`Sieve.remaining`](AdditiveSieve.lean) rules out a literal, factorial, sum, product or power. Its chart uses $4,11,13,19,31,37,43,61$ as coprime factors. The two orbits together give 26 target residues. The inner check uses $j=2$.
+2. [`Der.excludes`](DerangementSieve.lean) rules out a derangement using a separate certificate for each target set. A nontrivial square derangement must be 9 modulo 16. The same proof of this restriction serves both certificates.
+3. For $|u|=X/Y$, the [quotient chart](QuotientSieve.lean) uses $2,7,31,61,73,127,131,97$ and $j=5$. If $Y$ is nonzero modulo 31 the certificate finds $c$ with $Yc=g$, where $g$ is 854 or 1834. Then $Xc=g|u|$ would have two incompatible labels. Thus $Y$ vanishes modulo 31, and [`Growth.high`](Residues.lean) gives $v_{199}(Y)>0$ for this one-four denominator.
+
+The [91 proof](../../Proofs/Expressions/Real/MinimumFor91/LargeDiv.lean) and [family proof](../../Proofs/Expressions/Real/ThreeFoursGaps/Separation.lean) finish the quotient case separately. The reduction needs the two residue memberships and the derangement obstruction for the chosen target. It places no bound on $k$ or $s$.
 
 ## Additional geometric results
 

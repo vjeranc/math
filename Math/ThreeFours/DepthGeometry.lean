@@ -20,20 +20,13 @@ theorem independent (hn : Test N) (hz : Digit Z) (pos : 0 < Z) (unit : Z ≠ 1)
   have rel : Z^(a-c) = (N:ℚ)^(d-b) := by
     rw [zpow_sub₀ pos.ne',zpow_sub₀ npos.ne',div_eq_div_iff (by positivity) (by positivity)]
     exact e.trans (mul_comm _ _)
-  obtain ⟨w,hw⟩ := hn.unit_weight
-  have lin := congrArg (weight w) rel
-  rw [weight_pow,weight_pow,hw,mul_one] at lin
-  by_cases h : a = c
-  · rw [h,sub_self,zero_mul] at lin
-    exact ⟨h,by omega⟩
-  have on_line : Z = (N:ℚ)^(weight w Z) := by
-    apply (zpow_left_inj₀ pos.le (by positivity) (sub_ne_zero.mpr h)).mp
-    rw [← zpow_mul,mul_comm (weight w Z),lin,rel]
-  have nz : weight w Z ≠ 0 := by
-    intro h0
-    exact unit (by rw [on_line,h0,zpow_zero])
-  have hit : Hit N Z := ⟨_,nz,by rw [abs_of_pos pos]; exact on_line⟩
-  exact (hit.not_level hn (level hz.2)).elim
+  have db : d = b := by
+    by_contra h
+    exact (hn.targetScale.hit_of_power pos (sub_ne_zero.mpr h) rel).not_level hn (level hz.2)
+  rw [db,sub_self,zpow_zero] at rel
+  refine ⟨?_,db.symm⟩
+  by_contra h
+  exact unit ((zpow_left_inj₀ pos.le zero_le_one (sub_ne_zero.mpr h)).mp (by rwa [one_zpow]))
 
 /-- The two axes of the lattice have lengths 2^s and 2^(k+s). -/
 theorem coordinates (hn : Test N) (pos : 0 < Z)

@@ -11,7 +11,7 @@ abbrev R := ZMod M
 def tries := (ts.flatMap (fun t => candidates t (zs ++ zi))) ++
   (ti.flatMap fun t => candidates t zs)
 def bits : ℕ × ℕ × ℕ := eval% Depth.separate 125003 127363 129707 (tries.map (Depth.key M))
-  (((mag.flatMap fun a => mag.flatMap fun b => [a+b, a+M-b, a*b]) ++
+  ((pairKeys M mag ++
     ((List.range 132).map Nat.factorial) ++
     twoDigitResidues ps ++
     (bases.flatMap fun x => reps.map fun n => (fast x 17 n).val)).map (Depth.key M))

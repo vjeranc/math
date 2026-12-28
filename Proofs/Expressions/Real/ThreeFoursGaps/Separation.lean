@@ -1,8 +1,7 @@
-import Math.ThreeFours.Translation
-import Math.ThreeFours.DerangementMasks
-import Math.ThreeFours.SingleDigit
-import Math.ThreeFours.Exclusion
+import Math.ThreeFours.AdditiveCut
+import Math.ThreeFours.DerangementSieve
 import Math.ThreeFours.PowerAxes
+import Math.ThreeFours.Translation
 
 set_option autoImplicit false
 
@@ -10,7 +9,7 @@ namespace ThreeFours.QDomain.DSet
 open Nat Checks Depth
 set_option maxHeartbeats 60000000
 set_option maxRecDepth 8192
-def ps := [2,13,19,31,37,43,53,61,73,79,101,109,113,127,131,193]
+def ps := [16,11,13,17,23,31,37,41,43,61,73,109,113,131,193]
 def c : Chart := ⟨ps,eval% edges ps,eval% targets ps,eval% frac ps 2 5,eval% frac ps 4 9,eval% frac ps 2 3⟩
 theorem good : c.Good := by decide +kernel
 abbrev M := c.M
@@ -19,151 +18,20 @@ local notation "D" => numDerangements
 
 open DerangementMasks (orient)
 
-def masks : List (ℕ × ℕ) := eval% DerangementMasks.masks ps.tail
+def masks : List (ℕ × ℕ) := eval% DerangementMasks.masks ps
 def allowed (x : V) : Bool := DerangementMasks.allowed masks x
 
 theorem image (m : ℕ) : allowed (orient m (D m : V)) = true :=
   DerangementMasks.image (M := M) (ms := masks) (by decide) (by decide +kernel) m
 
-def rejects (x : V) : Prop :=
-  allowed x = false ∧ allowed (-x) = false ∧ allowed (x*x) = false
-
-private instance (x : V) : Decidable (rejects x) := by unfold rejects; infer_instance
-
 theorem finite : ∀ t ∈ c.ts, ∀ z ∈ c.mag,
-    rejects ((t:V)+z) ∧ rejects ((t:V)-z) := by decide +kernel
+    Der.Rejects allowed ((t:V)+z) ∧ Der.Rejects allowed ((t:V)-z) := by decide +kernel
 
-theorem excludes {L k m s : ℕ} {Z B : ℚ} (hl : 9 ≤ L) (hz : Table.Digit Z) (hb : 0 < B)
-    (sg : Table.EitherSign B ((Family.N L:ℚ)^(2^k:ℕ)) Z) (e : B^(2^s:ℕ) = (D m:ℚ)) :
-    False := by
-  obtain ⟨z,wz,cut⟩ := sg.cut hz
-  obtain ⟨x,⟨a,b,c⟩,h⟩ := translated good (test:=rejects) finite hl k wz cut
-  have im := image m
-  unfold orient at im
-  rcases Der.depths hb e with rfl|⟨eq,ev⟩
-  · rcases h with h|h
-    · rw [(Rep.nat (D m)).unique h] at im
-      split_ifs at im <;> simp [a,b] at im
-    · rw [(Rep.nat (D m)).unique h,neg_neg] at im
-      split_ifs at im <;> simp [a,b] at im
-  · have u : Rep ((D m):ℚ) (x*x) := by
-      rw [← eq,sq]
-      rcases h with h|h
-      · exact h.mul h
-      · simpa only [neg_mul_neg] using h.mul h
-    rw [ite_eq_left ev,(Rep.nat _).unique u,c] at im
-    contradiction
+theorem excludes {L k m s : ℕ} {Z B : ℚ} (hl : 9 ≤ L) (hz : Atom Z) (hb : 0 < B)
+    (sg : |B| = |(Family.N L:ℚ)^(2^k:ℕ)+Z|) (e : B^(2^s:ℕ) = (D m:ℚ)) : False :=
+  Der.excludes good.1 (good.hit hl k) (by decide) (image m) finite hz hb sg e
 
 end ThreeFours.QDomain.DSet
-
-namespace ThreeFours.QDomain.RSet
-open Checks Depth
-set_option maxHeartbeats 60000000
-set_option maxRecDepth 8192
-def ps := [2,7,31,61,73,127,131]
-def atlas : Chart := ⟨ps,eval% edges ps,eval% Depth.targets ps,
-    eval% frac ps 2 5,eval% frac ps 4 9,eval% frac ps 2 3⟩
-theorem ok : atlas.Good := by decide +kernel
-abbrev M := atlas.M
-abbrev mag := atlas.mag
-abbrev V := ZMod M
-abbrev ts := atlas.ts
-
-theorem digit {x : ℚ} (h : Table.Digit x) : ∃ t ∈ mag, Rep x (t:V) := by
-  simpa only [abs_of_nonneg h.1] using ok.1.digit h.2
-
-/-- Clear the denominator using one of four possible multipliers.
-The theorem `right` checks the resulting equations and exclusions. -/
-def cert : List (ℕ × ℕ × ℕ) := eval% (mag.filter (fun y => y%31 != 0)).map fun y =>
-  let a := Nat.gcd y (M/2)
-  let g := 2 * (if a=1 then 7 else a)
-  (y,g,Depth.crt ps fun p =>
-    if y%p=0 then 1 else g*(((List.range p).find? fun i => y*i%p == 1).getD 0))
-
-def gains : List ℕ := [14,122,262,854]
-def bits : ℕ × ℕ × ℕ := eval% Depth.separate 112157 110749 111773
-  ((Depth.points atlas).flatMap fun x => gains.map fun g => M*g + Depth.key M (g*x))
-  (cert.flatMap fun (_,g,b) => mag.map fun x => M*g + Depth.key M (b*x))
-
-def tag (x : ℕ) : Bool :=
-  bits.1.testBit (x%112157) ^^ bits.2.1.testBit (x%110749) ^^ bits.2.2.testBit (x%111773)
-
-end ThreeFours.QDomain.RSet
-
-/-! Division without inverting a nonunit. For y*c=g, the claimed
-equation implies x*c=g*B^d in the composite residue ring. -/
-namespace ThreeFours.QDomain.RSet
-open Nat Checks
-
-set_option maxHeartbeats 250000000
-set_option maxRecDepth 8192
-
-def side (g : ℕ) (x : V) : Bool :=
-  tag (M*g + min x.val (-x).val)
-
-theorem side_neg (g : ℕ) (x : V) : side g (-x) = side g x := by
-  rw [side,neg_neg,min_comm,side]
-
-theorem right : ∀ a ∈ cert, a.2.1 ∈ gains ∧ (a.1:V)*a.2.2 = a.2.1 ∧
-    ∀ x ∈ mag, side a.2.1 ((x:V)*a.2.2) = false := by decide +kernel
-
-theorem cover : ∀ y ∈ mag, y%31 ≠ 0 → y ∈ cert.map Prod.fst := by decide +kernel
-
-def Pass (b : V) : Prop := ∀ g ∈ gains, side g (b*(g:V)) = true
-instance : DecidablePred Pass := fun b => by unfold Pass; infer_instance
-abbrev Good := Depth.Fibre Pass
-
-theorem flip (b : V) (h : Pass b) : Pass (-b) := by
-  intro g hg
-  rw [neg_mul,side_neg]
-  exact h _ hg
-
--- Check target residues separately to bound peak kernel memory.
-set_option Elab.async false
-private def Check (t : ℕ) := ∀ a ∈ mag, Good ((t:V)+a) ∧ Good ((t:V)-a)
-private instance (t : ℕ) : Decidable (Check t) := by unfold Check; infer_instance
-
-private theorem c0 : Check 23338652934 := by decide +kernel
-private theorem c1 : Check 20640617288 := by decide +kernel
-private theorem c2 : Check 4205945228 := by decide +kernel
-private theorem c3 : Check 20033473674 := by decide +kernel
-private theorem c4 : Check 7608040400 := by decide +kernel
-private theorem c5 : Check 21443441338 := by decide +kernel
-private theorem c6 : Check 4067618578 := by decide +kernel
-private theorem c7 : Check 29405216726 := by decide +kernel
-private theorem c8 : Check 17340968234 := by decide +kernel
-private theorem c9 : Check 24031777844 := by decide +kernel
-private theorem c10 : Check 8708563726 := by decide +kernel
-private theorem c11 : Check 10818244910 := by decide +kernel
-
-theorem left : ∀ t ∈ ts, ∀ a ∈ mag, Good ((t:V)+a) ∧ Good ((t:V)-a) := by
-  change ∀ t ∈ ts, Check t
-  simp only [ts,atlas,List.forall_mem_cons,List.not_mem_nil,false_implies,implies_true,and_true]
-  exact ⟨c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11⟩
-
-theorem vanishes {L k s : ℕ} {Z B X Y : ℚ} (hl : 9 ≤ L) (hz : Table.Digit Z)
-    (sg : Table.EitherSign B ((Family.N L:ℚ)^(2^k:ℕ)) Z)
-    (hx : Table.Digit X) (hy : Table.Digit Y) (ny : 0 < Y) (e : B^(2^s:ℕ) = X/Y) :
-    Rep Y (0:ZMod 31) := by
-  obtain ⟨z,wz,cut⟩ := sg.cut hz
-  obtain ⟨b,hb,h⟩ := Depth.rectangle ok flip left hl k s wz cut
-  obtain ⟨x,mx,rx⟩ := digit hx
-  obtain ⟨y,my,ry⟩ := digit hy
-  by_cases zero : y%31 = 0
-  · have f := ry.project (by decide : 31 ∣ M)
-    rwa [(ZMod.natCast_eq_zero_iff y 31).mpr (Nat.dvd_of_mod_eq_zero zero)] at f
-  obtain ⟨⟨u,g,c⟩,mc,rfl⟩ := List.mem_map.mp (cover y my zero)
-  have ⟨hg,eq,ng⟩ := right _ mc
-  change (u:V)*c = g at eq
-  have hh : side g ((x:V)*c) = false := ng _ mx
-  have aux {a : V} (ha : Rep B a) : (x:V)*c = a^(2^s:ℕ)*g := by
-    have r := (ha.pow (2^s:ℕ)).mul ry
-    rw [e,div_mul_cancel₀ _ ny.ne'] at r
-    rw [rx.unique r,mul_assoc,eq]
-  rw [aux hb,h g hg] at hh
-  contradiction
-
-end ThreeFours.QDomain.RSet
 
 /-! No final addition or subtraction can produce a target after the
 rational reduction. The bound is uniform in both root depths. -/
@@ -197,8 +65,7 @@ theorem EitherSign.pair {T Z B : ℚ} (e : EitherSign B T Z) (hz : Digit Z)
 
 theorem no_ratio {L k s : ℕ} {Z B X Y : ℚ} (hl : 9 ≤ L) (hz : Digit Z) (hb : 0 < B)
     (sg : EitherSign B ((Family.N L:ℚ)^(2^k:ℕ)) Z) (hx : Digit X) (hy : Digit Y)
-    (ny : 0 < Y) (e : B^(2^s:ℕ) = X/Y) : False := by
-  have py := Growth.high hy ny (RSet.vanishes hl hz sg hx hy ny e)
+    (ny : 0 < Y) (e : B^(2^s:ℕ) = X/Y) (py : 0 < p Y) : False := by
   have nx := (div_pos_iff_of_pos_right ny).mp ((pow_pos hb (2^s:ℕ)).trans_eq e)
   have ht : 0 < (Family.N L:ℚ)^(2^k:ℕ) :=
     pow_pos (by exact_mod_cast (show 0 < Family.N L from lt_of_le_of_lt (Nat.zero_le _) (Family.grows L))) _
@@ -303,10 +170,6 @@ private theorem signs (x y : ℚ) : EitherSign |x+y| |x| |y| := by
   simpa only [EitherSign, abs_of_nonneg (add_nonneg (abs_nonneg x) (abs_nonneg y))]
     using SingleDigit.signs x y
 
-private theorem outer_signs (x y : ℚ) : EitherSign |y| |x+y| |x| := by
-  have h := signs (x+y) (-x)
-  rwa [add_neg_cancel_comm,abs_neg] at h
-
 private theorem scale (h : Join n x y) (t : Test n) :
     ∃ k : ℕ, Scale ((n:ℚ)^(2^k:ℕ)) |x| |y| := by
   obtain ⟨nx,ny⟩ := h.ne t
@@ -326,25 +189,19 @@ private theorem lift_power (b : ℚ) (h : 0 ≤ u) (pow : u^b.den = a^b.num)
 theorem no_cut {L : ℕ} (hl : A 6 ≤ L) : ¬ Cut (Family.N L) := by
   have low : 9 ≤ L := by have := (aim hl 0).vast; omega
   have t := family_test low
-  rintro ⟨x,y,wx,⟨s,u,g,e⟩,h|h⟩
-  · have mark := Sieve.Mark.outer low wx h e
-    have ny : y ≠ 0 := by
+  rintro ⟨x,y,wx,wy,h|h⟩
+  · have ny : y ≠ 0 := by
       intro z
       rw [z,add_zero] at h
       exact h.hit.not_level t (level wx)
     obtain ⟨k,eq⟩ := h
-    have out := outer_signs x y
-    rw [eq] at out
-    cases g with
-    | lit a => exact mark.conflict (.lit a)
-    | fact m => exact mark.conflict (.fact m)
-    | sum a b => exact mark.conflict (.sum a b)
-    | mul a b => exact mark.conflict (.mul a b)
-    | pow a b p _ eq => exact mark.power a b p eq
-    | der m => exact DSet.excludes (m:=m) (s:=s) low (magnitude_digit wx) (abs_pos.mpr ny) out (by rw [← e,Nat.abs_cast])
-    | div wa wb nb =>
-        exact no_ratio (s:=s) low (magnitude_digit wx) (abs_pos.mpr ny) out (magnitude_digit wa) (magnitude_digit wb)
-          (abs_pos.mpr nb) (by rw [← e,abs_div])
+    obtain ⟨s,z,X,Y,wz,out,hx,hy,pos,d,py⟩ := high_quotient
+      (Sieve.ok.hit low k) (QuotientSieve.ok.hit low k)
+      (fun {_ _ _ _} => DSet.excludes low) wx wy ny eq
+    have sg := signs ((Family.N L:ℚ)^(2^k:ℕ)) z
+    rw [abs_of_nonneg (by positivity : 0 ≤ (Family.N L:ℚ)^(2^k:ℕ)),← out] at sg
+    exact no_ratio (s:=s) low (magnitude_digit wz) (abs_pos.mpr ny) sg hx hy pos d py
+  obtain ⟨s,u,g,e⟩ := wy
   obtain ⟨nx,ny⟩ := h.ne t
   obtain ⟨k,out⟩ := scale h t
   have d := magnitude_digit wx
@@ -427,80 +284,44 @@ local instance : Fact (Nat.Prime 59) := ⟨by decide⟩
 if writable with one digit, has positive valuation at 199. -/
 theorem share (t : Test (Family.N L)) (h : Axis (Family.N L) y) (iy : Irrational y)
     (w : Writes 1 x) (nx : x ≠ 0) (e : x = y*(a:ℝ)) : 0 < p a := by
-  obtain ⟨j,X,hx,pos,ex⟩ := digit w nx
-  let d : ℕ := 2^j
-  have hd : 0 < d := by unfold d; positivity
   have na : a ≠ 0 := by intro ha; apply nx; simp [e,ha]
-  let Y := X/|a|^d
-  have py : 0 < Y := by unfold Y; positivity
-  have eq : (Y:ℝ) = |y|^d := by
-    unfold Y
-    rw [Rat.cast_div,Rat.cast_pow,Rat.cast_abs,ex,e,abs_mul,mul_pow]
-    exact mul_div_cancel_right₀ _ (by positivity)
-  have hy : Axis (Family.N L) (Y:ℝ) := by
-    rw [eq,← abs_pow]; simpa [Axis] using h.power hd
-  have hit := hy.rational t
-  have u := (level hx.2)
-  have pv := (hit.values t).1
-  unfold p Y at pv
-  rw [padicValRat.div pos.ne' (by positivity),padicValRat.pow,val_abs] at pv
-  by_contra! hle
-  have zr : r X = 0 := u.zero (by
-    have := u.nonneg.1
-    unfold p at *
-    have := mul_nonpos_of_nonneg_of_nonpos (Int.natCast_nonneg d) hle
-    omega)
-  obtain ⟨m,_,em⟩ := hit
-  rw [abs_of_pos py] at em
-  have rv := congrArg (padicValRat 59) em
-  unfold Y at rv
-  unfold r at zr
-  rw [padicValRat.div pos.ne' (by positivity),padicValRat.pow,val_abs,zr,
-      padicValRat.zpow] at rv
-  have cp : IsCoprime (d:ℤ) (padicValRat 59 (Family.N L)) := by
-    rw [padicValRat.of_nat,← Nat.factorization_def _ (by decide : Nat.Prime 59),
-        (Family.valuations L).2,show d=2^j from rfl,Nat.cast_pow]
-    apply IsCoprime.pow_left
-    exact ⟨-(500*(L:ℤ)),1,by push_cast; ring⟩
-  obtain ⟨m',fm⟩ := cp.dvd_of_dvd_mul_right (y:=m) (by
-    rw [← rv,zero_sub]; exact dvd_neg.mpr (dvd_mul_right _ _))
-  have ne : (0:ℝ) < Family.N L := by exact_mod_cast (Nat.zero_le _).trans_lt (Family.grows L)
-  have r : |y| = (Family.N L:ℝ)^m' := by
-    apply (pow_left_inj₀ (abs_nonneg _) (by positivity) hd.ne').mp
-    rw [← eq,em,fm,mul_comm (d:ℤ),zpow_mul,zpow_natCast]
-    push_cast
-    rfl
-  have rr : ∃ u : ℚ, (u:ℝ) = |y| := ⟨(Family.N L:ℚ)^m',by simpa using r.symm⟩
-  rcases abs_choice y with f|f <;> rw [f] at rr
-  · exact iy rr
-  exact iy.neg rr
+  obtain ⟨j,X,m,hx,odd,f⟩ := h.odd_share t.targetScale iy (a:=a) (by rw [← e]; exact w) na
+  have n0 := t.targetScale.positive.ne'
+  have high : Odd (r X) := by
+    unfold r
+    rw [f,padicValRat.mul (zpow_ne_zero _ n0) (pow_ne_zero _ na),
+      padicValRat.zpow,padicValRat.pow,padicValRat.of_nat,
+      ← Nat.factorization_def _ (by decide : Nat.Prime 59),(Family.valuations L).2]
+    have o : Odd (↑(1000*L+1:ℕ):ℤ) := ⟨500*(L:ℤ),by push_cast; ring⟩
+    have ev : Even (↑(2^(j+1):ℕ):ℤ) := by
+      rw [Nat.cast_pow,Nat.cast_ofNat]
+      exact Even.pow_of_ne_zero (by decide : Even (2:ℤ)) (by omega)
+    exact (odd.mul o).add_even (ev.mul_right _)
+  have lev := level hx.2
+  have pos : 0 < p X := lev.nonneg.1.lt_of_ne (by
+    intro he
+    rw [lev.zero he.symm] at high
+    exact (by decide : ¬ Odd (0:ℤ)) high)
+  unfold p at pos ⊢
+  rw [f,padicValRat.mul (zpow_ne_zero _ n0) (pow_ne_zero _ na),padicValRat.zpow,
+      padicValRat.of_nat,padicValNat.eq_zero_of_not_dvd t.separated.2,
+      Int.natCast_zero,mul_zero,zero_add,padicValRat.pow] at pos
+  exact pos_of_mul_pos_right pos (by positivity)
+
+theorem atom (t : Test (Family.N L)) (u : Atom a) (hit : Hit (Family.N L) a) : False :=
+  hit.not_level t (level u)
 
 theorem sum (t : Test (Family.N L)) (wa : Writes 1 x) (wb : Writes 1 y)
     (h : Axis (Family.N L) (x+y)) : False := by
-  obtain ⟨nz,rad⟩ := h.nonzero t
-  by_cases irr : Irrational (x+y)
-  · by_cases na : x = 0
-    · exact one t wb (by simpa [na] using h)
-    by_cases nb : y = 0
-    · exact one t wa (by simpa [nb] using h)
-    have add : x/(x+y)+y/(x+y) = ((1:ℚ):ℝ) := by rw [← add_div,div_self nz,Rat.cast_one]
-    obtain ⟨⟨a,ha⟩,⟨b,hb⟩⟩ := (wa.one_radical.div rad).rational_sum
-      (wb.one_radical.div rad) one_ne_zero add
-    have u := share t h irr wa na (a:=a) (by rw [ha,mul_div_cancel₀ _ nz])
-    have v := share t h irr wb nb (a:=b) (by rw [hb,mul_div_cancel₀ _ nz])
-    rw [← ha,← hb] at add
-    have eq : a+b = 1 := by exact_mod_cast add
-    have bad := lt_of_lt_of_le (lt_min u v) (padicValRat.min_le_padicValRat_add
-      (show a+b ≠ 0 by rw [eq]; decide))
-    rw [eq,padicValRat.one] at bad
-    exact lt_irrefl _ bad
-  obtain ⟨q,hq⟩ := not_not.mp irr
-  have nq : q ≠ 0 := by intro e; exact nz (by rw [← hq,e,Rat.cast_zero])
-  obtain ⟨u,v⟩ := wa.one_radical.rational_sum wb.one_radical nq hq.symm
-  obtain ⟨c,rfl⟩ := u
-  obtain ⟨d,rfl⟩ := v
-  have h' : Axis (Family.N L) ((c+d:ℚ):ℝ) := by rw [Rat.cast_add]; exact h
-  exact (h'.rational t).sum t wa wb
+  rcases h.sum_cases t.targetScale wa wb (one t.targetScale (atom t)) with
+      ⟨_,_,u,v,hit⟩|⟨irr,a,b,na,nb,eq,ea,eb⟩
+  · exact hit.sum t u v
+  have u := share t h irr wa (by rw [ea]; exact mul_ne_zero irr.ne_zero (by exact_mod_cast na)) ea
+  have v := share t h irr wb (by rw [eb]; exact mul_ne_zero irr.ne_zero (by exact_mod_cast nb)) eb
+  have bad := lt_of_lt_of_le (lt_min u v) (padicValRat.min_le_padicValRat_add
+    (show a+b ≠ 0 by rw [eq]; decide))
+  rw [eq,padicValRat.one] at bad
+  exact lt_irrefl _ bad
 
 end ThreeFours.QDomain.Axis
 
@@ -531,7 +352,7 @@ theorem monomial (hl : A 6 ≤ L) (hx : Digit X) (px : 0 < X)
 theorem product (hl : A 6 ≤ L) (wx : Writes 1 x) (wy : Atom Y)
     (f : Factor x Y z) (h : Axis (Family.N L) z) : False := by
   have t := family_test (L:=L) (by have := (aim hl 0).vast; omega)
-  obtain ⟨nx,ny⟩ := f.nz (h.nonzero t).1
+  obtain ⟨nx,ny⟩ := f.nz (h.nonzero t.targetScale.large).1
   obtain ⟨k,X,hx,px,ex⟩ := digit wx nx
   have py : 0 < |Y| := abs_pos.mpr (by exact_mod_cast ny)
   have hy : Digit |Y| := ⟨py.le,by rw [Atom,Rat.cast_abs]; exact wy.real.abs⟩
@@ -553,60 +374,22 @@ theorem product (hl : A 6 ≤ L) (wx : Writes 1 x) (wy : Atom Y)
     · exact ⟨-↑(2^k:ℕ),by rw [zpow_neg,zpow_natCast,← div_eq_mul_inv,Rat.cast_div,
                                 ← inv_div,← a]; exact g.inv⟩
   obtain ⟨m,hm⟩ := u
-  exact monomial hl hx px hy py m (hm.rational t)
-
-theorem point (hl : A 6 ≤ L) (w : Pair X) (h : Axis (Family.N L) (X:ℝ)) : False := by
-  have t := family_test (L:=L) (by have := (aim hl 0).vast; omega)
-  have v := h.rational t
-  cases w with
-  | lit l => exact v.literal t l
-  | fact m => obtain ⟨k,hk,e⟩ := v.unary t; exact (t.not_power hk m).1 e
-  | der m => obtain ⟨k,hk,e⟩ := v.unary t; exact (t.not_power hk m).2 e
-  | sum a b => exact v.sum t a b
-  | mul a b => exact product hl a.real b (.inl (Rat.cast_mul _ _)) h
-  | div a b _ => exact product hl a.real b (.inr (.inl (Rat.cast_div _ _))) h
-  | pow a b p g e => exact (v.base t p g e).not_level t (level a)
+  exact monomial hl hx px hy py m (hm.rational t.targetScale)
 
 end ThreeFours.QDomain.Axis
 
 namespace ThreeFours
 open QDomain
 
-variable {x y z : ℝ} {n L k : ℕ}
-
-theorem Face.sector (hl : A 6 ≤ L) (h : Face z) : Sector (Family.N L) z := by
-  have t := family_test (L:=L) (by have := (Growth.aim hl 0).vast; omega)
-  cases h with
-  | @point z q u e =>
-    have a : Radical z := Radical.of_abs (by rw [e,← Rat.cast_abs]; exact Radical.rat _)
-    exact Sector.plain a.algebraic (fun w => Axis.point hl u (by simpa only [Axis,e] using w))
-  | sum u v => exact Sector.plain (u.one_algebraic.add v.one_algebraic) (Axis.sum t u v)
-  | scale u v f =>
-    apply Sector.plain _ (Axis.product hl u v f)
-    have a := u.one_radical
-    have b := v.real.one_radical
-    rcases f with rfl|rfl|rfl
-    · exact (a.mul b).algebraic
-    · exact (a.div b).algebraic
-    exact (b.div a).algebraic
-  | power u p _ v e =>
-    exact ⟨_,_,p.le,Axis.one t u.real,u.real.one_algebraic,v.one_algebraic,e⟩
-
-theorem A₂.sector (hl : A 6 ≤ L) (w : A₂ x) : Sector (Family.N L) x := by
-  obtain ⟨j,f⟩ := w
-  obtain ⟨b,c,p,h,a,g,e⟩ := Face.sector hl f
-  let d := (2^j:ℕ)
-  have dp : 0 < d := by unfold d; positivity
-  have nd : (d:ℝ) ≠ 0 := by positivity
-  refine ⟨b,c*(d:ℝ)⁻¹,p,h,a,g.mul (isAlgebraic_natCast _).inv,?_⟩
-  apply (pow_left_inj₀ (abs_nonneg _) (Real.rpow_nonneg p _) dp.ne').mp
-  rw [← Real.rpow_mul_natCast p,mul_assoc,inv_mul_cancel₀ nd,mul_one,← e,abs_pow]
-
-end ThreeFours
+theorem familyAxisExclusion {L : ℕ} (hl : A 6 ≤ L) (t : Test (Family.N L)) :
+    AxisExclusion t.targetScale where
+  atom := Axis.atom t
+  literal := fun l h => h.literal (lt_trans (by decide) t.large) t.large.ne' l
+  unary := t.not_power
+  sum := Axis.sum t
+  scale := Axis.product hl
 
 /-! ## The separation theorem at grade three -/
-namespace ThreeFours
-open QDomain
 
 /-- All operations, in both orders. The two-digit operand ranges over
 the full inverse image A₂, including arbitrary factorials and derangements. -/
@@ -616,8 +399,8 @@ theorem A₂.separate (sc : Schanuel) {L k : ℕ} (hl : A 6 ≤ L)
   have low : 9 ≤ L := by have := (Growth.aim hl 0).vast; omega
   have t := family_test low
   have h : 0 < L := by omega
-  have sx := Sector.plain hx.one_algebraic (Axis.one t hx)
-  have sy := hy.sector hl
+  have noPower := (familyAxisExclusion hl t).powers sc hx hy
+    (by positivity : 0 < 2^k)
   have eliminate : ¬ RationalCases (Family.N L) := by
     rintro (r|⟨j,a,b,u,i,v,f⟩)
     · exact Table.no_cut hl r
@@ -626,8 +409,8 @@ theorem A₂.separate (sc : Schanuel) {L k : ℕ} (hl : A 6 ≤ L)
     exact Cancel.no_relation_from ((A_mono (by decide : 6 ≤ 6)).trans hl) (k := j) u v z s rel
   rintro (ar|e|e)
   · exact eliminate (arithmetic sc (h.trans (Family.grows L)) (Family.forbid_inner h k) hx hy ar)
-  · exact Sector.excludes sc t (by positivity : 0 < 2^k) sx sy e
-  exact Sector.excludes sc t (by positivity : 0 < 2^k) sy sx e
+  · exact noPower.1 e
+  exact noPower.2 e
 
 theorem missing_of_schanuel (sc : Schanuel) {L : ℕ} (h : A 6 ≤ L) :
     ¬Writes 3 (Family.N L) := by

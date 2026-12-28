@@ -31,10 +31,12 @@ $$N(L)=2^L\,59^{1000L+1}\,c(L).$$
 
 This construction forces the same finite collection of residue tests to work for every L in the stated range.
 
+The [shared argument for powers](../../../../Math/ThreeFours/README.md#how-the-exclusions-share-a-proof) uses the weight $v_{59}-1000v_2$, which takes the value 1 at $N(L)$. If an irrational sum on the target axis splits into two one-four terms, each nonzero term is a rational multiple of the sum. [Separation](Separation.lean) shows that each multiplier has positive 199-adic valuation. Their sum would have positive valuation too, whereas the multipliers add to 1.
+
 ## Proof route
 
 1. [Unary](../../../../Math/ThreeFours/Unary.lean) constrains single-four values. [Radicals](../../../../Math/ThreeFours/Radicals.lean) tracks rational values and the square roots above them. [TwoDigit](../../../../Math/ThreeFours/TwoDigit.lean) reduces two-four expressions to a description that retains unbounded root depths.
-2. [Residues](../../../../Math/ThreeFours/Residues.lean) excludes combinations by finite arithmetic. [AlignedSums](../../../../Math/ThreeFours/AlignedSums.lean) and [Cancellation](../../../../Math/ThreeFours/Cancellation.lean) handle sums sharing a radical. [Growth](../../../../Math/ThreeFours/Growth.lean) compares prime exponents and logarithms to exclude the remaining unbounded cases.
+2. The [shared translation](../../../../Math/ThreeFours/README.md#one-translation-for-91-and-the-infinite-family) reduces the rational sum case to a quotient whose denominator has positive valuation at 199. The family supplies the [derangement certificate and final valuation argument](Separation.lean). [AlignedSums](../../../../Math/ThreeFours/AlignedSums.lean) and [Cancellation](../../../../Math/ThreeFours/Cancellation.lean) handle sums sharing a radical. [Growth](../../../../Math/ThreeFours/Growth.lean) compares prime exponents and logarithms to exclude the remaining unbounded cases.
 3. [Separation](Separation.lean) joins those arguments at the final operation. The theorem `missing_of_schanuel` takes the transcendence result as an explicit hypothesis. [Result](Result.lean) supplies its [kernel-checked proof](../../../../Exports/Schanuel/README.md).
 
 Import [`Proofs.Expressions.Real.ThreeFoursGaps.Proof`](Proof.lean) for the full result. The [general reductions](../ThreeFoursReduction/README.md) explain what can be done for an arbitrary target. The family theorem does not classify every missing number.

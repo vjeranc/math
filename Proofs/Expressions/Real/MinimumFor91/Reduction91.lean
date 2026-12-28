@@ -1,3 +1,4 @@
+import Proofs.Expressions.Real.MinimumFor91.DerangementGap
 import Math.ThreeFours.Last
 import Math.ThreeFours.PowerAxes
 import Math.ThreeFours.Exclusion
@@ -267,88 +268,11 @@ theorem no_fact (hk : 0 < k) : m.factorial ≠ 91^k := by
   rw [e] at d
   exact (by decide : ¬2 ∣ 91) (Nat.prime_two.dvd_of_dvd_pow d)
 
-private theorem cubic (hm : 8 ≤ m) : 3*m^3 < m.factorial := by
-  induction m,hm using Nat.le_induction with
-  | base => decide
-  | succ n h ih =>
-    rw [factorial_succ]
-    have h1 := Nat.pow_le_pow_left (show n+1 ≤ 2*n by omega) 3
-    have h2 := Nat.mul_le_mul_right (3*n^3) (show 8 ≤ n+1 by omega)
-    have h3 := Nat.mul_lt_mul_of_pos_left ih (show 0 < n+1 by omega)
-    nlinarith only [h1,h2,h3]
-
-/-- At 7 every zero of D comes from the explicit factor m-1. -/
 theorem no_der (hk : 0 < k) : D m ≠ 91^k := by
   intro e
-  have v : padicValNat 7 (D m) = k := by
-    rw [e,padicValNat.pow,show padicValNat 7 91 = 1 by decide +kernel,mul_one]
-  have d : 7 ∣ D m := padicValNat.dvd_of_ne_zero (by omega)
-  have parity : m%2 = 0 := by
-    have nd : ¬2 ∣ D m := by
-      rw [e]; exact fun h => (by decide : ¬2 ∣ 91) (Nat.prime_two.dvd_of_dvd_pow h)
-    have := Cancel.derParity m
-    omega
-  have r : m%14=8 := by
-    have s : ∀ i : Fin 14, 7 ∣ derMod 14 i.val → i.val=1 ∨ i.val=8 := by decide +kernel
-    have a := s ⟨m%14,by omega⟩ (by
-      change 7 ∣ derMod 14 (m%14)
-      rw [← der_period _ _ (by decide) (by decide)]
-      exact (Nat.dvd_mod_iff (by decide : 7 ∣ 14)).mpr d)
-    change m%14=1 ∨ m%14=8 at a
-    omega
-  have bound : 7^k ≤ m := by
-    obtain ⟨j,rfl⟩ : ∃ j, m=j+2 := ⟨m-2,by omega⟩
-    have u : ¬7 ∣ D j + D (j+1) := by
-      rw [← (Nat.dvd_mod_iff (by decide : 7 ∣ 14)),Nat.add_mod,
-        der_period 14 _ (by decide) (by decide),der_period 14 _ (by decide) (by decide),
-        show j%14=6 by omega,show (j+1)%14=7 by omega]
-      decide +kernel
-    rw [numDerangements_add_two,padicValNat.mul (by omega) (by intro h; rw [h] at u; simp at u),
-      padicValNat.eq_zero_of_not_dvd u,add_zero] at v
-    rw [← v]
-    exact (Nat.le_of_dvd (by omega : 0 < j+1) pow_padicValNat_dvd).trans (by omega)
-  have u : 91^k ≤ m^3 := by
-    apply le_trans _ (Nat.pow_le_pow_left bound 3)
-    rw [← pow_mul,mul_comm k,pow_mul]
-    exact Nat.pow_le_pow_left (by decide) _
-  have := cubic (show 8 ≤ m by omega)
-  have := der_bounds (show 3 ≤ m by omega)
-  omega
-
-theorem integral (h : Hit 91 m) : ∃ k : ℕ, 0 < k ∧ m = 91^k := by
-  obtain ⟨k,hk,e⟩ := h.positive_or_inverse
-  rw [Nat.abs_cast] at e
-  norm_num only [Nat.cast_ofNat] at e
-  rcases e with e|e
-  · exact ⟨k,hk,by exact_mod_cast e⟩
-  have g : 1 < (91:ℚ)^k := one_lt_pow₀ (by norm_num) hk.ne'
-  have lo : 0 < (m:ℚ) := by rw [e]; positivity
-  have hi : (m:ℚ) < 1 := by rw [e]; exact inv_lt_one_of_one_lt₀ g
-  have : m < 1 := by exact_mod_cast hi
-  have : 0 < m := by exact_mod_cast lo
-  omega
-
-theorem no_literal {i : ℕ} (a : Literal i x) (h : Hit 91 x) : False := by
-  have r : ((1/91:ℚ) < |x| ∧ |x| < 91) ∨ |x| = 444 := by
-    have b : ((1/91:ℝ) < |(x:ℝ)| ∧ |(x:ℝ)| < 91) ∨ |(x:ℝ)| = 444 := by
-      rcases a with ⟨_,u|u|u⟩|⟨_,u|u|u|u|u⟩|⟨_,u|u|u|u|u|u|u⟩ <;> rw [u] <;> norm_num
-    rw [← Rat.cast_abs] at b
-    rcases b with ⟨l,u⟩|r
-    · exact .inl ⟨Rat.cast_lt (K:=ℝ) |>.mp (by push_cast; simpa using l),by exact_mod_cast u⟩
-    exact .inr (by exact_mod_cast r)
-  obtain ⟨k,hk,e⟩ := h.positive_or_inverse
-  norm_num only [Nat.cast_ofNat] at e
-  have l : (91:ℚ) ≤ 91^k := le_self_pow₀ (by norm_num) hk.ne'
-  rcases e with e|e
-  · rcases r with r|r
-    · linarith
-    by_cases v : k=1
-    · rw [v,pow_one] at e; linarith
-    have z := pow_le_pow_right₀ (show (1:ℚ) ≤ 91 by norm_num) (show 2 ≤ k by omega)
-    linarith
-  have lo : (1/91:ℚ) < |x| := by rcases r with r|r <;> linarith
-  rw [e,one_div] at lo
-  exact (one_div_le_one_div_of_le (by norm_num : (0:ℚ)<91) l).not_gt (by simpa)
+  rcases Ratio.gap (n:=m) hk (by decide : 0 < 1) (by rwa [mul_one]) with h|⟨_,h⟩
+  · contradiction
+  exact h.not_ge (Nat.factorial_pos _)
 
 end ThreeFours.NinetyOne
 
@@ -358,104 +282,40 @@ local instance axisSeven : Fact (Nat.Prime 7) := ⟨by decide⟩
 variable {x y z : ℝ} {a b c : ℚ}
 set_option maxHeartbeats 1500000
 
-theorem base (h : Hit 91 c) (ha : 0 < a) (hc : 0 ≤ c)
-    (e : c^b.den = a^b.num) : Hit 91 a := by
-  obtain ⟨k,hk,hc'⟩ := h
-  rw [abs_of_nonneg hc] at hc'
-  have eq : a^b.num = ((91:ℕ):ℚ)^(k*(b.den:ℤ)) := by
-    rw [zpow_mul,← hc',zpow_natCast,e]
-  have hw := congrArg (padicValRat 7) eq
-  rw [padicValRat.zpow,padicValRat.zpow,show padicValRat 7 ((91:ℕ):ℚ) = 1 by decide +kernel,
-      mul_one] at hw
-  have nz : b.num * padicValRat 7 a ≠ 0 := by
-    rw [hw]
-    exact mul_ne_zero hk (by exact_mod_cast b.den_pos.ne')
-  refine ⟨padicValRat 7 a,right_ne_zero_of_mul nz,?_⟩
-  rw [abs_of_pos ha]
-  apply (zpow_left_inj₀ ha.le (by positivity) (left_ne_zero_of_mul nz)).mp
-  rw [← zpow_mul,mul_comm (padicValRat 7 a),hw,eq]
+/-- At 91 the prime 7 has multiplicity one. -/
+def axis91 : TargetScale 91 where
+  large := by decide
+  w := padicValRat 7
+  mul := fun hx hy => padicValRat.mul hx.ne' hy.ne'
+  pow := fun x _ => padicValRat.zpow x
+  unit := by decide +kernel
 
-theorem nonzero (h : Axis 91 x) : x ≠ 0 ∧ Radical x := by
-  obtain ⟨q,k,hk,e⟩ := h
-  have ne : ((91:ℕ):ℝ)^k ≠ 1 := (one_lt_pow₀ (by norm_num) hk.ne').ne'
-  have nq : q ≠ 0 := by intro z; rw [z,Rat.cast_zero,Real.rpow_zero] at e; exact ne e.symm
-  constructor
-  · intro z
-    rw [z,abs_zero,Real.zero_rpow (by exact_mod_cast nq : (q:ℝ) ≠ 0)] at e
-    exact (by positivity : ((91:ℕ):ℝ)^k ≠ 0) e.symm
-  · apply Radical.of_abs
-    apply Radical.of_rpow (abs_nonneg x) nq
-    rw [e]
-    simpa using Radical.rat ((91:ℚ)^k)
+theorem rational (h : Axis 91 (a:ℝ)) : Hit 91 a :=
+  h.rational axis91
 
-theorem rational (h : Axis 91 (a:ℝ)) : Hit 91 a := by
-  have na := (nonzero h).1
-  obtain ⟨q,k,hk,e⟩ := h
-  have hit : Hit 91 (((91:ℕ):ℚ)^k) :=
-    ⟨k,by positivity,by rw [abs_of_nonneg (by positivity),zpow_natCast]⟩
-  have f : (((91:ℕ):ℚ)^k)^q.den = |a|^q.num := by
-    apply Rat.cast_injective (α:=ℝ)
-    rw [Rat.cast_pow,Rat.cast_pow,Rat.cast_natCast,← e,clear_rpow (abs_nonneg _),
-        Rat.cast_zpow,Rat.cast_abs]
-  simpa only [Hit,abs_abs] using base hit (abs_pos.mpr (by exact_mod_cast na)) (by positivity) f
-
-/-- Descend through the roots. At the final irrational step the square
-would be 91 times a rational square, which the Jacobi test forbids. -/
+/-- At an irrational share, the odd exponent makes 91 times the first
+rational square a square. The Jacobi test excludes that square class. -/
 theorem share (h : Axis 91 z) (w : Writes 1 (z*a)) (nz : a ≠ 0) : ∃ q : ℚ, (q:ℝ) = z := by
-  obtain ⟨j,r,e⟩ := w.one_dyadic
-  induction j generalizing z a with
-  | zero =>
-    simp only [pow_zero,pow_one] at e
-    exact ⟨r/a,by rw [Rat.cast_div,e,mul_div_cancel_right₀ _ (by exact_mod_cast nz)]⟩
-  | succ j ih =>
-    by_contra iz
-    change Irrational z at iz
-    have iu : Irrational (z*a) := iz.mul_ratCast nz
-    have w2 := w.one_square iu
-    rw [pow_succ',pow_mul] at e
-    rw [mul_pow,← Rat.cast_pow] at e w2
-    obtain ⟨q,eq⟩ := ih (h.power (by decide : 0 < 2)) w2 (pow_ne_zero _ nz) e
-    have ax := h.power (by decide : 0 < 2)
-    rw [← eq] at ax w2
-    have pq : 0 < q := by exact_mod_cast (show (0:ℝ) < q by rw [eq]; exact sq_pos_of_ne_zero iz.ne_zero)
-    obtain ⟨m,_,em⟩ := rational ax
-    rw [abs_of_pos pq] at em
-    norm_num only [Nat.cast_ofNat] at em
-    rcases Int.even_or_odd m with ⟨i,hi⟩ | ⟨i,hi⟩
-    · have sq : z^2 = (((91:ℚ)^i:ℚ):ℝ)^2 := by
-        rw [← eq,em,hi,zpow_add₀ (by norm_num : (91:ℚ) ≠ 0),Rat.cast_mul,sq]
-      rcases sq_eq_sq_iff_eq_or_eq_neg.mp sq with g|g
-      · exact iz ⟨(91:ℚ)^i,g.symm⟩
-      exact iz ⟨-((91:ℚ)^i),by rw [Rat.cast_neg,g]⟩
-    have b : Atom (q*a^2) := by rwa [Atom,Rat.cast_mul]
-    apply no_twist b (by positivity)
-    refine ⟨(91:ℚ)^i*a*91,?_⟩
-    rw [em,hi,zpow_add₀ (by norm_num : (91:ℚ) ≠ 0),zpow_one,mul_comm (2:ℤ),zpow_mul]
-    norm_num
-    ring
+  by_contra iz
+  obtain ⟨j,X,_,u,⟨i,rfl⟩,e⟩ := h.odd_share axis91 iz w nz
+  apply no_twist u.2 u.1
+  refine ⟨(91:ℚ)^i*a^(2^j:ℕ)*91,?_⟩
+  norm_num only [Nat.cast_ofNat] at e
+  rw [e,zpow_add₀ (by norm_num : (91:ℚ) ≠ 0),zpow_one,mul_comm (2:ℤ),zpow_mul,
+    pow_succ (2:ℕ) j,pow_mul]
+  norm_num
+  ring
 
-theorem one (w : Writes 1 x) (h : Axis 91 x) : False := by
-  obtain ⟨q,rfl⟩ := share h (a:=1) (by simpa) one_ne_zero
-  exact no_one w (rational h)
+theorem one (w : Writes 1 x) : ¬Axis 91 x :=
+  Axis.one axis91 no_one w
 
 theorem sum (u : Writes 1 x) (v : Writes 1 y) (h : Axis 91 (x+y)) : False := by
-  obtain ⟨nz,rad⟩ := nonzero h
-  by_cases nx : x = 0
-  · exact one v (by simpa [nx] using h)
-  have add : x/(x+y)+y/(x+y) = ((1:ℚ):ℝ) := by rw [← add_div,div_self nz,Rat.cast_one]
-  obtain ⟨⟨a,ha⟩,_⟩ := (u.one_radical.div rad).rational_sum
-    (v.one_radical.div rad) one_ne_zero add
-  have na : a ≠ 0 := by
-    intro e
-    rw [e,Rat.cast_zero] at ha
-    exact div_ne_zero nx nz ha.symm
-  obtain ⟨q,hq⟩ := share h (a:=a) (by rw [ha,mul_div_cancel₀ _ nz]; exact u) na
-  obtain ⟨c,rfl⟩ : ∃ c : ℚ, (c:ℝ)=x := ⟨q*a,by rw [Rat.cast_mul,hq,ha,mul_div_cancel₀ _ nz]⟩
-  obtain ⟨b,rfl⟩ : ∃ b : ℚ, (b:ℝ)=y := ⟨q-c,by rw [Rat.cast_sub,hq]; ring⟩
-  exact no_sum u v (rational (by rw [Rat.cast_add]; exact h))
+  rcases h.sum_cases axis91 u v one with ⟨_,_,a,b,hit⟩|⟨irr,a,_,na,_,_,e,_⟩
+  · exact no_sum a b hit
+  exact irr (share h (a:=a) (by rw [← e]; exact u) na)
 
 theorem scale (u : Writes 1 x) (v : Atom b) (f : Factor x b z) (h : Axis 91 z) : False := by
-  obtain ⟨_,ny⟩ := f.nz (nonzero h).1
+  obtain ⟨_,ny⟩ := f.nz (h.nonzero axis91.large).1
   have nb : b ≠ 0 := by exact_mod_cast ny
   have rat : ∃ q : ℚ, (q:ℝ) = z := by
     rcases f with f|f|f
@@ -464,82 +324,24 @@ theorem scale (u : Writes 1 x) (v : Atom b) (f : Factor x b z) (h : Axis 91 z) :
     · exact share h (a:=b) (by rw [f,div_mul_cancel₀ _ ny]; exact u) nb
     obtain ⟨q,e⟩ := share h.inv (a:=b) (by rw [f,inv_div,div_mul_cancel₀ _ ny]; exact u) nb
     exact ⟨q⁻¹,by rw [Rat.cast_inv,e,inv_inv]⟩
-  obtain ⟨a,rfl⟩ := (f.rat_iff (nonzero h).1 rat).mpr ⟨b,rfl⟩
+  obtain ⟨a,rfl⟩ := (f.rat_iff (h.nonzero axis91.large).1 rat).mpr ⟨b,rfl⟩
   rcases f with rfl|rfl|rfl
   · exact no_mul u v (rational (by rw [Rat.cast_mul]; exact h))
   · exact no_div u v (rational (by rw [Rat.cast_div]; exact h))
   exact no_div v u (rational (by rw [Rat.cast_div]; exact h))
 
-theorem point (w : Pair a) (h : Axis 91 (a:ℝ)) : False := by
-  have hit := rational h
-  cases w with
-  | lit l => exact no_literal l hit
-  | fact m => obtain ⟨k,hk,e⟩ := integral hit; exact no_fact hk e
-  | der m => obtain ⟨k,hk,e⟩ := integral hit; exact no_der hk e
-  | sum a b => exact no_sum a b hit
-  | mul a b => exact no_mul a b hit
-  | div a b _ => exact no_div a b hit
-  | pow a b p g e => exact no_one a (base hit p g e)
+theorem axisExclusion : AxisExclusion axis91 where
+  atom := no_one
+  literal := fun l h => h.literal (by decide) (by decide) l
+  unary := fun hk _ => ⟨no_fact hk,no_der hk⟩
+  sum := sum
+  scale := scale
 
-end ThreeFours.NinetyOne
-
-namespace ThreeFours.NinetyOne
-open QDomain
-variable {x y z : ℝ} {k : ℕ}
-
-theorem faceSector (h : Face z) : Sector 91 z := by
-  cases h with
-  | @point z q u e =>
-    have a : Radical z := Radical.of_abs (by rw [e,← Rat.cast_abs]; exact Radical.rat _)
-    exact Sector.plain a.algebraic (fun w => point u (by simpa only [Axis,e] using w))
-  | sum u v => exact Sector.plain (u.one_algebraic.add v.one_algebraic) (sum u v)
-  | scale u v f =>
-    apply Sector.plain _ (scale u v f)
-    have a := u.one_radical
-    have b := v.real.one_radical
-    rcases f with rfl|rfl|rfl
-    · exact (a.mul b).algebraic
-    · exact (a.div b).algebraic
-    exact (b.div a).algebraic
-  | power u p _ v e =>
-    exact ⟨_,_,p.le,one u.real,u.real.one_algebraic,v.one_algebraic,e⟩
-
-theorem sector (w : A₂ x) : Sector 91 x := by
-  obtain ⟨j,f⟩ := w
-  obtain ⟨b,c,p,h,a,g,e⟩ := faceSector f
-  let d := (2^j:ℕ)
-  have dp : 0 < d := by unfold d; positivity
-  have nd : (d:ℝ) ≠ 0 := by positivity
-  refine ⟨b,c*(d:ℝ)⁻¹,p,h,a,g.mul (isAlgebraic_natCast _).inv,?_⟩
-  apply (pow_left_inj₀ (abs_nonneg _) (Real.rpow_nonneg p _) dp.ne').mp
-  rw [← Real.rpow_mul_natCast p,mul_assoc,inv_mul_cancel₀ nd,mul_one,← e,abs_pow]
-
-private theorem avoid (sc : Schanuel) (hk : 0 < k) (wx : Sector 91 x)
-    (wy : Sector 91 y ∨ IsAlgebraic ℚ y) : |x|^y ≠ ((91:ℕ):ℝ)^k := by
-  intro e
-  obtain ⟨a,c,pa,off,aa,ac,f⟩ := wx
-  rw [f,← Real.rpow_mul pa] at e
-  have nz : a^(c*y) ≠ 0 := by rw [e]; positivity
-  have no : a^(c*y) ≠ 1 := by rw [e]; exact (one_lt_pow₀ (by norm_num) hk.ne').ne'
-  have pos : 0 < a := by
-    rcases pa.eq_or_lt with rfl|p
-    · by_cases z : c*y = 0
-      · exact (no (by rw [z,Real.rpow_zero])).elim
-      exact (nz (Real.zero_rpow z)).elim
-    exact p
-  have ne : a ≠ 1 := by rintro rfl; exact no (Real.one_rpow _)
-  have alg : IsAlgebraic ℚ (a^(c*y)) := by rw [e]; exact (isAlgebraic_natCast _).pow _
-  have g : ∃ q : ℚ, (q:ℝ) = c*y := by
-    rcases wy with v|v
-    · exact v.exponent sc pos ne aa ac alg
-    by_contra irr
-    exact sc.transcendental_rpow pos ne aa (ac.mul v) irr alg
-  obtain ⟨q,r⟩ := g
-  exact off ⟨q,k,hk,by rw [abs_of_nonneg pa,r,e]⟩
+variable {k : ℕ}
 
 theorem off_axis (sc : Schanuel) (w : A₂ x) : ¬Axis 91 x := by
   rintro ⟨q,k,hk,e⟩
-  exact avoid sc hk (sector w) (.inr (Radical.rat q).algebraic) e
+  exact Sector.avoid sc axis91.large hk (axisExclusion.sector w) (.inr (Radical.rat q).algebraic) e
 
 theorem two : ¬ Writes 2 (91:ℝ) := by
   intro w
@@ -548,9 +350,8 @@ theorem two : ¬ Writes 2 (91:ℝ) := by
 
 /-- Neither orientation of the last power can work, at any root depth. -/
 theorem powers (sc : Schanuel) (wx : Writes 1 x) (wy : A₂ y) (hk : 0 < k) :
-    |x|^y ≠ ((91:ℕ):ℝ)^k ∧ |y|^x ≠ ((91:ℕ):ℝ)^k := by
-  have sx := Sector.plain wx.one_algebraic (one wx)
-  exact ⟨avoid sc hk sx (.inl (sector wy)),avoid sc hk (sector wy) (.inr wx.one_algebraic)⟩
+    |x|^y ≠ ((91:ℕ):ℝ)^k ∧ |y|^x ≠ ((91:ℕ):ℝ)^k :=
+  axisExclusion.powers sc wx wy hk
 
 def Remaining : Prop :=
   ∃ (j : ℕ) (x y : ℝ), Writes 1 x ∧ Writes 2 y ∧ Arithmetic x y ((91:ℝ)^(2^j:ℕ))

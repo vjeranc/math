@@ -1,7 +1,5 @@
-import Math.ThreeFours.SingleDigit
-import Proofs.Expressions.Real.MinimumFor91.AdditiveSieve
+import Math.ThreeFours.AdditiveCut
 import Proofs.Expressions.Real.MinimumFor91.LargeDiv
-import Proofs.Expressions.Real.MinimumFor91.SmallDiv
 import Proofs.Expressions.Real.MinimumFor91.DerSum
 import Proofs.Expressions.Real.MinimumFor91.Scale
 
@@ -12,29 +10,23 @@ set_option autoImplicit false
 
 export SingleDigit (magnitude_digit)
 
+/-- The family and 91 share the additive chart. Only membership of the
+second seed is new, since closure under squaring holds for the union. -/
+private theorem joint {c : Depth.Chart} (ok : c.Good) (seed : 91 ∈ c.ts) : Residues.Valid c :=
+  ⟨ok.1, seed, by simpa only [sq] using ok.2.2.2⟩
+
 theorem no_additive {x y : ℚ} (wx : Atom x) (wy : Shadow y) (h : Outer 91 (x+y)) : False := by
-  obtain ⟨s,u,g,e⟩ := wy
-  have mark := Simple.Mark.outer wx h e
   have ny : y ≠ 0 := by
     intro z
     rw [z,add_zero] at h
     exact no_one wx h.hit
   obtain ⟨k,eq⟩ := h
-  obtain ⟨z,wz,out⟩ := Residues.translate_eq wx eq
+  obtain ⟨s,z,X,Y,wz,out,hx,hy,pos,d,py⟩ := high_quotient
+    ((joint Sieve.ok (by decide +kernel)).hit k)
+    ((joint QuotientSieve.ok (by decide +kernel)).hit k)
+    (fun {_ _ _ _} => DerSum.excludes) wx wy ny eq
   rw [← abs_abs y] at out
-  cases g with
-  | lit a => exact mark.conflict (.lit a)
-  | fact m => exact mark.conflict (.fact m)
-  | sum a b => exact mark.conflict (.sum a b)
-  | mul a b => exact mark.conflict (.mul a b)
-  | pow a b p _ eq => exact mark.power a b p eq
-  | der m => exact DerSum.excludes (m:=m) (s:=s) wz (abs_pos.mpr ny) out (by rw [← e,Nat.abs_cast])
-  | @div a b wa wb nb =>
-      have d : |y|^(2^s:ℕ) = |a| / |b| := by rw [← e,abs_div]
-      have r := SmallDiv.vanishes wz out (magnitude_digit wa) (magnitude_digit wb)
-        (abs_pos.mpr nb) d
-      exact LargeDiv.excludes wz (abs_pos.mpr ny) out (magnitude_digit wa) (magnitude_digit wb)
-        (abs_pos.mpr nb) d (Growth.high (magnitude_digit wb) (abs_pos.mpr nb) r)
+  exact LargeDiv.excludes (s:=s) wz (abs_pos.mpr ny) out hx hy pos d py
 
 def ProductCase : Prop := ∃ (k s : ℕ) (Z B u : ℚ),
   Digit Z ∧ 0 < B ∧ Pair u ∧ |u| = B^(2^s:ℕ) ∧ Table.Scale (T k) Z B

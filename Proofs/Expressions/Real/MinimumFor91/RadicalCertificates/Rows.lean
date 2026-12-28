@@ -39,7 +39,7 @@ def Valid (p : ℕ) (c : List ℕ) (r a : Rows) (xs : List ℕ) :=
 instance (p : ℕ) (c : List ℕ) (r a : Rows) (xs : List ℕ) :
     Decidable (Valid p c r a xs) := by unfold Valid; infer_instance
 
-def Pass (p : ℕ) (a : Rows) := ∀ {X Y q Q : ℚ} {h : ℕ}, SumData X Y q Q h →
+def Pass (p : ℕ) (a : Rows) := ∀ {X Y q Q : ℚ} {h : ℕ}, Coordinates X Y q Q h →
     ∀ {x y : ℕ} {v : ℕ × ℕ}, x ∈ mag → Rep X (x:V) → Rep Y (y:V) →
     v ∈ candidates.zipIdx → Compatible Q v.1 → (pick a (x%p) (y%p)).testBit v.2 = true
 

@@ -117,7 +117,7 @@ private theorem unit_rule {u : V} {c : ℕ}
 theorem excludes {k s : ℕ} {Z B X Y : ℚ} (hz : Atom Z) (hb : 0 < B)
     (sg : |B| = |(91:ℚ)^(2^k:ℕ) + Z|) (hx : Table.Digit X) (hy : Table.Digit Y)
     (ny : 0 < Y) (e : B^(2^s:ℕ) = X/Y) (py : 0 < p Y) : False := by
-  obtain ⟨b,rep,hv⟩ := square_grid ok (test:=Pass) (fun _ => flip) check k s hz sg
+  obtain ⟨b,rep,hv⟩ := rectangle ok.1 (ok.hit k) (test:=Pass) (fun _ => flip) check s hz sg
   have rv := rep.pow (2^s:ℕ)
   have nx := (div_pos_iff_of_pos_right ny).mp ((pow_pos hb (2^s:ℕ)).trans_eq e)
   have hb0 : 0 ≤ p B := by

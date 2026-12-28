@@ -144,6 +144,9 @@ def edges (ps : List ℕ) : List (ℕ × ℕ) :=
   let ns := close step 500 (seeds.map (· % ps.prod))
   (ns.mergeSort (· ≤ ·)).map fun r => (r,step r)
 
+def orbitOf (n : ℕ) (ps : List ℕ) : List ℕ :=
+  close (fun x => x*x%ps.prod) 128 [n]
+
 def targets (ps : List ℕ) : List ℕ :=
   let init := crt ps (fun q => if q%2=0 then 0 else Family.residue q)
   (close (fun x => x*x%ps.prod) 24 [init]).reverse
@@ -246,11 +249,13 @@ theorem sqIter_eq {R : Type*} [Monoid R] (x : R) (n : ℕ) :
 
 /-- Every inner orbit from a point on the translated outer orbit is tested
 for its transient and one period. The two indices are independent. -/
-def Fibre {M : ℕ} (test : ZMod M → Prop) (x : ZMod M) : Prop :=
-  sqIter x 15 = sqIter x 3 ∧ ∀ i : Fin 15, test (sqIter x i.val)
+def Window {M : ℕ} (start : ℕ) (test : ZMod M → Prop) (x : ZMod M) : Prop :=
+  sqIter x (start + 12) = sqIter x start ∧ ∀ i : Fin (start + 12), test (sqIter x i.val)
 
-instance {M : ℕ} (test : ZMod M → Prop) [DecidablePred test] (x : ZMod M) :
-    Decidable (Fibre test x) := by unfold Fibre; infer_instance
+instance {M : ℕ} (start : ℕ) (test : ZMod M → Prop) [DecidablePred test] (x : ZMod M) :
+    Decidable (Window start test x) := by unfold Window; infer_instance
+
+abbrev Fibre {M : ℕ} := @Window M 3
 
 /-- A single repeat in the squaring orbit suffices to check a predicate
 at every depth. The preperiod and period may vary between certificates. -/
@@ -266,19 +271,32 @@ theorem sqIter_all {M start stop : ℕ} {test : ZMod M → Prop} {x : ZMod M}
     rw [pow_add,pow_mul,wrap,← pow_mul,← pow_add]
     exact ih _ (by omega)
 
+theorem Window.all {M start : ℕ} {test : ZMod M → Prop} {x : ZMod M}
+    (h : Window start test x) (s : ℕ) : test (x^(2^s : ℕ)) :=
+  sqIter_all (by omega : start < start + 12) h.1 h.2 s
+
 theorem Fibre.all {M : ℕ} {test : ZMod M → Prop} {x : ZMod M}
     (h : Fibre test x) (s : ℕ) : test (x^(2^s : ℕ)) :=
-  sqIter_all (by decide : 3 < 15) h.1 h.2 s
+  Window.all h s
+
+/-- Move a signed one-four operand across the equality. Reversing the
+orientation of the whole sum changes only the sign of that operand. -/
+theorem move_atom {x y T : ℚ} (w : Atom x) (h : |x+y| = T) :
+    ∃ z, Atom z ∧ |y| = |T + z| := by
+  rcases abs_choice (x+y) with f|f
+  · exact ⟨-x,w.neg,by rw [← h,f]; ring_nf⟩
+  · exact ⟨x,w,by rw [← h,f]; ring_nf; simp⟩
 
 /-- A translated target has one of the tested residues, up to sign. -/
-theorem translated {c : Chart} (ok : c.Good) {test : ZMod c.M → Prop}
+theorem translated {c : Chart} (ok : c.Closed) {T : ℚ}
+    (target : ∃ t ∈ c.ts, Rep T (t:ZMod c.M)) {test : ZMod c.M → Prop}
     (cover : ∀ t ∈ c.ts, ∀ z ∈ c.mag, test ((t:ZMod c.M)+z) ∧ test ((t:ZMod c.M)-z))
-    {L : ℕ} (hl : 9 ≤ L) (k : ℕ) {Z B : ℚ} (hz : Atom Z)
-    (cut : |B| = |(Family.N L:ℚ)^(2^k:ℕ) + Z|) :
+    {Z B : ℚ} (hz : Atom Z)
+    (cut : |B| = |T + Z|) :
     ∃ b, test b ∧ (Rep B b ∨ Rep B (-b)) := by
-  obtain ⟨t,mt,ht⟩ := ok.hit hl k
-  obtain ⟨z,mz,hz'⟩ := ok.1.digit hz
-  obtain ⟨a,ha,e⟩ : ∃ a : ZMod c.M, Rep ((Family.N L:ℚ)^(2^k:ℕ) + Z) a ∧ test a := by
+  obtain ⟨t,mt,ht⟩ := target
+  obtain ⟨z,mz,hz'⟩ := ok.digit hz
+  obtain ⟨a,ha,e⟩ : ∃ a : ZMod c.M, Rep (T + Z) a ∧ test a := by
     rcases abs_choice Z with u|u
     · rw [u] at hz'
       exact ⟨_,ht.add hz',(cover _ mt _ mz).1⟩
@@ -290,14 +308,15 @@ theorem translated {c : Chart} (ok : c.Good) {test : ZMod c.M → Prop}
   · exact ⟨_,e,.inl ha⟩
   exact ⟨_,e,.inr ha.neg⟩
 
-theorem rectangle {c : Chart} (ok : c.Good) {test : ZMod c.M → Prop}
+theorem rectangle {start : ℕ} {c : Chart} (ok : c.Closed) {T : ℚ}
+    (target : ∃ t ∈ c.ts, Rep T (t:ZMod c.M)) {test : ZMod c.M → Prop}
     (flip : ∀ a, test a → test (-a))
     (cover : ∀ t ∈ c.ts, ∀ z ∈ c.mag,
-      Fibre test ((t:ZMod c.M)+z) ∧ Fibre test ((t:ZMod c.M)-z))
-    {L : ℕ} (hl : 9 ≤ L) (k s : ℕ) {Z B : ℚ} (hz : Atom Z)
-    (cut : |B| = |(Family.N L:ℚ)^(2^k:ℕ) + Z|) :
+      Window start test ((t:ZMod c.M)+z) ∧ Window start test ((t:ZMod c.M)-z))
+    (s : ℕ) {Z B : ℚ} (hz : Atom Z)
+    (cut : |B| = |T + Z|) :
     ∃ b, Rep B b ∧ test (b^(2^s:ℕ)) := by
-  obtain ⟨a,e,ha|ha⟩ := translated ok (test:=Fibre test) cover hl k hz cut
+  obtain ⟨a,e,ha|ha⟩ := translated ok target (test:=Window start test) cover hz cut
   · exact ⟨a,ha,e.all s⟩
   refine ⟨-a,ha,?_⟩
   rcases Nat.even_or_odd (2^s) with f|f
@@ -343,9 +362,9 @@ def separate (a b c : ℕ) (yes no : List ℕ) : ℕ × ℕ × ℕ := Id.run do
 
 def key (m x : ℕ) := min (x%m) ((m-x%m)%m)
 
-def points (c : Chart) : List ℕ :=
+def points (c : Chart) (start : ℕ := 3) : List ℕ :=
   c.ts.flatMap fun t => c.mag.flatMap fun z =>
-    [t+z,t+c.M-z].flatMap fun b => (List.range 15).map fun i =>
+    [t+z,t+c.M-z].flatMap fun b => (List.range (start + 12)).map fun i =>
       key c.M (sqIter (b:ZMod c.M) i).val
 
 end ThreeFours.QDomain.Depth

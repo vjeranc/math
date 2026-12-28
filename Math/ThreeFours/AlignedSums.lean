@@ -86,7 +86,7 @@ theorem ordered (hy : AlignedSum y) :
   · exact ⟨a,b,q⁻¹,ha,hb,ia.ne_zero,ib.ne_zero,e,l,by rw [Rat.cast_inv,hq,inv_div]⟩
   · exact ⟨b,a,q,hb,ha,ib.ne_zero,ia.ne_zero,e.trans (add_comm _ _),l,hq⟩
 
-private theorem powered_digit {j : ℕ} {X : ℚ} (w : Writes 1 x)
+theorem powered_digit {j : ℕ} {X : ℚ} (w : Writes 1 x)
     (ix : Irrational (x^(2^j : ℕ))) (eq : (X:ℝ) = x^(2^(j+1) : ℕ)) :
     PositiveDigit X := by
   have pos : 0 < (X:ℝ) := by

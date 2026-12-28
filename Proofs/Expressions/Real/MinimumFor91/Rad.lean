@@ -10,7 +10,24 @@ set_option maxHeartbeats 45000000
 set_option maxRecDepth 8192
 variable {X Y q Q Z : ℚ} {h p : ℕ}
 
-theorem local_chart [Fact p.Prime] {x y : ZMod p} (s : SumData X Y q Q h)
+/-- Local residue tests use the projective coordinates of the sum.
+They never need the order on the original rational operands. -/
+structure Coordinates (X Y q Q : ℚ) (h : ℕ) : Prop where
+  dyadic : ∃ j : ℕ, h = 2^(j+1)
+  ratio : X * q^h = Y
+  total : X * (1+q)^h = Q
+
+theorem coordinates (s : SumData X Y q Q h) : Coordinates X Y q Q h :=
+  ⟨s.dyadic, s.ratio, s.total⟩
+
+/-- Exchanging the operands changes the chart parameter to its reciprocal. -/
+theorem Coordinates.swap (s : Coordinates X Y q Q h) (nq : q ≠ 0) :
+    Coordinates Y X q⁻¹ Q h := by
+  refine ⟨s.dyadic,?_,?_⟩
+  · rw [← s.ratio,inv_pow,mul_inv_cancel_right₀ (pow_ne_zero _ nq)]
+  · rw [← s.total,← s.ratio,mul_assoc,← mul_pow,mul_add,mul_one,mul_inv_cancel₀ nq,add_comm]
+
+theorem local_chart [Fact p.Prime] {x y : ZMod p} (s : Coordinates X Y q Q h)
     (hx : Rep X x) (hy : Rep Y y) :
     (x = 0 ∧ Rep Q y) ∨ ∃ a : ZMod p, y = x*a^h ∧ Rep Q (x*(1+a)^h) := by
   have one : Rep 1 (1:ZMod p) := by simpa using (Rep.nat (M:=p) 1)
@@ -28,14 +45,13 @@ theorem local_chart [Fact p.Prime] {x y : ZMod p} (s : SumData X Y q Q h)
         intro z; simp [z] at nz
       · simp [d]
     have nq : q ≠ 0 := fun z => nz (by simp [z])
-    have e : X = Y*(q⁻¹)^h := by rw [← s.ratio,inv_pow,mul_inv_cancel_right₀ (pow_ne_zero _ nq)]
-    have t : Q = Y*(1+q⁻¹)^h := by
-      rw [← s.total,← s.ratio,mul_assoc,← mul_pow,mul_add,mul_one,mul_inv_cancel₀ nq,add_comm]
+    have inv := s.swap nq
+    have pos : 0 < h := by obtain ⟨j,rfl⟩ := s.dyadic; positivity
     left
     constructor
-    · rw [e] at hx
-      simpa [zero_pow s.pos.ne'] using hx.unique (hy.mul (rq.pow h))
-    · rw [t]
+    · rw [← inv.ratio] at hx
+      simpa [zero_pow pos.ne'] using hx.unique (hy.mul (rq.pow h))
+    · rw [← inv.total]
       simpa using hy.mul ((one.add rq).pow h)
   let a := (q.num : ZMod p)/(q.den : ZMod p)
   have rq : Rep q a := by
@@ -49,7 +65,7 @@ theorem local_chart [Fact p.Prime] {x y : ZMod p} (s : SumData X Y q Q h)
     exact hy.unique (hx.mul (rq.pow _))
   · rw [← s.total]; exact hx.mul ((one.add rq).pow _)
 
-def primes : List ℕ := [31,43,127,131,61,73,37,101]
+def primes : List ℕ := [31,43,127,131,23,73,79,101]
 def ps := 2 :: primes
 def c : Chart := ⟨ps,eval% edges ps,eval% targets91 ps,eval% frac ps 2 5,eval% frac ps 4 9,eval% frac ps 2 3⟩
 theorem ok : Valid c := by decide +kernel
@@ -105,7 +121,7 @@ theorem points (w : Digit Z) (l : QDomain.p Z ≤ 0) (wx : Digit X) (wy : Digit 
   have rep (p : ℕ) (hp : p ∈ primes) : ∃ r : ZMod p, Rep Q r := by
     obtain ⟨pr,d,_⟩ := prime _ hp
     let : Fact p.Prime := ⟨pr⟩
-    rcases local_chart s (hx.project d) (hy.project d) with ⟨_,e⟩|⟨a,_,e⟩
+    rcases local_chart (coordinates s) (hx.project d) (hy.project d) with ⟨_,e⟩|⟨a,_,e⟩
     all_goals exact ⟨_,e⟩
   have mem {a b : ℕ} {u v : List ℕ} (ma : a ∈ u) (mb : b ∈ v) : a*b ∈ comb u v :=
     List.mem_flatMap.mpr ⟨a,ma,List.mem_map.mpr ⟨b,mb,rfl⟩⟩
