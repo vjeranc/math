@@ -20,6 +20,7 @@ theorem cert_exists (x : ℕ) (hx : x ∈ basis) : ∃ c : Cert, check c x = tru
   · exact ⟨c7,valid7⟩
   exact ⟨c8,valid8⟩
 
+/-- Every expression for 8567 with at most five leaves meets all five digit classes. -/
 theorem all_classes (e : Tree digits k) (v : run id e = T) (hk : k ≤ 5) :
     basis ⊆ (used e).image key := by
   intro x hx
@@ -33,6 +34,7 @@ theorem all_classes (e : Tree digits k) (v : run id e = T) (hk : k ≤ 5) :
   obtain ⟨t,u,_⟩ := subst_leaves _ e f
   exact (exclude hc t (u.trans v)).not_ge hk
 
+/-- At least five distinct digits occur in any expression for 8567 of cost at most five. -/
 theorem five_needed (e : Tree digits k) (v : run id e = 8567) (hk : k ≤ 5) :
     5 ≤ (used e).card := by
   have h := (Finset.card_le_card (all_classes e v hk)).trans Finset.card_image_le
@@ -41,6 +43,7 @@ theorem five_needed (e : Tree digits k) (v : run id e = 8567) (hk : k ≤ 5) :
 def witness : Tree digits 5 :=
   .add (.mul (.der (.fact a3)) (.add (.fact a4) a7)) (.mul (.der a5) a8)
 
+/-- The witness for 8567 is optimal in total digit count. -/
 theorem minimum : IsLeast (costs digits id 8567) 5 := by
   refine ⟨⟨witness,by decide +kernel⟩,?_⟩
   rintro j ⟨e,he⟩
@@ -53,7 +56,15 @@ end ThreeFours.Quotient.Letters.Variety
 namespace Proofs.FiveDigits8567
 open ThreeFours.Quotient.Letters.Variety
 
+open ThreeFours.Quotient
+
+/-- Every length-five expression for 8567 uses five different digits. -/
+theorem shortest_uses_five_distinct_digits (e : Tree digits 5) (h : run id e = 8567) :
+    (used e).card = 5 :=
+  le_antisymm (size e) (five_needed e h le_rfl)
+
+/-- The minimum cost of 8567 and the number of different digits at that cost are both five. -/
 theorem proof : Statement :=
-  ⟨minimum, fun e h => le_antisymm (size e) (five_needed e h le_rfl)⟩
+  ⟨minimum, shortest_uses_five_distinct_digits⟩
 
 end Proofs.FiveDigits8567

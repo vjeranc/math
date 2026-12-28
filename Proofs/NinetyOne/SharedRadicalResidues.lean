@@ -6,8 +6,10 @@ import Proofs.NinetyOne.P61
 import Proofs.NinetyOne.P73
 import Proofs.NinetyOne.P37
 import Proofs.NinetyOne.P101
-import Proofs.NinetyOne.Low
+import Proofs.NinetyOne.NonpositiveValuationProducts
 
+/-! For the shared radical case, intersect eight modular tests.
+Every candidate is eliminated when the outer 199-adic valuation is nonpositive. -/
 namespace ThreeFours.NinetyOne.Rad
 open Nat QDomain QDomain.Checks QDomain.Depth
 set_option autoImplicit false
@@ -25,9 +27,11 @@ def mask (x y : ℕ) :=
   pick P37.table (x%37) (y%37) &&&
   pick P101.table (x%101) (y%101)
 
-theorem empty : ∀ x ∈ mag, ∀ y ∈ mag, mask x y = 0 := by decide +kernel
+theorem joint_residue_mask_eq_zero : ∀ x ∈ mag, ∀ y ∈ mag, mask x y = 0 := by decide +kernel
 
-theorem excludes {X Y q Q Z : ℚ} {k h : ℕ}
+alias empty := joint_residue_mask_eq_zero
+
+theorem no_shared_radical_of_nonpositive_valuation {X Y q Q Z : ℚ} {k h : ℕ}
     (wx : Digit X) (wy : Digit Y) (w : Digit Z) (l : p Z ≤ 0) (s : SumData X Y q Q h)
     (e : Relation ((91:ℚ)^(2^k*h)) Q Z) : False := by
   obtain ⟨j,rfl⟩ := s.dyadic
@@ -47,8 +51,10 @@ theorem excludes {X Y q Q Z : ℚ} {k h : ℕ}
       P73.pass s mx hx hy mv h,
       P37.pass s mx hx hy mv h,
       P101.pass s mx hx hy mv h]
-  rw [empty x mx y my] at a
+  rw [joint_residue_mask_eq_zero x mx y my] at a
   simp at a
+
+alias excludes := no_shared_radical_of_nonpositive_valuation
 
 end ThreeFours.NinetyOne.Rad
 
@@ -61,7 +67,7 @@ def HighCommon : Prop := ∃ (k h : ℕ) (X Y q Q Z : ℚ),
 theorem high (h : Writes 3 (91:ℝ)) : HighProduct ∨ HighCommon := by
   rcases high_or_common h with a|⟨k,d,X,Y,q,Q,Z,wx,wy,w,s,e⟩
   · exact .inl a
-  exact .inr ⟨k,d,X,Y,q,Q,Z,wx,wy,w,lt_of_not_ge (fun l => Rad.excludes wx wy w l s e),s,e⟩
+  exact .inr ⟨k,d,X,Y,q,Q,Z,wx,wy,w,lt_of_not_ge (fun l => Rad.no_shared_radical_of_nonpositive_valuation wx wy w l s e),s,e⟩
 
 end ThreeFours.NinetyOne
 

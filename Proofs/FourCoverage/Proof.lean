@@ -97,6 +97,15 @@ theorem signed {k : ℕ} (n : ℤ)
 #print axioms signed
 end ThreeFours.Tape.Wide
 
+/-- A base-265 expansion extends the range by four fours per step. -/
+alias ThreeFours.Tape.coverage_base_265 := ThreeFours.Tape.small_tower
+
+/-- A base-133496 expansion extends the range by six fours per step. -/
+alias ThreeFours.Tape.coverage_base_133496 := ThreeFours.Tape.six_step
+
+/-- The factorial-base expansion starts at a larger initial budget. -/
+alias ThreeFours.Tape.coverage_base_362880 := ThreeFours.Tape.Wide.wide_step
+
 namespace Proofs.FourCoverage
 open ThreeFours ThreeFours.Tape
 

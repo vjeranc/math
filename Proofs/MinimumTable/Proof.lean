@@ -64,6 +64,10 @@ theorem domain (n : ℕ) : read index n ≠ 0 ↔ n ∈ targets := by
   have ne : n ∉ targets := fun h' => h (count.2.2 _ h')
   simp [ne,z]
 
+/-- Read the certified minimum directly, using membership in the target list. -/
+theorem minimum_of_mem_targets {n : ℕ} (h : n ∈ targets) : Minimum n (read index n) :=
+  sound n ((domain n).mpr h)
+
 #print axioms count
 #print axioms sound
 #print axioms domain

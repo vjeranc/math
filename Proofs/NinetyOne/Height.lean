@@ -1,4 +1,4 @@
-import Proofs.NinetyOne.NoCommon
+import Proofs.NinetyOne.SharedRadicalGrowth
 
 namespace ThreeFours.NinetyOne.Geo
 open Nat hiding log log_pow

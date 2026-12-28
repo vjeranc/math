@@ -21,6 +21,7 @@ theorem necessary (e : Tree Lit k) : InS (run id e) := by
   simp only [smul_eq_mul] at he
   exact ⟨a,b,by omega,by omega⟩
 
+/-- A natural expression over 4, 44 and 444 exists precisely for nonempty sums of 4 and 9. -/
 theorem support (n : ℕ) : (∃ k, k ∈ costs Lit id n) ↔ InS n := by
   constructor
   · rintro ⟨k,e,rfl⟩
@@ -28,6 +29,7 @@ theorem support (n : ℕ) : (∃ k, k ∈ costs Lit id n) ↔ InS n := by
   rintro ⟨a,b,h,rfl⟩
   exact ⟨a+b,make a b h⟩
 
+/-- The full list of unattainable natural targets includes zero and the twelve positive gaps. -/
 theorem missing (n : ℕ) : (¬∃ k, k ∈ costs Lit id n) ↔
     n ∈ [0,1,2,3,5,6,7,10,11,14,15,19,23] := by
   rw [support]
@@ -43,6 +45,7 @@ theorem missing (n : ℕ) : (¬∃ k, k ∈ costs Lit id n) ↔
   rintro v ⟨a,b,h,g⟩
   omega
 
+/-- For these three literals, the represented integers are exactly the members of OEIS A078137. -/
 theorem A078137 (n : ℕ) : (∃ k, k ∈ costs Lit id n) ↔ Squares n :=
   (support n).trans ⟨to_squares,sq_support⟩
 
@@ -51,7 +54,20 @@ end ThreeFours.Quotient.Simple
 namespace Proofs.SumsOfSquares
 open ThreeFours.Quotient.Simple
 
-theorem proof : Statement := fun n => ⟨support n, A078137 n, missing n⟩
+open ThreeFours.Quotient
+
+/-- The expression grammar realizes precisely the nonempty sums of squares of integers at least two. -/
+theorem reachable_iff_sum_of_squares (n : ℕ) : Letters.Made Lit n ↔ Squares n :=
+  A078137 n
+
+/-- The positive gaps are the twelve terms of OEIS A078135. -/
+theorem missing_positive_iff (n : ℕ) (hn : 0 < n) :
+    ¬ Letters.Made Lit n ↔ n ∈ [1,2,3,5,6,7,10,11,14,15,19,23] := by
+  simpa only [Letters.Made, List.mem_cons, hn.ne', false_or] using missing n
+
+/-- Three equivalent descriptions via sums of 4 and 9, sums of squares and the gaps. -/
+theorem proof : Statement := fun n => ⟨support n, reachable_iff_sum_of_squares n, missing n⟩
 
 #print axioms proof
+
 end Proofs.SumsOfSquares

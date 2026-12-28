@@ -1,11 +1,17 @@
-# A261414 · Generating powers of two plus one
+# Generating every power of two plus one
 
-For every $n\ge1$, the odd integer $2^n+1$ belongs to the generation closure of [A109732](../A109732/README.md). This proves existence. The numerical positions in the enumeration are not computed here.
+**For every positive n, the number 2ⁿ + 1 belongs to the generation closure of [A109732](../A109732/README.md).**
 
-[Statement](Statement.lean) · [Proof](Proof.lean) · [OEIS A261414](https://oeis.org/A261414)
+On August 25, 2015, N. J. A. Sloane introduced [OEIS A261414](https://oeis.org/A261414) to record the positions where these numbers occur. For example, 17 occurs in position 38. The entry assumes van der Poorten’s conjecture that every odd number appears. This proof supplies the membership result behind that assumption. It leaves computation of the positions separate.
 
-`InverseCollatz.a261414` expresses the reduction to 1 inductively. A number reduces if it equals 1, if it is even and its half reduces, or if its image under $x\mapsto3x-1$ reduces. [`ReachesOne.reduces`](../../Math/Collatz/Inverse.lean) converts the finite paths proved for A109732 into these derivations. The odd-number theorem then gives `power_plus_one` since $2^n+1=2\cdot2^{n-1}+1$.
+[Statement](Statement.lean) · [Proof](Proof.lean) · [@eltociear’s formulation](https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a261414.lean)
 
-Run `lake build Proofs.A261414.Proof` to check `Proofs.A261414.proof`.
+```lean
+import Proofs.A261414.Proof
+#check InverseCollatz.reduces_to_one
+#check InverseCollatz.power_plus_one
+```
 
-Adapted from [@vjeranc’s proof](https://github.com/lefttosolve2/open-math-agents/pull/369115) and @eltociear’s inductive formulation. See the [license](../../Math/Collatz/LICENSE) and [notice](../../Math/Collatz/NOTICE).
+[`ReachesOne.reduces`](../../Math/Collatz/Inverse.lean) converts a finite path into an inductive reduction. An input reduces if it equals 1, if it is even and its half reduces, or if its image under 3x − 1 reduces. The [odd-number theorem](../A109732/Proof.lean) then applies because 2ⁿ + 1 is odd for n ≥ 1.
+
+Run `lake build Proofs.A261414.Proof` to check `Proofs.A261414.proof`. Adapted from [@vjeranc’s December 25, 2026 submission](https://github.com/lefttosolve2/open-math-agents/pull/369115). See the upstream [license](../../Math/Collatz/LICENSE) and [notice](../../Math/Collatz/NOTICE).

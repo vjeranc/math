@@ -3,13 +3,15 @@ import Proofs.NinetyOne.DerRatio
 import Proofs.NinetyOne.Orbit
 import Proofs.NinetyOne.ProdRight
 
+/-! A rational product cannot reach the target when the outer digit has
+nonpositive 199-adic valuation. -/
 namespace ThreeFours.NinetyOne
 open QDomain
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
 local notation "D" => numDerangements
 
-theorem no_low_product {k s : ℕ} {Z B u : ℚ} (w : Digit Z) (l : p Z ≤ 0) (hb : 0 < B)
+theorem no_product_of_nonpositive_valuation {k s : ℕ} {Z B u : ℚ} (w : Digit Z) (l : p Z ≤ 0) (hb : 0 < B)
     (g : Pair u) (e : |u| = B^(2^s:ℕ)) (f : Table.Scale (T k) Z B) : False := by
   have r := rescale f e.symm
   have pos : 0 < |u| := e.symm ▸ pow_pos hb (2^s:ℕ)
@@ -40,12 +42,14 @@ theorem no_low_product {k s : ℕ} {Z B u : ℚ} (w : Digit Z) (l : p Z ≤ 0) (
       nlinarith
     exact Square.excludes w l hb f a v one
 
+alias no_low_product := no_product_of_nonpositive_valuation
+
 def HighProduct : Prop := ∃ (k s : ℕ) (Z B u : ℚ),
   Digit Z ∧ 0 < p Z ∧ 0 < B ∧ Pair u ∧ |u| = B^(2^s:ℕ) ∧ Table.Scale (T k) Z B
 
 theorem high_or_common (h : Writes 3 (91:ℝ)) : HighProduct ∨ Common := by
   rcases multiplicative h with ⟨k,s,Z,B,u,w,hb,g,e,f⟩|c
-  · exact .inl ⟨k,s,Z,B,u,w,lt_of_not_ge (fun l => no_low_product w l hb g e f),hb,g,e,f⟩
+  · exact .inl ⟨k,s,Z,B,u,w,lt_of_not_ge (fun l => no_product_of_nonpositive_valuation w l hb g e f),hb,g,e,f⟩
   exact .inr c
 
 end ThreeFours.NinetyOne

@@ -24,3 +24,6 @@ namespace Proofs.KnuthThree
 theorem proof : Statement := OMA.S_oeis_a139003.main
 
 end Proofs.KnuthThree
+
+/-- Factorial and integer square root reach every positive integer from 3. -/
+alias Knuth.reachable_from_three := OMA.S_oeis_a139003.main

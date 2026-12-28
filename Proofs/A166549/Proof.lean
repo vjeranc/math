@@ -1063,3 +1063,6 @@ end HalvingCount
 
 theorem Proofs.A166549.proof : Proofs.A166549.Statement :=
   HalvingCount.a166549
+
+/-- Barbera’s formula for an odd starting value, assuming a first hit of 1. -/
+alias HalvingCount.halvings_of_odd_start := HalvingCount.a166549

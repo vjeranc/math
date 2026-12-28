@@ -42,6 +42,9 @@ theorem minimum_284 :
   rintro k ⟨s,rfl,w⟩
   exact Nat.lt_of_not_ge (fun h => missing_stock h w)
 
+/-- The lower bound concerns any two freely chosen digits, even when they differ. -/
+alias no_two_digits_for_284_progression := missing_family
+
 end ThreeFours.Decimal
 
 namespace Proofs.ThreeDigits284

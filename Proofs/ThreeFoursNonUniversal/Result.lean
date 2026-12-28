@@ -17,12 +17,14 @@ theorem smaller_missing : ¬Writes 3 (Family.N (A 6)) :=
 theorem infinitely_many_missing : InfinitelyManyMissing :=
   infinitely_many_of_schanuel OAI.NumberTheory.Transcendence.schanuel
 
-theorem answer : ¬ (∀ n : ℕ, 0 < n → Writes 3 (n:ℝ)) :=
+theorem three_fours_not_universal : ¬ (∀ n : ℕ, 0 < n → Writes 3 (n:ℝ)) :=
   infinitely_many_missing.not_universal
+
+alias answer := three_fours_not_universal
 
 end ThreeFours
 
-#print axioms ThreeFours.answer
+#print axioms ThreeFours.three_fours_not_universal
 #print axioms ThreeFours.infinitely_many_missing
 #print axioms ThreeFours.Writes.surface
 #print axioms ThreeFours.A₂.separate

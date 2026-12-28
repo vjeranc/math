@@ -86,6 +86,7 @@ theorem lower (h : check a p q = true) (e : Tree (L p q) k) :
         (Nat.pow_le_pow_right (by omega) jh.1))
     rw [tail _ z]; omega
 
+/-- Count both literals on the same tree. Two price assignments give necessary inequalities for 91. -/
 theorem bounds (e : Tree (L p q) k) (he : run id e = 91) :
     ∃ i j : ℕ, k=i*p+j*q ∧ i+4*j ≥ 6 ∧ 4*i+j ≥ 8 := by
   obtain ⟨i,j,h,⟨u,hu⟩,⟨v,hv⟩⟩ := reprice e
@@ -95,6 +96,7 @@ theorem bounds (e : Tree (L p q) k) (he : run id e = 91) :
   rw [hv,he,end_light7] at g
   exact ⟨i,j,h,f,g⟩
 
+/-- One of the four candidate expressions costs at most as much as any given expression for 91. -/
 theorem cheaper (e : Tree (L p q) k) (he : run id e = 91) : best p q ≤ k := by
   obtain ⟨i,j,rfl,h,g⟩ := bounds e he
   unfold best
@@ -104,6 +106,7 @@ theorem cheaper (e : Tree (L p q) k) (he : run id e = 91) : best p q ≤ k := by
     have h1 := Nat.mul_le_mul_right p u <;>
     have h2 := Nat.mul_le_mul_right q v <;> omega
 
+/-- Realize the minimum of the four candidate prices by an explicit expression. -/
 theorem realize (p q : ℕ) : best p q ∈ costs (L p q) id 91 := by
   let x : Tree (L p q) p := .atom 4 _ (.inl ⟨rfl,rfl⟩)
   let y : Tree (L p q) q := .atom 7 _ (.inr ⟨rfl,rfl⟩)
@@ -120,6 +123,7 @@ theorem realize (p q : ℕ) : best p q ∈ costs (L p q) id 91 := by
   · rw [show 8*q = q+q+((q+q+q)+(q+q+q)) by omega]
     exact ⟨.add (.mul y y) (.add z z),rfl⟩
 
+/-- The least price of 91 for arbitrary nonnegative integer prices of 4 and 7. -/
 theorem price91 (p q : ℕ) : IsLeast (costs (L p q) id 91) (best p q) := by
   refine ⟨realize p q,?_⟩
   rintro k ⟨e,he⟩
@@ -130,7 +134,16 @@ end ThreeFours.Quotient.Letters.Choice
 namespace Proofs.LiteralPrices91
 open ThreeFours.Quotient.Letters.Choice
 
-theorem proof : Statement := price91
+open ThreeFours.Quotient
+
+/-- Expanded price formula, with the charge for 4 first and the charge for 7 second. -/
+theorem minimum_price_91 (p q : ℕ) :
+    IsLeast (costs (L p q) id 91) (min (min (6*p) (2*p+q)) (min (p+4*q) (8*q))) :=
+  price91 p q
+
+/-- Four explicit inventories suffice for every assignment of prices. -/
+theorem proof : Statement := minimum_price_91
 
 #print axioms proof
+
 end Proofs.LiteralPrices91

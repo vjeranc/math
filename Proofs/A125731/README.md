@@ -1,13 +1,17 @@
-# A125731 · Minimum relaxed path length from 1
+# Which targets can 1 reach under the relaxed Collatz rules?
 
-A positive target $n$ has a nonnegative minimum step count exactly when $3\nmid n$. Multiples of 3 receive the value $-1$.
+**Exactly the positive integers coprime to 3.** A move sends x to 3x + 1, or to x/2 when x is even.
 
-[Statement](Statement.lean) · [Proof](Proof.lean) · [OEIS A125731](https://oeis.org/A125731)
+David Applegate and N. J. A. Sloane introduced [OEIS A125731](https://oeis.org/A125731) on February 2, 2007. It records the shortest path length from 1, with −1 for unreachable targets. They conjectured that every positive nonmultiple of 3 has a nonnegative entry. The [reverse question](../RelaxedCollatz/README.md) concerns paths ending at 1.
 
-The [path library](../../Math/Collatz/Steps.lean) defines `layer k` as all values reached from 1 in exactly $k$ moves. If a target appears in any layer, `steps` takes the least such index.
+[Statement](Statement.lean) · [Proof](Proof.lean) · [@PieLord757’s formulation](https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a125731.lean)
 
-`RelaxedCollatz.from_one_iff` proves both directions. The operation $3x+1$ always returns a value congruent to 1 modulo 3, and halving preserves coprimality to 3. The [relaxed reachability theorem](../RelaxedCollatz/Proof.lean) supplies a path to every remaining positive target. The two cases give `a125731` and `unreachable`.
+```lean
+import Proofs.A125731.Proof
+#check RelaxedCollatz.from_one_iff
+#check RelaxedCollatz.steps_nonneg_of_three_not_dvd
+```
 
-Run `lake build Proofs.A125731.Proof` to check `Proofs.A125731.proof`.
+The move 3x + 1 always returns a value congruent to 1 modulo 3, and halving preserves coprimality to 3. Conversely, [`RelaxedCollatz.reach`](../RelaxedCollatz/Proof.lean) gives a path to each positive target coprime to 3. The [path library](../../Math/Collatz/Steps.lean) defines `layer k` as all values reached from 1 in exactly k moves. The first layer containing a target gives its minimum. The proof classifies which minima exist without computing their individual values.
 
-Adapted from [@vjeranc’s proof](https://github.com/lefttosolve2/open-math-agents/pull/368327) and @PieLord757’s statement. See the [license](../../Math/Collatz/LICENSE) and [notice](../../Math/Collatz/NOTICE).
+Run `lake build Proofs.A125731.Proof` to check `Proofs.A125731.proof`. Adapted from [@vjeranc’s December 25, 2026 submission](https://github.com/lefttosolve2/open-math-agents/pull/368327). See the upstream [license](../../Math/Collatz/LICENSE) and [notice](../../Math/Collatz/NOTICE).

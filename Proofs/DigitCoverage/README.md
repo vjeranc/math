@@ -1,9 +1,17 @@
-# Which digit sets reach every natural number?
+# One small digit suffices to reach every natural number
 
-A set of decimal digits reaches every natural number under the [natural expression rules](../../Math/Digits/README.md) exactly when it contains at least one of 0, 1, 2 or 3.
+A decimal alphabet generates every natural number **exactly when it contains at least one of 0, 1, 2 or 3**. Each digit can be reused.
 
-Each of those digits gives 1 by factorial or repeated derangement. Then D(1) = 0 and adding 1 repeatedly gives every natural number. Conversely, [`small_input`](Proof.lean) proves by induction that an expression evaluating below 4 must use a digit below 4.
+[Statement](Statement.lean) · [Proof](Proof.lean) · [Natural expression rules](../../Math/Digits/README.md)
 
-[Statement](Statement.lean) · [Proof](Proof.lean) · [Preserving every minimum](../MinimalAlphabet34578/README.md)
+This project asks which digits suffice when the length is unrestricted. It is enough to test the single target **1**. If the alphabet includes a digit below four, the following expressions each use just one digit, with `D` denoting derangement.
 
-Run `lake build Proofs.DigitCoverage.Proof`.
+```math
+0! = 1 = D(2) = D(D(3)).
+```
+
+With 1 available, `D(1) = 0` supplies zero and repeated addition gives every positive integer. Conversely, if every input is at least four, each allowed operation keeps the result at least four. The lemma `small_input` proves this by induction on the expression.
+
+`Proofs.DigitCoverage.covers_iff_reaches_one` gives the single-target test and `Proofs.DigitCoverage.proof` gives the alphabet criterion. Run `lake build Proofs.DigitCoverage.Proof`.
+
+To preserve [the shortest length for every target](../MinimalAlphabet34578/README.md), five particular digits are necessary.

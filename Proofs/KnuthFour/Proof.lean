@@ -107,3 +107,6 @@ theorem proof : Statement :=
   ⟨OMA.S_oeis_a242465.main, Knuth.integer_universal⟩
 
 end Proofs.KnuthFour
+
+/-- Every positive integer is reachable from a single 4 under the real rules. -/
+alias Knuth.reachable_from_four := OMA.S_oeis_a242465.main

@@ -1,5 +1,7 @@
 import Proofs.NinetyOne.Same
 
+/-! Exclude the last rational sum by considering the 199-adic valuations
+of its two summands and the spacing of their predecessors. -/
 namespace ThreeFours.NinetyOne.Geo
 open Nat QDomain Cancel QDomain.Growth
 set_option autoImplicit false
@@ -11,7 +13,7 @@ local instance : Fact (Nat.Prime 199) := ⟨by decide⟩
 local notation "D" => numDerangements
 variable {n m k a i j d b : ℕ} {X Y R Z q : ℚ}
 
-theorem native (s : Split R X Y) (x : Digit X) (y : Digit Y) (z : Digit Z)
+theorem no_split_of_positive_valuations (s : Split R X Y) (x : Digit X) (y : Digit Y) (z : Digit Z)
     (lt : Y<X) (px : 0 < p X) (py : 0 < p Y) (hz : 0 < p Z) (hr : 0 < R)
     (h : Linked R (Z^(2^k:ℕ))) : False := by
   obtain ⟨a,t,v⟩ := ray z hz
@@ -111,7 +113,7 @@ theorem after_end (x : Top n) (y : m=0 ∨ Top m) (l : m<n)
   obtain ⟨wb,bnd⟩ := split_seed u s v z eq hr h (f.trans p.1) (g.trans p.2)
   exact sum_end v z hr h wb full bnd (win _ ((min_le_left _ _).trans bn))
 
-theorem no_sum (g : LastSum) : False := by
+theorem no_final_sum (g : LastSum) : False := by
   obtain ⟨k,X,Y,R,Z,x,y,lt,z,hz,hr,s,h⟩ := g
   have hx := (level x.2).nonneg.1
   have hy := (level y.2).nonneg.1
@@ -122,7 +124,7 @@ theorem no_sum (g : LastSum) : False := by
     have eq : p R = min (p X) (p Y) := s.val x y hr ne
     omega
   rcases same with a|⟨u,v⟩
-  · exact native s x y z lt a.1 a.2 hz hr h
+  · exact no_split_of_positive_valuations s x y z lt a.1 a.2 hz hr h
   obtain ⟨b,j,t⟩ := ray z hz
   have big := t.base.2
   have c := close t z h hr (by positivity) (j:=0) (by norm_num; omega)
@@ -142,5 +144,8 @@ theorem no_sum (g : LastSum) : False := by
     rw [pow_zero,pow_one,mul_sub,mul_one,mul_div_cancel₀ _ x.1.ne']
   obtain ⟨n,m,rfl,rfl,l,un,um⟩ := w.predecessors c u v
   exact after_end un um l z hz hr h
+
+alias native := no_split_of_positive_valuations
+alias no_sum := no_final_sum
 
 end ThreeFours.NinetyOne.Geo

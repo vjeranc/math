@@ -13,6 +13,7 @@ name = "Math"
 [[lean_exe]]
 name = "replaySchanuel"
 root = "ReplaySchanuel"
+srcDir = "Exports/Schanuel"
 
 [[lean_lib]]
 name = "Proofs"

@@ -2,6 +2,21 @@
 
 [`Math.ThreeFours`](../ThreeFours.lean) builds on the [real grammar](../Shared/RealFours.lean). It supplies the common machinery for the [infinite family](../../Proofs/ThreeFoursNonUniversal/README.md), [91](../../Proofs/NinetyOne/README.md) and [arbitrary-target reductions](../../Proofs/ThreeFoursReduction/README.md).
 
+[The history of three and four fours](History.md) traces the printed problems from Whitworth and Turton to Ball, Eckenstein and OEIS A242465. The [export index](../../Exports/README.md) lists the results that use Schanuel.
+
+## Results
+
+| Result | Import | Theorem in `ThreeFours` |
+|---|---|---|
+| [Infinitely many gaps](../../Proofs/ThreeFoursNonUniversal/README.md) | `Proofs.ThreeFoursNonUniversal.Proof` | `infinitely_many_missing` |
+| [Lower bound for 91](../../Proofs/NinetyOne/README.md) | `Proofs.NinetyOne.Proof` | `NinetyOne.not_writable_with_three_fours` |
+| [Minimum for 91](../../Proofs/NinetyOne/README.md) | `Proofs.NinetyOne.Proof` | `NinetyOne.minimum_fours_eq_four` |
+| [First positive gap](../../Proofs/FirstHundred/README.md) | `Proofs.FirstHundred.Proof` | `NinetyOne.least_positive_gap_for_three_fours` |
+| [Arbitrary target](../../Proofs/ThreeFoursReduction/README.md) | `Proofs.ThreeFoursReduction.Proof` | `writes_three_iff_normal_form` |
+| [Certified minima](../../Proofs/MinimumTable/README.md) | `Proofs.MinimumTable.Proof` | `Batch.Lookup.minimum_of_mem_targets` |
+
+## Reusable lemmas
+
 | Module | What to import it for |
 |---|---|
 | [Unary](Unary.lean), [Radicals](Radicals.lean) | The structure of a single digit, iterated roots and rational powers |

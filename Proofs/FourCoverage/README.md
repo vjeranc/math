@@ -4,12 +4,14 @@ For each integer $t\ge0$, every integer $x$ with $|x|\le R$ can be written with 
 
 [Statement](Statement.lean) · [Proof](Proof.lean) · [Real grammar](../../Math/Shared/RealFours.lean)
 
+Ball’s [September 1912 addenda](https://archive.org/details/mathematicalrecr00ball_0/page/n21/mode/1up) report four-four coverage through 877. The [seven gaps](../../Math/ThreeFours/History.md) in his list through 1,000 are the seven targets from 878 through 947 listed below. The Lean proof starts at 877 and extends coverage by adding fours.
+
 | Number of fours | Inclusive radius $R$ | Theorem in `ThreeFours.Tape` |
 |---|---|---|
-| $4+4t$ | $871\cdot265^t+6$ | `small_tower` |
+| $4+4t$ | $871\cdot265^t+6$ | `coverage_base_265` |
 | $5$ | $1597$ | `start5` |
-| $9+6t$ | $114493\cdot133496^t+307128$ | `six_step` |
-| $363+6t$ | $2^{1021}\cdot362880^t+2^{1007}$ | `Wide.wide_step` |
+| $9+6t$ | $114493\cdot133496^t+307128$ | `coverage_base_133496` |
+| $363+6t$ | $2^{1021}\cdot362880^t+2^{1007}$ | `coverage_base_362880` |
 
 ## From residues to intervals
 

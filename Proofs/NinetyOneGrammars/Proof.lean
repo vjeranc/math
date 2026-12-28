@@ -10,7 +10,13 @@ theorem transferred {k : ℕ} (h : k ∈ restricted {4} 91) : 4 ≤ k :=
   ExpressionCost.lower_of_inclusion (fours_subset_real 91)
     (by simpa using ThreeFours.NinetyOne.cost) h
 
+/-- The real four puzzle charges one for each 4 and permits free square roots. -/
+theorem minimum_91_real_fours : IsLeast {k : ℕ | Writes k (91 : ℝ)} 4 :=
+  ThreeFours.NinetyOne.cost
+
+/-- Compare 91 with all digits, with the five-digit basis, with real fours,
+and with natural-number fours. The respective costs are 3, 3, 4 and 6. -/
 theorem proof : Statement :=
-  ⟨digits91, basis91, ThreeFours.NinetyOne.cost, onlyFour⟩
+  ⟨digits91, basis91, minimum_91_real_fours, onlyFour⟩
 
 end Proofs.NinetyOneGrammars

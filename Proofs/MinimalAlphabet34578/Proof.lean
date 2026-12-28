@@ -6,6 +6,7 @@ set_option autoImplicit false
 set_option maxHeartbeats 800000
 variable {k n : ℕ} {S : Finset ℕ}
 
+/-- Replace every decimal leaf by an expression of the same unit cost over 3, 4, 5, 7 and 8. -/
 theorem reduce (e : Tree digits k) :
     ∃ t : Tree digits k, run id t=run id e ∧ used t ⊆ basis := by
   apply subst_leaves
@@ -22,6 +23,7 @@ theorem reduce (e : Tree digits k) :
   · exact ⟨a8,rfl,by decide⟩
   exact ⟨.der a4,by decide,by decide⟩
 
+/-- An expression of any attainable cost can be chosen to use at most five distinct digits. -/
 theorem five_suffice (n k : ℕ) (h : k ∈ costs digits id n) :
     ∃ e : Tree digits k, run id e = n ∧ (used e).card ≤ 5 := by
   obtain ⟨a,rfl⟩ := h
@@ -62,6 +64,7 @@ theorem forced (e : Tree digits k) (hk : k=1) (h : run id e ∈ basis) :
     have v := positive b
     omega
 
+/-- All ten-digit minima survive a restriction exactly when the five required digits remain. -/
 theorem classification (S : Finset ℕ) : preserves S ↔ basis ⊆ S := by
   constructor
   · intro h n hn
@@ -73,6 +76,7 @@ theorem classification (S : Finset ℕ) : preserves S ↔ basis ⊆ S := by
   obtain ⟨e,u,f⟩ := reduce a
   exact ⟨e,u,f.trans w⟩
 
+/-- Among alphabets of size at most five, only the basis preserves every minimum. -/
 theorem unique_smallest (S : Finset ℕ) :
     preserves S ∧ S.card ≤ 5 ↔ S = basis := by
   rw [classification]
@@ -86,7 +90,26 @@ end ThreeFours.Quotient.Letters.Variety
 
 namespace Proofs.MinimalAlphabet34578
 
-theorem proof : Statement :=
-  ThreeFours.Quotient.Letters.Variety.classification
+open ThreeFours.Quotient ThreeFours.Quotient.Letters.Variety
+
+/-- Keeping the five required digits preserves every attainable length, including
+all lengths above the minimum that were possible with the full alphabet. -/
+theorem preserves_all_costs_iff (S : Finset ℕ) :
+    (∀ n : ℕ, restricted S n = costs digits id n) ↔ basis ⊆ S := by
+  constructor
+  · intro h
+    apply (classification S).mp
+    intro n k optimal
+    change k ∈ restricted S n
+    rw [h n]
+    exact optimal.1
+  intro h n
+  apply Set.Subset.antisymm (restricted_subset S n)
+  rintro k ⟨e, he⟩
+  obtain ⟨t, ht, hu⟩ := reduce e
+  exact ⟨t, ht.trans he, hu.trans h⟩
+
+/-- The minimum-preserving alphabets are the supersets of {3, 4, 5, 7, 8}. -/
+theorem proof : Statement := classification
 
 end Proofs.MinimalAlphabet34578

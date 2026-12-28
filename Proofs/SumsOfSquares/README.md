@@ -1,17 +1,30 @@
-# Which values can 4, 44 and 444 reach?
+# Expressions over 4, 44 and 444 give exactly OEIS A078137
 
-With the literals 4, 44 and 444, the reachable natural numbers are **exactly the nonempty sums of squares greater than one**. Equivalently, they are the numbers `4a + 9b` with natural `a, b` and `a + b > 0`.
+**Every integer from 24 onward is reachable.** Below 24, exactly 4, 8, 9, 12, 13, 16, 17, 18, 20, 21 and 22 are reachable.
 
-[Statement](Statement.lean) · [Proof](Proof.lean) · [Grammar](../../Math/Shared/NaturalExpressions/Tree.lean) · [OEIS A078137](https://oeis.org/A078137)
+[Statement](Statement.lean) · [Proof](Proof.lean) · [Natural expression rules](../../Math/Digits/README.md)
 
-The operations are addition, multiplication, natural exponentiation, factorial and derangement `D`. Each literal costs its number of written digits. The theorem allows every finite budget. The complete list of unreachable natural numbers is **0, 1, 2, 3, 5, 6, 7, 10, 11, 14, 15, 19, 23**.
+Our question is which values the literals 4, 44 and 444 generate using addition, multiplication, natural powers, factorial and derangement `D`. The cost of a literal is its number of written digits. Here any finite cost is allowed.
 
-## Why two generators suffice
+## Why this is a sum-of-squares problem
 
-- The smallest literal is 4, and every literal is divisible by 4. The [alphabet theorem](../../Math/Shared/NaturalExpressions/Alphabet.lean) reduces reachability to nonempty sums of 4 and `D(4) = 9`.
-- Both generators are squares. Every even square greater than one is a positive multiple of 4. Every odd square greater than one equals 9 plus a nonnegative multiple of 4. [Squares](../../Math/Digits/Squares.lean) proves both directions.
-- For `n ≥ 24`, take `b = n mod 4` and `a = ⌊n/4⌋ − 2b`. The [construction](../../Math/Digits/Semigroup.lean) gives an expression using `a + b` fours.
+The [alphabet theorem](../../Math/Shared/NaturalExpressions/Alphabet.lean) applies because 4 is the smallest literal and divides every other literal. It reduces the set of reachable values to nonempty sums of 4 and `D(4) = 9`.
 
-The construction need not minimize cost. For example, 24 is a sum of six fours, while `4!` costs one.
+```math
+\{4a+9b : a,b\in\mathbb{N},\ a+b>0\}
+= \left\{\sum_{i=1}^{k} r_i^2 : k\ge1,\ r_i\in\mathbb{N},\ r_i\ge2\right\}.
+```
 
-The Lean theorem `Proofs.SumsOfSquares.proof` combines `support`, `A078137` and `missing` in `ThreeFours.Quotient.Simple`. Run `lake build Proofs.SumsOfSquares.Proof` from the repository root.
+Both generators are squares. Every positive even square is a multiple of 4, and every odd square above one equals 9 plus a nonnegative multiple of 4. [Squares](../../Math/Digits/Squares.lean) proves both directions. The equality concerns reachability. For example, 24 needs six terms as a sum of 4s and 9s but only one digit as `4!`.
+
+## The OEIS connection
+
+Reinhard Zumkeller recorded the sums of squares in [A078137](https://oeis.org/A078137) and their positive complement in [A078135](https://oeis.org/A078135) in 2002. The expression grammar gives a separate description of those same sets. The twelve positive gaps are **1, 2, 3, 5, 6, 7, 10, 11, 14, 15, 19 and 23**. Zero is also unreachable because sums here must be nonempty.
+
+In [A078135](https://oeis.org/A078135), Fung Cheok Yin observed that once 24 through 27 are covered, adding 4 covers every larger integer. In [A078137](https://oeis.org/A078137), Hieronymus Fischer gave the explicit coefficients used by [the Lean construction](../../Math/Digits/Semigroup.lean) for each integer at least 24.
+
+```math
+b=n\bmod 4,\qquad a=\lfloor n/4\rfloor-2b,\qquad n=4a+9b.
+```
+
+`Proofs.SumsOfSquares.reachable_iff_sum_of_squares` and `missing_positive_iff` give the two OEIS characterizations. Run `lake build Proofs.SumsOfSquares.Proof`.

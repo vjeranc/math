@@ -1,10 +1,12 @@
-# Exact four counts for 2,944 targets
+# Minimum number of fours for 2,944 targets
 
 [Statement](Statement.lean) · [Proof](Proof.lean)
 
+The [three-fours puzzle](../../Math/ThreeFours/History.md) fixes a budget. This table varies the budget and asks for the least number of fours needed by each target.
+
 [`Batch.exactThreeList`](BatchMinima.lean) proves that 2,763 distinct targets through 2,000,000 have minimum **exactly three**. [Expressions](../../Math/FourBounds/BatchUpper.lean) give the upper bounds. [`Tested.exclude`](../../Math/FourBounds/BatchLogic.lean) rules out two fours in the full real grammar using the [three-fours reduction](Certified.lean) and finite residue checks.
 
-[`Batch.Lookup`](Proof.lean) contains a partial table. Its `count` and `domain` theorems identify 2,944 distinct targets with nonzero entries. Its `sound` theorem proves that each such entry is the true minimum. These include zero and 11 positive targets at cost one, 168 at cost two, the 2,763 at cost three and [91](../NinetyOne/Result.lean) at cost four. A zero **entry** means the table has no answer.
+[`Batch.Lookup`](Proof.lean) contains a partial table. Its `count` and `domain` theorems identify 2,944 distinct targets with nonzero entries. Use `minimum_of_mem_targets` to obtain the exact minimum from a proof of list membership. The theorem `sound` gives the same conclusion from a nonzero entry. These include zero and 11 positive targets at cost one, 168 at cost two, the 2,763 at cost three and [91](../NinetyOne/Result.lean) at cost four. A zero **entry** means the table has no answer.
 
 ```lean
 import Proofs.MinimumTable.Proof

@@ -31,3 +31,6 @@ theorem Proofs.A125731.proof : Proofs.A125731.Statement := by
   · simp [hu, RelaxedCollatz.unreachable n hu]
   have h := RelaxedCollatz.a125731 n hn hu
   simp [hu, h, show RelaxedCollatz.steps n ≠ -1 by omega]
+
+/-- The minimum path length from 1 is nonnegative for a positive target coprime to 3. -/
+alias RelaxedCollatz.steps_nonneg_of_three_not_dvd := RelaxedCollatz.a125731

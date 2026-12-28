@@ -16,3 +16,6 @@ end InverseCollatz
 
 theorem Proofs.A261414.proof : Proofs.A261414.Statement :=
   ⟨InverseCollatz.a261414, InverseCollatz.power_plus_one⟩
+
+/-- Every positive input has an inductive reduction to 1. -/
+alias InverseCollatz.reduces_to_one := InverseCollatz.a261414

@@ -1,4 +1,4 @@
-import Proofs.NinetyOne.Low
+import Proofs.NinetyOne.NonpositiveValuationProducts
 
 namespace ThreeFours.NinetyOne.Unary
 open Nat QDomain Cancel

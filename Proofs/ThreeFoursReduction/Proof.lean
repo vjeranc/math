@@ -256,8 +256,19 @@ end ThreeFours.ThreeTest
 namespace Proofs.ThreeFoursReduction
 open ThreeFours.ThreeTest
 
+/-- The two-four projection and the exact three-four reduction, with a
+strictly smaller predecessor in the unary cases above 100. -/
 theorem proof : Statement :=
   ⟨fun _ => projection_iff, fun _ hn => form_iff hn, fun _ hn => descent_iff hn⟩
 
 #print axioms proof
 end Proofs.ThreeFoursReduction
+
+/-- Two fours reach a rational target exactly when its projection has a witness. -/
+alias ThreeFours.rational_projection_iff_two_fours := ThreeFours.ThreeTest.projection_iff
+
+/-- The six possible forms of a positive target written with three fours. -/
+alias ThreeFours.writes_three_iff_normal_form := ThreeFours.ThreeTest.form_iff
+
+/-- Reduce targets above 100 to the literal, binary or smaller unary cases. -/
+alias ThreeFours.writes_three_iff_descent_above_100 := ThreeFours.ThreeTest.descent_iff

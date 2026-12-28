@@ -1,20 +1,32 @@
-# Collatz path library
+# Relaxed Collatz paths and ordinary halving counts
 
-[`Math.Collatz`](../Collatz.lean) provides the natural-number definitions and lemmas used by the five proofs.
+Four proofs allow a choice of moves at even values. The fifth counts steps on the **ordinary** Collatz trajectory and assumes the trajectory reaches 1. None establishes termination of the ordinary map.
 
-| Module | Reusable objects | Applications |
+[Alf van der Poorten’s 2005 generation question](https://oeis.org/A109732) leads to a path problem with the move 3x − 1. David Applegate and N. J. A. Sloane recorded minimum path lengths for 3x + 1 in February 2007, both [from 1](https://oeis.org/A125731) and [to 1](https://oeis.org/A127885). In [September 2015](https://mathoverflow.net/questions/216358/relaxed-collatz-3x1-conjecture), Max Alekseyev explicitly asked whether every positive start has a relaxed path to 1.
+
+## Results and imports
+
+| Question | Import | Theorem |
 |---|---|---|
-| [Relaxed](Relaxed.lean) | The relation allowing $3x+1$ at every input and halving at even inputs | [Relaxed Collatz](../../Proofs/RelaxedCollatz/README.md) |
-| [Steps](Steps.lean) | Exact path lengths from 1, the minimum length and the sentinel $-1$ | [A125731](../../Proofs/A125731/README.md) |
-| [Inverse](Inverse.lean) | The $3x-1$ relation, inductive reductions and their interpretation in odd coordinates | [A109732](../../Proofs/A109732/README.md) and [A261414](../../Proofs/A261414/README.md) |
-| [HalvingCount](HalvingCount.lean) | Ordinary Collatz iterates, parity words and conversion between accelerated and ordinary step counts | [A166549](../../Proofs/A166549/README.md) |
+| [Can every positive start reach 1 under the relaxed rules?](../../Proofs/RelaxedCollatz/README.md) | `Proofs.RelaxedCollatz.Proof` | `RelaxedCollatz.reach_one` |
+| [Which targets can 1 reach?](../../Proofs/A125731/README.md) | `Proofs.A125731.Proof` | `RelaxedCollatz.from_one_iff` |
+| [Does the generation rule cover every positive odd integer?](../../Proofs/A109732/README.md) | `Proofs.A109732.Proof` | `InverseCollatz.all_odd` |
+| [Does it cover every 2ⁿ + 1 for positive n?](../../Proofs/A261414/README.md) | `Proofs.A261414.Proof` | `InverseCollatz.power_plus_one` |
+| [How many halvings precede the first 1?](../../Proofs/A166549/README.md) | `Proofs.A166549.Proof` | `HalvingCount.first_hit` |
+
+Import [`Math.Collatz`](../Collatz.lean) for the reusable [relaxed relation](Relaxed.lean), [step counts](Steps.lean), [inverse moves](Inverse.lean) and [ordinary iterates](HalvingCount.lean).
 
 ## One certificate for both signs
 
-[`Math.Shared.CollatzStaircase`](../Shared/CollatzStaircase.lean) is the common reachability argument. Its integer paths allow $x\mapsto3x-1$ and halving at even inputs. Positive paths give the inverse relation. Negating a negative path gives the relaxed relation.
+[`Math.Shared.CollatzStaircase`](../Shared/CollatzStaircase.lean) uses integer paths allowing 3x − 1 at every input and halving at even inputs. Positive paths give the inverse relation. Negating the values on a negative path changes the sign in the triple step and preserves halving.
+
+```math
+-\bigl(3(-x)-1\bigr)=3x+1,\qquad
+-\frac{-x}{2}=\frac{x}{2}.
+```
 
 1. `Stair.E` encodes a path by a weighted staircase. `Stair.E.path` recovers legal steps from an endpoint equation.
-2. `Stair.staircase` proves by induction that each retained state has a representation. The Lean kernel checks the base range $20\le X\le2350$ and reductions to smaller offsets. A state records two ratios in intervals and residues modulo 32 and 81.
+2. `Stair.staircase` proves by induction that each retained state has a representation. The Lean kernel checks the base range from 20 through 2350 and the reductions to smaller offsets. A state records two ratios in intervals and residues modulo 32 and 81.
 3. `Stair.ratios` supplies suitable powers of 3 and 2. `Stair.join` connects nonzero endpoints of the same sign when the target is coprime to 3.
 
-The staircase adapts [@vjeranc’s A125731 proof](https://github.com/lefttosolve2/open-math-agents/blob/33c8b4987b77ccbe08b70c3e78415ac9d6fc7431/proofs/oeis-a125731.lean). The work credits Ho2ru and Harry-Jing for discussions of ordered power sums. The [license](LICENSE) and [notice](NOTICE) cover the adapted Left to Solve sources here, in the shared staircase and in the linked proof directories.
+The staircase adapts [@vjeranc’s A125731 proof](https://github.com/lefttosolve2/open-math-agents/blob/33c8b4987b77ccbe08b70c3e78415ac9d6fc7431/proofs/oeis-a125731.lean). The [December 25, 2026 submission](https://github.com/lefttosolve2/open-math-agents/pull/368327) credits [Ho2ru](https://lefttosolve.com/p/oeis-a125731/agent.txt) and [Harry-Jing](https://lefttosolve.com/p/oeis-a261414/agent.txt) for their work on ordered power sums. The [license](LICENSE) and [notice](NOTICE) cover the adapted Left to Solve sources here, in the shared staircase and in the linked proof directories.

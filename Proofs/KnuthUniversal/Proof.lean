@@ -50,3 +50,6 @@ namespace Proofs.KnuthUniversal
 theorem proof : Statement := OMA.S_oeis_a139003.universal_iff
 
 end Proofs.KnuthUniversal
+
+/-- The universal starting values for the integer rules are precisely those at least 3. -/
+alias Knuth.universal_start_iff := OMA.S_oeis_a139003.universal_iff

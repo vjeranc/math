@@ -45,6 +45,7 @@ theorem few {P : Poly 2} (h : Form k P) (hk : k < 3)
     · exact mixed hx hy (by rwa [Nat.mul_comm y x] at he)
     exact square hx hy he
 
+/-- Below the derangement threshold, equality with y + y is the only way to save a literal. -/
 theorem parabola (hx : 4 ≤ x) (hy : 4 ≤ y)
     (ht : x*x+y < numDerangements (min x y)) :
     IsLeast (costs (names (pair x y)) id (x*x+y)) (if y=x*x then 2 else 3) := by
@@ -67,7 +68,24 @@ end ThreeFours.Quotient.Letters.Specialize
 namespace Proofs.Parabola
 open ThreeFours.Quotient.Letters.Specialize
 
+open ThreeFours.Quotient
+
+/-- A two-literal expression for x²+y exists precisely on the parabola y=x²,
+provided x and y are at least four and the target is below the first derangement. -/
+theorem two_literals_iff_square (x y : ℕ) (hx : 4 ≤ x) (hy : 4 ≤ y)
+    (ht : x*x+y < numDerangements (min x y)) :
+    2 ∈ costs (names (pair x y)) id (x*x+y) ↔ y = x*x := by
+  have h := parabola hx hy ht
+  constructor
+  · intro e
+    have le := h.2 e
+    split at le <;> omega
+  · intro he
+    simpa only [ite_eq_left he] using h.1
+
+/-- The exact minimum is two on the parabola and three elsewhere under the hypotheses. -/
 theorem proof : Statement := fun _ _ hx hy ht => parabola hx hy ht
 
 #print axioms proof
+
 end Proofs.Parabola

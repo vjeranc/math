@@ -1,15 +1,25 @@
-# When does x² + y cost only two literals?
+# When do two literals suffice for x² + y?
 
-Give each occurrence of `x` or `y` unit cost. Suppose both are natural numbers at least 4 and **x² + y < D(min(x, y))**, where `D` counts derangements. The least cost is **two if y = x² and three otherwise**.
+In this project we vary two **literal values** while keeping the cost of each occurrence equal to one. The inputs may have multiple decimal digits. The target `x² + y` always has the three-occurrence expression `x × x + y`.
 
-[Statement](Statement.lean) · [Proof](Proof.lean) · [Grammar](../../Math/Shared/NaturalExpressions/Tree.lean)
+[Statement](Statement.lean) · [Proof](Proof.lean) · [Natural expression rules](../../Math/Digits/README.md)
+
+For natural numbers `x, y ≥ 4`, suppose `x² + y < D(min(x, y))`, where `D` counts derangements. Then
+
+```math
+C_{x,y}(x^2+y)=
+\begin{cases}
+2 & \text{if } y=x^2,\\
+3 & \text{otherwise.}
+\end{cases}
+```
 
 For example, take `x = 6`. With `y = 36`, the target 72 is just 36 + 36. With `y = 37`, the target 73 requires three occurrences, as in 6 × 6 + 37. Both targets are below `D(6) = 265`.
 
 ## Why the threshold matters
 
-The grammar allows addition, multiplication, natural exponentiation, factorial and derangement. Below the stated threshold, [`strip`](../../Math/Shared/NaturalExpressions/Specialize.lean) reduces any expression to a sum and product formula of equal cost.
+The operations are addition, multiplication, natural exponentiation, factorial and derangement. Every subexpression has value at least the smaller literal. The [`strip` theorem](../../Math/Shared/NaturalExpressions/Specialize.lean) shows that a power, factorial or derangement would already reach the threshold. Only addition and multiplication remain.
 
-A [single occurrence](../../Math/Digits/Parabola.lean) gives only `x` or `y`. With two occurrences the possibilities reduce to three sums and three products. Only `y + y` can equal the target, precisely when `y = x²`. The expression `x × x + y` always supplies the three-occurrence upper bound.
+A [single occurrence](../../Math/Digits/Parabola.lean) gives either `x` or `y`. With two occurrences there are three possible sums and three possible products. Only `y + y` can equal the target, precisely when `y = x²`.
 
-The Lean theorem `Proofs.Parabola.proof` uses `ThreeFours.Quotient.Letters.Specialize.parabola`. Run `lake build Proofs.Parabola.Proof` from the repository root.
+`Proofs.Parabola.two_literals_iff_square` gives the shortcut criterion. `Proofs.Parabola.proof` gives the minimum in both cases. Run `lake build Proofs.Parabola.Proof`. Compare [changing prices while keeping literal values fixed](../LiteralPrices91/README.md).

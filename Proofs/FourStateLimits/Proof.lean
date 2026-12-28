@@ -69,7 +69,7 @@ theorem many (t : ℕ) : ∃ n : ℕ, t ≤ n ∧ Writes 1 (n:ℝ) := by
     have f := Nat.self_le_factorial b
     nlinarith
 
-theorem no_constant (t : ℕ) : ∃ n : ℕ, Writes 1 (n:ℝ) ∧
+theorem no_constant_bit_query_bound (t : ℕ) : ∃ n : ℕ, Writes 1 (n:ℝ) ∧
     ∀ s, Observed n s → t < s.card := by
   obtain ⟨a,l,w⟩ := many (265+2^(t+1))
   refine ⟨a,w,fun s h => ?_⟩
@@ -94,7 +94,7 @@ theorem residue_collision (m t : ℕ) (hm : 0 < m) :
   rw [Nat.mod_eq_zero_of_dvd dv,Nat.mod_eq_zero_of_dvd (dvd_mul_of_dvd_right dv _)]
 
 #print axioms read_all
-#print axioms no_constant
+#print axioms no_constant_bit_query_bound
 #print axioms residue_collision
 end ThreeFours.Tape
 
@@ -104,7 +104,7 @@ set_option maxHeartbeats 2400000
 
 /-- No fixed list of modular features, even with exact bit length and
     a fixed number of high bits, determines the minimum. -/
-theorem prefix_collision (m k t : ℕ) (hm : 0 < m) :
+theorem equal_prefix_and_residue_different_minima (m k t : ℕ) (hm : 0 < m) :
     ∃ x y : ℕ, t ≤ x ∧ t ≤ y ∧ k ≤ x.log2 ∧ y.log2 = x.log2 ∧
       highBits k x = highBits k y ∧ x % m = y % m ∧ Batch.Minimum x 1 ∧ Batch.Minimum y 2 := by
   obtain ⟨a,ma,v⟩ := many m
@@ -151,7 +151,10 @@ theorem prefix_collision (m k t : ℕ) (hm : 0 < m) :
   · rw [← l]; exact Nat.log2_self_le (by omega)
   rw [← l]; exact (Nat.log2_lt (by omega)).mp (by omega)
 
-#print axioms prefix_collision
+#print axioms equal_prefix_and_residue_different_minima
+alias no_constant := no_constant_bit_query_bound
+alias prefix_collision := equal_prefix_and_residue_different_minima
+
 end ThreeFours.Tape
 
 namespace ThreeFours.Contexts
@@ -188,7 +191,7 @@ namespace Proofs.FourStateLimits
 open ThreeFours ThreeFours.Tape
 
 theorem proof : Statement := by
-  refine ⟨?_, no_constant, prefix_collision, ?_⟩
+  refine ⟨?_, no_constant_bit_query_bound, equal_prefix_and_residue_different_minima, ?_⟩
   · intro n w hn s h
     exact required_bits w hn s h
   · intro S inst n hn q

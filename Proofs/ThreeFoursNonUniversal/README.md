@@ -4,6 +4,10 @@ There are arbitrarily large positive integers that cannot be expressed with exac
 
 [Statement](Statement.lean) · [Proof](Proof.lean)
 
+## Origin
+
+Arkadiusz Wesolowski’s [OEIS A242465](https://oeis.org/A242465) (2014) asks for the minimum number of symbols and operators with exactly three fours. Before one can minimize that number, an expression must exist. Here we study that existence question. The [historical record](../../Math/ThreeFours/History.md) includes the three-four constructions of 1912 and the effect of allowing logarithms.
+
 ## Rules
 
 [`ThreeFours.Writes k x`](../../Math/Shared/RealFours.lean) means a finite expression for the real value x using exactly k fours. A single 4 can mean 4, 0.4 or the repeating decimal $0.\overline4$. The literal table also allows two or three fours together, with an optional decimal point and repeating suffix.
@@ -16,7 +20,7 @@ All names are in the namespace `ThreeFours`.
 
 | Lean result | Meaning |
 |---|---|
-| [`answer`](Result.lean) | The universal claim is false. |
+| [`three_fours_not_universal`](Result.lean) | The universal claim is false. |
 | [`infinitely_many_missing`](Result.lean) | For every bound there is a larger missing integer. |
 | [`missing_from`](Result.lean) | Every member of the family below is missing once L ≥ A(6). |
 | [`SmallerWitness.identity` and `SmallerWitness.missing`](Witness.lean) | At the first certified index, the multiplier can be written explicitly. |
@@ -31,6 +35,6 @@ This construction forces the same finite collection of residue tests to work for
 
 1. [Unary](../../Math/ThreeFours/Unary.lean) constrains single-four values. [Radicals](../../Math/ThreeFours/Radicals.lean) tracks rational values and the square roots above them. [Family](../../Math/ThreeFours/Family.lean) reduces two-four expressions to a description that retains unbounded root depths.
 2. [Residues](../../Math/ThreeFours/Residues.lean) excludes combinations by finite arithmetic. [Cancellation](../../Math/ThreeFours/Cancellation.lean) handles irrational factors that cancel, including sums sharing a radical. [Growth](../../Math/ThreeFours/Growth.lean) compares prime exponents and logarithms to exclude the remaining unbounded cases.
-3. [Separation](Separation.lean) joins those arguments at the final operation. The theorem `missing_of_schanuel` takes the transcendence result as an explicit hypothesis. [Result](Result.lean) supplies its [kernel-checked proof](../../README.md#checking-the-proofs).
+3. [Separation](Separation.lean) joins those arguments at the final operation. The theorem `missing_of_schanuel` takes the transcendence result as an explicit hypothesis. [Result](Result.lean) supplies its [kernel-checked proof](../../Exports/Schanuel/README.md).
 
 Import [`Proofs.ThreeFoursNonUniversal.Proof`](Proof.lean) for the full result. The [general reductions](../ThreeFoursReduction/README.md) explain what can be done for an arbitrary target. The family theorem does not classify every missing number.

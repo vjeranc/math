@@ -33,3 +33,6 @@ end InverseCollatz
 
 theorem Proofs.A109732.proof : Proofs.A109732.Statement :=
   ⟨InverseCollatz.a109732, InverseCollatz.all_odd⟩
+
+/-- Every positive input admits a path to 1 under the inverse moves. -/
+alias InverseCollatz.reaches_one := InverseCollatz.a109732

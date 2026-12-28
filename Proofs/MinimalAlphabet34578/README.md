@@ -1,14 +1,22 @@
-# The unique smallest alphabet preserving every minimum
+# Why 3, 4, 5, 7 and 8 are the unique smallest alphabet
 
-A set of decimal digits preserves the minimum cost of **every natural number** exactly when it contains **{3, 4, 5, 7, 8}**. Consequently this is the unique such set of size at most five.
+**These five digits suffice to preserve the minimum length for every natural number.** Every alphabet with this property must contain all five. The digits can repeat. The alphabet is a set, so their order has no significance.
 
-The [natural-number grammar](../../Math/Shared/NaturalExpressions/Tree.lean) counts each digit occurrence once. Digits may be repeated. The operations are addition, multiplication, natural exponentiation, factorial and derangement D. The [statement](Statement.lean) uses [the full ten-digit cost and its restriction](../../Math/Digits/Basis.lean).
+[Statement](Statement.lean) · [Proof](Proof.lean) · [Natural expression rules](../../Math/Digits/README.md)
 
-## Proof
+## Replacing five digits for free
 
-1. **Sufficiency.** The missing digits are all attainable at unit cost. Use 3! = 6, D(4) = 9 and the chain D(3) = 2, D(2) = 1, D(1) = 0. [Leaf substitution](../../Math/Shared/NaturalExpressions/Leaves.lean) replaces every occurrence without changing its value or cost.
-2. **Necessity.** Each required digit has [minimum one](../../Math/Digits/Basis.lean) with the full alphabet. A binary operation costs at least two. The factorial outputs below 9 are 1, 2 and 6. The derangement outputs below 9 are 0, 1 and 2. Hence a one-digit expression for 3, 4, 5, 7 or 8 has to use that digit itself.
+This project asks what happens when we restrict the ten decimal digits while keeping addition, multiplication, natural powers, factorial and derangement `D`. The cost of an expression is the number of digit occurrences. Each omitted digit has a replacement costing exactly one.
 
-[Proof.lean](Proof.lean) proves `classification`, `unique_smallest` and `Proofs.MinimalAlphabet34578.proof`. Run `lake build Proofs.MinimalAlphabet34578.Proof`.
+```math
+3 \xrightarrow{D} 2 \xrightarrow{D} 1 \xrightarrow{D} 0,
+\qquad 3! = 6, \qquad D(4) = 9.
+```
 
-Compare [mere reachability](../DigitCoverage/README.md), a [single target needing five distinct digits](../FiveDigits8567/README.md), and the [cost of 91 under these rules](../NinetyOneGrammars/README.md).
+[Leaf substitution](../../Math/Shared/NaturalExpressions/Leaves.lean) therefore preserves the value and cost of **any** expression. For example, any occurrence of 9 can become `D(4)` even inside a power.
+
+Conversely, test the five targets 3, 4, 5, 7 and 8. Each costs one with all digits available. A one-occurrence expression cannot have a binary operation. Its final unary operation cannot produce any of the five targets either. The factorial outputs below 9 are 1, 2 and 6, and the derangement outputs below 9 are 0, 1 and 2. Each target must therefore be available as a literal.
+
+`Proofs.MinimalAlphabet34578.proof` classifies the alphabets. `preserves_all_costs_iff` shows they even preserve the full set of attainable lengths. Run `lake build Proofs.MinimalAlphabet34578.Proof`.
+
+Compare [reaching every target](../DigitCoverage/README.md) and [a single target that forces five distinct digits](../FiveDigits8567/README.md).

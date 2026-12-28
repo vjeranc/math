@@ -1,5 +1,5 @@
 import Proofs.NinetyOne.Balance
-import Proofs.NinetyOne.High
+import Proofs.NinetyOne.SharedRadicalResidues
 
 namespace ThreeFours.NinetyOne.Geo
 open Nat QDomain Cancel Checks

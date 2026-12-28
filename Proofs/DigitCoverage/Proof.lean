@@ -6,6 +6,7 @@ set_option autoImplicit false
 set_option maxHeartbeats 800000
 variable {k n : ℕ} {S : Finset ℕ}
 
+/-- A value below four requires at least one leaf below four, even with arbitrarily many unary steps. -/
 theorem small_input (e : Tree digits k) (h : run id e < 4) :
     ∃ x ∈ used e, x ≤ 3 := by
   induction e with
@@ -44,6 +45,7 @@ theorem small_input (e : Tree digits k) (h : run id e < 4) :
     obtain ⟨x,g,l⟩ := ih (by omega)
     exact ⟨x,Finset.mem_union.mpr (.inl g),l⟩
 
+/-- A decimal alphabet generates every natural number exactly when it contains 0, 1, 2 or 3. -/
 theorem coverage (S : Finset ℕ) : covers S ↔ ∃ x ∈ S, x ≤ 3 := by
   constructor
   · intro h
@@ -71,7 +73,17 @@ end ThreeFours.Quotient.Letters.Variety
 
 namespace Proofs.DigitCoverage
 
-theorem proof : Statement :=
-  ThreeFours.Quotient.Letters.Variety.coverage
+open ThreeFours.Quotient.Letters.Variety
+
+/-- For the natural rules, the single target 1 tests coverage of all natural numbers. -/
+theorem covers_iff_reaches_one (S : Finset ℕ) :
+    covers S ↔ ∃ k, available S 1 k := by
+  refine ⟨fun h => h 1, ?_⟩
+  rintro ⟨_, e, he, hu⟩
+  obtain ⟨x, hx, lt⟩ := small_input e (by omega)
+  exact (coverage S).mpr ⟨x, hu hx, lt⟩
+
+/-- Classify all decimal alphabets that generate every natural target. -/
+theorem proof : Statement := coverage
 
 end Proofs.DigitCoverage

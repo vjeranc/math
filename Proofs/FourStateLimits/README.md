@@ -4,10 +4,12 @@ A fixed number of leading bits, the exact bit length and any fixed collection of
 
 [Statement](Statement.lean) · [Proof](Proof.lean) · [Real grammar](../../Math/Shared/RealFours.lean)
 
+The [minimum table](../MinimumTable/README.md) uses residue tests to certify lower bounds. This result asks how far those tests and simple summaries of the input could go on their own.
+
 ## Observing the target
 
-- **Bits.** For a one-four integer $n\ge265$, a certificate based on the input length and [selected bit positions](../../Math/FourBounds/Prefix.lean) must inspect every bit below the leading one. Flipping any skipped bit preserves the length and changes the answer by the [one-four gap theorem](../../Math/ThreeFours/Unary.lean). Theorems `required_bits`, `read_all` and `no_constant` give the required positions and the resulting unbounded query count.
-- **Prefixes and residues.** For any modulus $m>0$, choose a one-four factorial $u$ divisible by $m$. Take a much larger one-four value $x$ so the interval of inputs sharing its leading bits has width greater than $2u$. One of $x-u$ and $x+u$ stays in that interval. It costs two fours and cannot cost one. Theorem `prefix_collision` handles finitely many moduli by taking their product.
+- **Bits.** For a one-four integer $n\ge265$, a certificate based on the input length and [selected bit positions](../../Math/FourBounds/Prefix.lean) must inspect every bit below the leading one. Flipping any skipped bit preserves the length and changes the answer by the [one-four gap theorem](../../Math/ThreeFours/Unary.lean). Theorems `required_bits`, `read_all` and `no_constant_bit_query_bound` give the required positions and the resulting unbounded query count.
+- **Prefixes and residues.** For any modulus $m>0$, choose a one-four factorial $u$ divisible by $m$. Take a much larger one-four value $x$ so the interval of inputs sharing its leading bits has width greater than $2u$. One of $x-u$ and $x+u$ stays in that interval. It costs two fours and cannot cost one. Theorem `equal_prefix_and_residue_different_minima` handles finitely many moduli by taking their product.
 
 ## Observing the expression
 

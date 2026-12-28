@@ -6,7 +6,7 @@
 
 ## The forest equation
 
-Write `S(a)` for a tree with child forest `a`. Conjugation `R` reverses sibling order at every level. Transpose `T` fixes the empty forest and takes `S(a) b` to `S(T(b)) T(a)`. Both are involutions. The question in Knuth’s *The Art of Computer Programming*, §7.2.1.6, exercise 17, asks when `R(T(f)) = T(R(f))`, equivalently `RTRT(f) = f`.
+Write `S(a)` for a tree with child forest `a`. Conjugation `R` reverses sibling order at every level. Transpose `T` fixes the empty forest and takes `S(a) b` to `S(T(b)) T(a)`. Both are involutions. The question in [Knuth’s *The Art of Computer Programming*, §7.2.1.6, exercise 17](Notes.md#knuths-exercises), asks when `R(T(f)) = T(R(f))`, equivalently `RTRT(f) = f`.
 
 [Donaghey’s reduction](../../Math/Forests/Prim.lean) contracts unary nesting and removes interior leaf siblings. It commutes with both operations. The proposed list of [primitive representatives](../../Math/Forests/Fixed.lean) has eight entries. Lean packages each forest under an auxiliary root, excluded from its size.
 
@@ -26,15 +26,16 @@ The open issue is whether the list is exhaustive. Testing a given forest for fix
 
 Start from the empty forest and append one leaf after each step.
 
-```text
-A(0)   = []
-A(n+1) = R(T(A(n))) ++ [leaf]
+```math
+A_0 = [], \qquad A_{n+1}= R(T(A_n)) \,\mathbin{+\!+}\, [\mathrm{leaf}].
 ```
+
+Here $\mathbin{+\!+}$ concatenates forests.
 
 A return at index `k` means `R(A(k)) = A(k)`. The [orbit lemmas](../../Math/Forests/AOrbit.lean) rule out consecutive returns starting at index 2. They still allow an isolated return at or after 5.
 
 1. [Descent](../../Math/Forests/Descent.lean) recovers a return from every nontrivial primitive solution after orienting it and removing its two outer leaves. Each recursive step strictly reduces the core’s node count.
-2. [Returns.lean](Returns.lean) reverses those steps. Every return at `k ≥ 2` constructs a primitive fixed forest with exactly `k(k+3)/2` nodes. Indices 2 and 4 give sizes 5 and 14. A return at `k ≥ 5` would produce at least 20 nodes and therefore a new representative.
+2. [Returns.lean](Returns.lean) reverses those steps. Every return at `k ≥ 2` constructs a primitive fixed forest with exactly $\frac{k(k+3)}{2}$ nodes. Indices 2 and 4 give sizes 5 and 14. A return at `k ≥ 5` would produce at least 20 nodes and therefore a new representative.
 3. [Classification.lean](Classification.lean) proves `generated_iff`. Starting with the empty forest, one leaf, two leaves and the forests constructed from actual returns, include their transposes. These are exactly the primitive solutions.
 4. [Proof.lean](Proof.lean) extends this description to all forests in `by_returns` and proves the precise range of their reductions in `primitive_range`. The theorem `statement_iff_returnTimes` identifies the remaining conjecture. The final theorem `proof` takes the missing no-return bound as an explicit hypothesis.
 

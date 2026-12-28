@@ -1,5 +1,7 @@
 import Proofs.NinetyOne.SharedSize
 
+/-! Factorial spacing excludes the shared radical branch for an outer digit
+with positive 199-adic valuation. -/
 namespace ThreeFours.NinetyOne.Geo
 open Nat QDomain Cancel
 set_option autoImplicit false
@@ -133,7 +135,7 @@ theorem shared_compare (x : Top n) (z : Digit Z) (hz : 0 < p Z) (d0 : 0 < d)
   have := mul_lt_mul_of_pos_right lower hr
   linarith [bounds.1]
 
-theorem no_shared (g : HighCommon) : False := by
+theorem no_shared_radical_of_positive_valuation (g : HighCommon) : False := by
   obtain ⟨k,d,X,Y,q,R,Z,x,y,z,hz,s,e⟩ := g
   have f := shared_link x y z hz s e
   obtain ⟨px,py⟩ := shared_low x y z hz s f
@@ -144,10 +146,12 @@ theorem no_shared (g : HighCommon) : False := by
   obtain ⟨size,up⟩ := shared_exp xn ym l c h px py z hz e
   exact shared_compare xn z hz s.pos size up c.pos (shared_near xn ym l s size) e f
 
+alias no_shared := no_shared_radical_of_positive_valuation
+
 end ThreeFours.NinetyOne.Geo
 
 namespace ThreeFours.NinetyOne
-theorem rational_only (w : Writes 3 (91:ℝ)) : HighProduct := (high w).resolve_right Geo.no_shared
+theorem rational_only (w : Writes 3 (91:ℝ)) : HighProduct := (high w).resolve_right Geo.no_shared_radical_of_positive_valuation
 end ThreeFours.NinetyOne
 
 #print axioms ThreeFours.NinetyOne.rational_only

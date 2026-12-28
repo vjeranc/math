@@ -25,6 +25,7 @@ for dir in Proofs/*/ OpenProblems/*/; do
     }
 done
 ensure_mathlib
-./scripts/schanuel.sh
+./Exports/Schanuel/prepare.sh
 lake build Math Proofs OpenProblems
 lake env lean scripts/Audit.lean
+lake env lean Exports/Usage.lean
