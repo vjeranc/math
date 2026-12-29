@@ -49,7 +49,7 @@ The displayed quotient is a nonzero integer since the canceled factors divide $A
 x+j\le g_j\frac{|A_i(-j)|}{\prod_{\ell\in C_i}|\ell-j|}. \qquad\text{(2)}
 ```
 
-For distances to distinct labels, the $v$-th largest is at most $k-v$ because there are at least $v$ labels within distance $v-1$ of $j$, including $j$. For any polynomial expression at this probe, its absolute value is at most the product of the distances of its labels, each raised to at least 2 by replacing $w$ with $\max(2,w)$. This follows by induction since $a+b\le ab$ for $a,b\ge2$. Hence any such product on $v\le k-2$ labels is at most
+Order the distances to distinct labels from largest to smallest. The distance at position $v$ is at most $k-v$ because there are at least $v$ labels within distance $v-1$ of $j$, including $j$. For any polynomial expression at this probe, its absolute value is at most the product of the distances of its labels, each raised to at least 2 by replacing $w$ with $\max(2,w)$. This follows by induction since $a+b\le ab$ for $a,b\ge2$. Hence any such product on $v\le k-2$ labels is at most
 
 ```math
 U_v=\frac{(k-1)!}{(k-1-v)!}.
@@ -83,9 +83,9 @@ Indeed let $v=\max_i(p_i-q_i)$. For $v ≤ 0$, the bound follows term by term fr
 
 If $s=0$, all denominators divide their numerators, so $q\le k/2$ and $h ≥ q$. If $s=1$ and $q\ge k-2$, (2) has $g_j=1$ and $n_i\le2$, so $x\le U_2$. Hence we may assume $q\le k-3$.
 
-**When $h ≥ q$ or $q ≤ 2$**, the usual central estimates suffice. For $h ≥ 4$ in this case, $q\le\min(h,k-3)\le m+\lfloor(h-1)/2\rfloor$, and $a\le\lfloor(k+h)/2\rfloor\le m+\lfloor(h-1)/2\rfloor+2$. Apply Section 8 of [Entropy.md](Entropy.md). For $1\le h\le3$, we have $q\le3\le m-1$ and $a\le m+2$. Odd widths follow from Section 2 of Entropy.md. At even widths choose $c=m$. The estimate $|H(-c)|/(tD)\le e^{1/d}(e/d+1/e)<1$ and the four central probes in Quotients.md exclude a late root. These tests use $t\ge d^2/e$, which follows from the polynomial interval construction.
+**When $h ≥ q$ or $q ≤ 2$, the usual central estimates suffice.** For $h ≥ 4$ in this case, $q\le\min(h,k-3)\le m+\lfloor(h-1)/2\rfloor$, and $a\le\lfloor(k+h)/2\rfloor\le m+\lfloor(h-1)/2\rfloor+2$. Apply Section 8 of [Entropy.md](Entropy.md). For $1\le h\le3$, we have $q\le3\le m-1$ and $a\le m+2$. Odd widths follow from Section 2 of Entropy.md. At even widths choose $c=m$. The estimate $|H(-c)|/(tD)\le e^{1/d}(e/d+1/e)<1$ and the four central probes in Quotients.md exclude a late root. These tests use $t\ge d^2/e$, which follows from the polynomial interval construction.
 
-**When $s=1$, $h<q$ and $q ≥ 3$**, let $i$ be the unique summand with remaining poles. At any $j\in R_i$ we have $g_j=1$. The single component entropy bound with scale $k$ gives
+**When $s=1$, $h<q$ and $q ≥ 3$, just one summand has remaining poles.** Denote its index by $i$. At any $j\in R_i$ we have $g_j=1$. The single component entropy bound with scale $k$ gives
 
 ```math
 |A_i(-j)|\le(k/e)^{a_i}\exp\left(\frac1k\sum_{\ell=0}^{k-1}|\ell-j|\right)

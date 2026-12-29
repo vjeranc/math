@@ -43,7 +43,7 @@ with equal-sized disjoint nonempty sets. Write $C$ for a signed product of such 
 
 In the raw fraction rules a denominator always misses at least one leaf. This follows by following the left child in the denominator. A numerator of degree $n$ must be a pure product. Indeed both children at a multiplication must attain their full degree, and both addition and division include a denominator in every numerator term. A denominator of degree $n-1$ requires a singleton divided by the product of the other leaves. To see this, only a leaf or a division with left denominator of maximal degree and right numerator a pure product can attain that degree.
 
-**If $L=0$, then $f=C\prod X_i$**, with the product of extra literals on unused indices. This is true at a leaf. Products propagate the equality and quotients are impossible. At a sum the lower bound is tight, forcing both children to be pure products and the result to be a constant block.
+**If $L=0$, then $f=C\prod X_i$.** The extra literals use indices outside the constant blocks. This is true at a leaf. Products propagate the equality and quotients are impossible. At a sum the lower bound is tight, forcing both children to be pure products and the result to be a constant block.
 
 **If $U=0$, then $f=X_j/(C\prod X_i)$.** The only possibilities are a leaf or a quotient using equality on the left in the upper bound and on the right in the lower bound.
 

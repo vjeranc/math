@@ -77,7 +77,7 @@ Hence $\log_k x\le Z+o(k)$, contradicting (1).
 
 ## Placing the sum inside another tree
 
-There is a second version for a subtree surrounded by arbitrary operations on $s$ further labels. Retain the same notation for the inner sum. Suppose selected factors of total degree at least $s+\epsilon k$ **do not divide $P$**, and
+There is a second version for a subtree surrounded by arbitrary operations on $s$ further labels. Retain the same notation for the inner sum. Suppose selected factors of total degree at least $s+\epsilon k$ **do not divide** $P$, and
 
 ```math
  Z+s\le(1/2-\epsilon)k .
