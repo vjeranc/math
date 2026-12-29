@@ -17,9 +17,9 @@ Koksal Karakus asked in [A071110](https://oeis.org/A071110) whether the answer s
 
 The last start at which we can make 7 is 61.
 
-$$
+```math
 \frac{63}{(64-61)(65-62)}=\frac{63}{9}=7.
-$$
+```
 
 [Lean](Proof.lean) verifies this construction and coverage through 6 for every start. The [polynomial check](../Stabilization/scripts/README.md) proves that no expression makes 7 from 62 onward, even with fractions. The [first-occurrence check](../Stabilization/scripts/first/README.md) gives 30.
 

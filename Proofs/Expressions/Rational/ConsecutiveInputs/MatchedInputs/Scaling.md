@@ -1,12 +1,14 @@
 # A sharp extremum for homogeneous trees
 
-Fix $k\ge4$, $m=\lfloor(k-1)/2\rfloor$, $d=k-m$, and $t\ge2k-3$. The first missing positive identity satisfies this last inequality. Single differences give $1,\ldots,k-1$. Adding the outermost difference to an interior difference gives $k,\ldots,2k-4$.
+Fix $k ≥ 4$, $m=\lfloor(k-1)/2\rfloor$, $d=k-m$, and $t\ge2k-3$. The first missing positive identity satisfies this last inequality. Single differences give $1,\ldots,k-1$. Adding the outermost difference to an interior difference gives $k,\ldots,2k-4$.
 
 Call a tree **homogeneous** if the following weight is defined. A leaf has weight 1. Multiplication adds weights, division subtracts them, and a sum or difference requires two equal weights and keeps their common weight. Write $X_i=X+i$. A nonzero rational function $f$ of the translated inputs has growth exponent $\delta$ if $f(X)\sim cX^\delta$ for some nonzero $c$.
 
 **Theorem.** A homogeneous tree with distinct leaves among $X_0,\ldots,X_{k-1}$ and $\delta=1$ has weight $r\ge 1-m$. At this minimum weight, every solution of $f(x)=t$ at a nonnegative start satisfies
 
-$$x\le t d^m-m.$$
+```math
+x\le t d^m-m.
+```
 
 The stated maximum is attained by $X_m/\prod_{i=0}^{m-1}(X_{i+d}-X_i)$. For offsets dilated to $0,s,\ldots,(k-1)s$ the expression becomes $s^r f(X/s)$, of leading slope $c s^{r-1}$. Thus the theorem treats the largest possible exponent of $s$ in the reciprocal slope.
 
@@ -16,9 +18,9 @@ Delete any addition or subtraction of a subtree that vanishes identically after 
 
 For a subtree on $n$ leaves define
 
-$$
+```math
 L=\delta-2r+n,\qquad U=n+2r-2-\delta.
-$$
+```
 
 Both numbers are nonnegative by simultaneous induction. A literal gives $L=U=0$. At an internal node the following identities hold for products and quotients.
 
@@ -33,7 +35,9 @@ At a sum or difference of terms of weight $r$, take the raw numerator and denomi
 
 A **constant block** is a nonzero constant
 
-$$C_{A,B}=\prod_{i\in A} X_i-\prod_{j\in B} X_j$$
+```math
+C_{A,B}=\prod_{i\in A} X_i-\prod_{j\in B} X_j
+```
 
 with equal-sized disjoint nonempty sets. Write $C$ for a signed product of such blocks on disjoint supports, allowing the empty product.
 
@@ -51,10 +55,12 @@ If $L=1$, products propagate the one unit to exactly one child. A quotient is im
 * Otherwise one child is a pure product and the other has numerator degree $n_i-1$. A homogeneous tree with this last property is either a product with one pair replaced by a sum or difference, or a product over one singleton denominator. Indeed a multiplication inherits the one missing label in a single factor. A division requires a pure-product numerator child and a right child with denominator degree one below its number of leaves. At an addition the top degree requires a pure product on one side and a singleton over a product on the other. Equal weights force both sides to be singletons.
 
 In the second case the exceptional sum must have constant raw numerator. Indeed $L=1$ and the one missing numerator label use up all slack in the lower bound at a sum. The product with a sum or difference pair cannot cancel its top coefficient of $0$ or $\pm2$ against that of a pure product, which is $\pm1$. The remaining possibility is a sum of the form
-$$
+
+```math
 \frac{\prod_{i\in A} X_i}{X_a}-\prod_{i\in B\setminus\{a\}} X_i
 =\frac{C_{A,B}}{X_a}
-$$
+```
+
 up to sign, where $a\in B$ and $|A|=|B|\ge2$ because the second product is nonempty. The denominator here is **inside** the constant block's support.
 
 Thus $L=1$ gives $C H\prod X_i$ or $C\prod X_i/X_a$, with $a$ belonging to one of the constant blocks of $C$ of size at least two on each side.
@@ -72,10 +78,10 @@ For a block $C_{A,B}$ on $q$ labels per side, evaluate at $X=-i$ for each $i\in 
 
 Each matching of $m$ disjoint pairs has total length at most $m(k-m)$ by taking the smallest and largest endpoints. AM–GM gives product at most $d^m$, with equality requiring all lengths $d$ and the two outermost sets of endpoints. Thus $|C|\le d^m$. If equality holds then every matching attains equality. In particular every cross distance in every block must equal $d$. This is impossible in a block of size at least two per side, since two distinct points can have at most one common point at a prescribed positive distance from both.
 
-For $f=X_j/C$, equality $|C|=d^m$ leaves $j\ge m$. A strict loss of at least one unit costs $t\ge m$. For $f=(X_j+X_l)/C$ we have $2x\le t d^m$. Finally for $f=X_jX_a/(CX_l)$ the larger block forces $|C|\le d^m-1$, giving
+For $f=X_j/C$, equality $|C|=d^m$ leaves $j ≥ m$. A strict loss of at least one unit costs $t ≥ m$. For $f=(X_j+X_l)/C$ we have $2x\le t d^m$. Finally for $f=X_jX_a/(CX_l)$ the larger block forces $|C|\le d^m-1$, giving
 
-$$
+```math
 x^2\le t(d^m-1)(x+k-1).
-$$
+```
 
 Hence $x-(k-1)<t(d^m-1)$ by division by $x+k-1$. Since $t\ge2k-3\ge k-1+m$, this proves the required bound even for real starts.

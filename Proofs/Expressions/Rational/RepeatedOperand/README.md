@@ -24,19 +24,19 @@ different information from the same polynomial.
 
 ## Proof of the recurrence
 
-Start with $P_{b,0}=1$ and $P_{b,1}=T-b$. For $k\ge2$, split the copies into two groups of sizes $i$ and $k-i$. For the corresponding polynomials $P,Q$ write
+Start with $P_{b,0}=1$ and $P_{b,1}=T-b$. For $k ≥ 2$, split the copies into two groups of sizes $i$ and $k-i$. For the corresponding polynomials $P,Q$ write
 
 ```math
-E(P,Q,F)=\operatorname{Res}_u\big(P(u),\operatorname{Res}_v(Q(v),F(T,u,v))\big).
+E(P,Q,F)=\mathrm{Res}_u\big(P(u),\mathrm{Res}_v(Q(v),F(T,u,v))\big).
 ```
 
-Remove the factor of $Q$ at zero with its full multiplicity to form $Q_*=Q/T^{\operatorname{ord}_0 Q}$. Define
+Remove the factor of $Q$ at zero with its full multiplicity to form $Q_\ast=Q/T^{\mathrm{ord}_0\thinspace Q}$. Define
 
 ```math
 \begin{aligned}
-J(P,Q)={}&E(P,Q,T-u-v) E(P,Q,T-u+v)\\
-         &\cdot E(P,Q,T-uv) E(P,Q_*,vT-u),\\
-P_{b,k}={}&\operatorname{rad}\left(\prod_{i=1}^{k-1}J(P_{b,i},P_{b,k-i})\right)
+J(P,Q)={}&E(P,Q,T-u-v) E(P,Q,T-u+v)
+         \\ &\cdot E(P,Q,T-uv) E(P,Q_*,vT-u),
+\\ P_{b,k}={}&\mathrm{rad}\left(\prod_{i=1}^{k-1}J(P_{b,i},P_{b,k-i})\right)
 \qquad(k\ge2).
 \end{aligned}
 ```
@@ -45,7 +45,7 @@ Here the polynomial radical keeps one copy of each distinct monic irreducible fa
 
 1. **Eliminate the inputs.** If the inputs split into linear factors, the resultant product formula gives a nonzero constant times the product of $F(T,x,y)$ over their roots $x,y$, with multiplicity. For the first three operations each factor is linear in $T$. For division, removing zero from the denominator roots makes $yT-x$ linear too. This also handles a right operand with no legal denominator, whose contribution is a nonzero constant.
 2. **Combine all splits.** Every expression with at least two leaves has a final operation and an ordered split of its leaves. Conversely each pair of input expressions realizes the corresponding legal output. The product takes their union. Replacing it by its radical preserves exactly the rational roots, so induction gives the desired interpretation of $P_{b,k}$.
-3. **Bound the integers.** For $b\ge2$ write each value as $a/d$ with integer numerator and nonzero integer denominator. At cost $k$ we can maintain $|a|\le b^k$ and $|d|\le b^{k-1}$. In a sum or difference, both cross products are at most $b^{k-1}$ in magnitude, and $2b^{k-1}\le b^k$. Products and quotients satisfy the same bounds directly. Thus every integer has magnitude at most $b^k$.
+3. **Bound the integers.** For $b ≥ 2$ write each value as $a/d$ with integer numerator and nonzero integer denominator. At cost $k$ we can maintain $|a|\le b^k$ and $|d|\le b^{k-1}$. In a sum or difference, both cross products are at most $b^{k-1}$ in magnitude, and $2b^{k-1}\le b^k$. Products and quotients satisfy the same bounds directly. Thus every integer has magnitude at most $b^k$.
 
 The [rational expression library](../../../../Math/RationalExpressions/README.md)
 contains the grammar, the bound and the polynomial recurrence. The
@@ -66,8 +66,8 @@ G(b,k)=1+\min\{j\ge 0 : (\Delta^j P_{b,k})(1)\ne 0\}.
 Every attainable positive integer is [at most](../../../../Math/RationalExpressions/Grammar.lean)
 $\max(2,b)^k$, so a first gap exists.
 If $f$ vanishes at $x,\ldots,x+j-1$, then $\Delta^j f(x)=f(x+j)$.
-For $j=0$ this is immediate. For the next order, subtract the order-$j$
-differences at $x+1$ and $x$. The induction hypothesis gives $f(x+j+1)-f(x+j)$,
+For $j=0$ this is immediate. For the next order, subtract the differences of order $j$
+at $x+1$ and $x$. The induction hypothesis gives $f(x+j+1)-f(x+j)$,
 whose second term vanishes. Taking $x=1$ shows that the first nonzero
 difference occurs exactly one position before the first missing positive integer.
 

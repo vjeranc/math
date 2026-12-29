@@ -6,13 +6,13 @@ The [relaxed Collatz](../../../Proofs/Collatz/RelaxedToOne/README.md) and [inver
 
 ## What one bit means
 
-The rectangle has $i$ rows and $j$ columns. A staircase is a set of squares closed under moving left or down. Square $(r,s)$ has weight $2^r3^s$, with the column and row numbered from zero. Write $a=3^i$, $b=2^{j+1}$ and $X$ for one less than twice the total weight. A retained state guarantees `Stair.E a b (X+1)` for every matching input with $X\ge20$. A discarded state gives no conclusion. The link to paths is `Stair.E.path`. Given integer endpoints $A,B$ with $X=a(2A-1)-bB$, the staircase gives a path from $A$ to $B$ using exact halving and the step $n\mapsto 3n-1$. Negating both endpoints switches the sign of the constant.
+The rectangle has $i$ rows and $j$ columns. A staircase is a set of squares closed under moving left or down. Square $(r,s)$ has weight $2^r3^s$, with the column and row numbered from zero. Write $a=3^i$, $b=2^{j+1}$ and $X$ for one less than twice the total weight. A retained state guarantees `Stair.E a b (X+1)` for every matching input with $X ≥ 20$. A discarded state gives no conclusion. The link to paths is `Stair.E.path`. Given integer endpoints $A,B$ with $X=a(2A-1)-bB$, the staircase gives a path from $A$ to $B$ using exact halving and the step $n\mapsto 3n-1$. Negating both endpoints switches the sign of the constant.
 
-- The cell records the two ratios $X/a$ in $[1,9)$ and $X/b$ in $[1,16)$. Each multiplication by 3 on the first axis or by 2 on the second advances 26 bins. That gives $52\times104$ cells.
+- The cell records the two ratios $X/a$ in $[1,9)$ and $X/b$ in $[1,16)$. Each multiplication by 3 on the first axis or by 2 on the second advances 26 bins. That gives $52 × 104$ cells.
 - Within a cell, the residues of $X/a\pmod{32}$ and $X/b\pmod{81}$ use modular inverses. There are 16 and 54 possible unit residues, giving 864 bits per cell. Bit $54u+v$ selects the pair `(uv u, vv v)`.
-- Index 182 represents ratio 1 on each axis. The preceding $7\times26$ indices give room for a step that dips below 1. Adding 26 and updating the residue moves it back up one scale.
+- Index 182 represents ratio 1 on each axis. The preceding $7 × 26$ indices give room for a step that dips below 1. Adding 26 and updating the residue moves it back up one scale.
 
-[Geometry.lean](Geometry.lean) generates the endpoints by rounding $10^{10}p^{k/26}$ for $0\le k<26$ using integer comparisons. It extends them by the exact rule $g_p(r+26)=p\,g_p(r)$. It also constructs the residue order and the bit shifts for each transition.
+[Geometry.lean](Geometry.lean) generates the endpoints by rounding $10^{10}p^{k/26}$ for $0\le k<26$ using integer comparisons. It extends them by the exact rule $g_p(r+26)=p\thinspace g_p(r)$. It also constructs the residue order and the bit shifts for each transition.
 
 ## From 4,672,512 candidates to 3,605,916 states
 

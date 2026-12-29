@@ -30,7 +30,7 @@ Start from the empty forest and append one leaf after each step.
 A_0 = [], \qquad A_{n+1}= R(T(A_n)) \,\mathbin{+\!+}\, [\mathrm{leaf}].
 ```
 
-Here $\mathbin{+\!+}$ concatenates forests.
+Here $\mathbin{+\negthinspace+}$ concatenates forests.
 
 A return at index `k` means `R(A(k)) = A(k)`. The [orbit lemmas](../../Math/Forests/AOrbit.lean) rule out consecutive returns starting at index 2. They still allow an isolated return at or after 5.
 

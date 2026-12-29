@@ -16,8 +16,8 @@ An input to the problem is a starting number $x$ and a width $k$. For example, $
 | [Integer target polynomials](TargetPolynomial.lean) | Every defined hit gives a root of a single integer polynomial, at any nesting depth. |
 | [Linear probes](ProbeDivisibility.lean) and [polynomial probes](PolynomialProbes.lean) | Combine divisibility tests at negative shifts or arbitrary polynomial factors, accounting for shared primes. [Worked examples](../../../Proofs/Expressions/Rational/ConsecutiveInputs/PolynomialProbes/README.md) |
 | [Degree loss](DegreeLoss.lean) | Bound the leading coefficient of any numerator by its label range and degrees. [Twelve-label obstruction](../../../Proofs/Expressions/Rational/ConsecutiveInputs/DegreeObstruction/README.md) |
-| [Interval of sums](Interval.lean) | For $k\ge4$ every window makes all integers from 0 to $\lfloor k^2/4\rfloor$. For positive targets, sums of disjoint differences suffice. |
-| [Positional notation](Positional.lean) | For $k\ge4$, $b\ge2$ and $4n+b\le k+3$, every target through $b+b^2+\cdots+b^n$ can be made from disjoint differences at every start. |
+| [Interval of sums](Interval.lean) | For $k ≥ 4$ every window makes all integers from 0 to $\lfloor k^2/4\rfloor$. For positive targets, sums of disjoint differences suffice. |
+| [Positional notation](Positional.lean) | For $k ≥ 4$, $b ≥ 2$ and $4n+b\le k+3$, every target through $b+b^2+\cdots+b^n$ can be made from disjoint differences at every start. |
 | [Disjoint differences](DisjointDifferences.lean) | The greatest product of $r$ disjoint positive differences among $k$ consecutive inputs is $(k-r)^r$ when $2r\le k$. |
 | [Matching](Matching.lean) | The sharp product bound still holds with each length raised to at least 2. Leaving a small offset unused costs at least one unit. |
 | [Constant differences of products](ConstantProducts.lean) | If two disjoint products of shifts differ by a constant, some pairing of their offsets bounds its absolute value. |

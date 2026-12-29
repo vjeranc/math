@@ -23,7 +23,9 @@ Run `python3 check.py` in this directory. The script uses Python 3.8 or later an
 
 **Earlier starts.** Work backwards from the gap. A demand $(S,a)$ means that producing $a$ from any subset of the remaining labels $S$ suffices. If a disjoint group of labels supplies a positive constant $b$, remove that group and demand any positive integer among
 
-$$a+b,\quad |a-b|,\quad ab,\quad a/b,\quad b/a.$$
+```math
+a+b,\quad |a-b|,\quad ab,\quad a/b,\quad b/a.
+```
 
 Each choice can be combined with $b$ to recover $a$ by a legal integer operation. A remaining leaf $x+i$ supplies $a$ at $x=a-i$. This covers all earlier starts except 19 at width eight and two at width nine. The script checks those 21 expressions directly in postfix notation, with digit $i$ denoting $x+i$. It requires that the resulting set of starts be exactly the full interval from zero to one before the displayed start. These integer witnesses also work with fractions.
 

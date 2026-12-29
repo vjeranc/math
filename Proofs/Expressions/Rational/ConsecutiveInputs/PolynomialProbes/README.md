@@ -8,9 +8,9 @@
 
 If $H(X)=X-61$ vanishes at $x$, then $x+j$ divides $H(-j)$ for each offset $j$. For $j=0,1,2$ the three magnitudes are 61, 62 and 63. We can combine the tests even when some divisors share primes. In general, if each $x+j$ divides the same positive integer $M$ and the offsets are distinct in $[0,k)$, then
 
-$$
+```math
 \prod_j(x+j)\mid M(k-1)! .
-$$
+```
 
 For example $6,7,8$ all divide $168$. Their product $336$ divides $168\cdot2!$ exactly. The point of this version is that the shared factor $M$ is charged only once.
 
@@ -18,20 +18,20 @@ For example $6,7,8$ all divide $168$. Their product $336$ divides $168\cdot2!$ e
 
 Clear all fractions without canceling, giving $P/Q$. At a defined hit of $t$, the integer polynomial $H=P-tQ$ vanishes at $x$. This direction preserves the division guards. A root by itself need not be a defined hit.
 
-Use any nonempty finite list of nonconstant integer polynomials $G_i$ with $G_i(x)\ne0$. Write $R(G,F)=|\operatorname{Res}(G,F)|$. This resultant is the magnitude of an integer obtained by eliminating $X$. For monic $G$ it is the magnitude of the product of $F$ over the complex roots of $G$, with multiplicities. In particular $G=X+j$ gives $|F(-j)|$.
+Use any nonempty finite list of nonconstant integer polynomials $G_i$ with $G_i(x)\ne0$. Write $R(G,F)=|\mathrm{Res}(G,F)|$. This resultant is the magnitude of an integer obtained by eliminating $X$. For monic $G$ it is the magnitude of the product of $F$ over the complex roots of $G$, with multiplicities. In particular $G=X+j$ gives $|F(-j)|$.
 
 Suppose $H\equiv V_i W_i\bmod G_i$ for each $i$. Choose common multiples
 
-$$
- M=\operatorname{lcm}_i R(G_i,V_i),\qquad
- L=\operatorname{lcm}_i\prod_{j\ne i}R(G_i,G_j)
-$$
+```math
+ M=\mathrm{lcm}_i R(G_i,V_i),\qquad
+ L=\mathrm{lcm}_i\prod_{j\ne i}R(G_i,G_j)
+```
 
 or any multiples of them. Then Lean proves
 
-$$
+```math
  \boxed{\quad\prod_i|G_i(x)|\mid M L\prod_i R(G_i,W_i).\quad}
-$$
+```
 
 The choice $V_i=H,\ W_i=1$ always works. A better factorization may separate a large common contribution from small individual ones.
 
@@ -49,7 +49,7 @@ The following applications are mathematical proofs outside Lean.
 
 The universal divisibility statement does not ensure a useful choice of probes. A shared root may make a resultant zero. Even with nonzero resultants, the bound may be too large. No argument here proves that every possible late hit has enough probes with a small enough bound.
 
-The size issue already appears for a linear equation. The actual last witness has $H=X+m-tD$ with $D=(k-m)^m$. Change the constant by just one unit to get $H_*=X+m-tD-1$. This polynomial has a root at the proposed cutoff itself, and every probe passes there since $|\operatorname{Res}(G,H_*)|=|G(tD-m+1)|$. This is an example of a polynomial, with no claim that an allowed tree produces it. It illustrates exactly why a proof needs the restrictions on how the labels are used.
+The size issue already appears for a linear equation. The actual last witness has $H=X+m-tD$ with $D=(k-m)^m$. Change the constant by just one unit to get $H_\ast=X+m-tD-1$. This polynomial has a root at the proposed cutoff itself, and every probe passes there since $|\mathrm{Res}(G,H_\ast)|=|G(tD-m+1)|$. This is an example of a polynomial, with no claim that an allowed tree produces it. It illustrates exactly why a proof needs the restrictions on how the labels are used.
 
 ## Library
 

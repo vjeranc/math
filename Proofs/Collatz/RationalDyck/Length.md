@@ -8,9 +8,9 @@ For a positive integer $n>1$, let $L(n)$ be the minimum number of relaxed Collat
 
 For every $2\le n\le 2^{20}$, the verified inequalities are
 
-$$
+```math
 L(n)\le D(n)\le D_c(n)\le 17\lceil\log_2 n\rceil\le17 L(n).
-$$
+```
 
 No single move reduces a value by more than a factor of 2. Thus it suffices to check a single witness per start against the bit length of $n-1$. This avoids any assumption that the search returns a shortest path.
 
@@ -32,19 +32,19 @@ Let $S(n)$ be the shortest length subject to the additional small-weight conditi
 
 For an endpoint of 1, any word with $a$ triples and $b$ halvings has doubled weight
 
-$$
+```math
 z=2^{b+1}+1-3^a(2n+1).
-$$
+```
 
 The construction ensures $0<3z<\min(3^a,2^b)$. For fixed $a,b$, increasing $n$ by one decreases $z$ by $2\cdot3^a$, more than the entire allowed interval. Thus each pair can serve at most one start. There are at most $(m+1)^2$ possible starts with $S(n)\le m$.
 
-Now start at $y=1$ and repeat the following inverse step $t$ times. At any positive $y$ coprime to 3, choose $j\in\{1,\ldots,6\}$ such that $2^j y\equiv4$ or $7\bmod 9$, and replace $y$ by $(2^j y-1)/3$. There are exactly two choices because 2 generates the six units modulo 9. Both yield odd positive integers coprime to 3. Each step reverses a word $UD^j$ of length at most 7. Given the resulting integer $x$, the last choice is recoverable as $j=\nu_2(3x+1)$ since the prior $y$ was odd. Different choice strings of the same length therefore yield distinct starts.
+Now start at $y=1$ and repeat the following inverse step $t$ times. At any positive $y$ coprime to 3, choose $j\in\lbrace 1,\ldots,6\rbrace$ such that $2^j y\equiv4$ or $7\bmod 9$, and replace $y$ by $(2^j y-1)/3$. There are exactly two choices because 2 generates the six units modulo 9. Both yield odd positive integers coprime to 3. Each step reverses a word $UD^j$ of length at most 7. Given the resulting integer $x$, the last choice is recoverable as $j=\nu_2(3x+1)$ since the prior $y$ was odd. Different choice strings of the same length therefore yield distinct starts.
 
 We obtain at least $2^t-1$ starts greater than 1 with $L(n)\le 7t$. If $S(n)\le C L(n)$ for all these starts then
 
-$$
+```math
 2^t-1\le(\lfloor 7Ct\rfloor+1)^2,
-$$
+```
 
 which fails for large $t$. This argument limits the sufficient condition. Arbitrary strict Dyck words can have much larger weight. The counting argument is a mathematical deduction, separate from the formalization.
 

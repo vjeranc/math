@@ -53,13 +53,17 @@
 
 Suppose a target $n>1$ admits an integer weight $w$ on positive rationals with $w(xy)=w(x)+w(y)$ and $w(n)=1$. This excludes perfect powers. For example, $w(4)=2w(2)$ is even. [TargetScale](TargetScale.lean) separates $x$ into two coordinates.
 
-$$x=R(x)n^{w(x)}, \qquad R(x)=x/n^{w(x)}.$$
+```math
+x=R(x)n^{w(x)}, \qquad R(x)=x/n^{w(x)}.
+```
 
 Two positive rationals have the same representative $R$ exactly when their ratio is a power of $n$ with an integer exponent. That exponent is the difference of the weights. For 91 use $w=v_7$. The [family](Family.lean) admits $w=v_{59}-1000v_2$ because $v_{59}(N(L))=1000L+1$ and $v_2(N(L))=L$.
 
 [PowerAxes](PowerAxes.lean) handles real inputs whose absolute value raised to some rational power gives a positive integer power of $n$. Suppose such an input $z$ is irrational and $az$ is writable with one four, for nonzero rational $a$. At the first squaring depth where $az$ becomes rational, `Axis.odd_share` gives
 
-$$X=(az)^{2^{j+1}}=n^m a^{2^{j+1}}, \qquad m\text{ odd}.$$
+```math
+X=(az)^{2^{j+1}}=n^m a^{2^{j+1}}, \qquad m\text{ odd}.
+```
 
 An even $m$ would make the preceding value rational. For 91 this forces $91X$ to be a rational square. For the family it forces $v_{59}(X)$ to be odd. Each proof supplies its own arithmetic obstruction. `AxisExclusion.powers` then rules out both orders of the final power using the same transcendence argument.
 
@@ -69,9 +73,11 @@ For addition, [`written_quad`](Cancellation.lean) turns a possible irrational sp
 
 ## Positive sums up to powers of the target
 
-[PositiveSplits](PositiveSplits.lean) sharpens the [two possible exponent pairs](../Shared/Trees/Carry.lean) for a positive sum. Fix real $x,y>0$ with $x$ writable using one four. For every integer $n\ge 3$ the equation
+[PositiveSplits](PositiveSplits.lean) sharpens the [two possible exponent pairs](../Shared/Trees/Carry.lean) for a positive sum. Fix real $x,y>0$ with $x$ writable using one four. For every integer $n ≥ 3$ the equation
 
-$$xn^a+yn^b=n^k, \qquad a,b,k\in\mathbb Z$$
+```math
+xn^a+yn^b=n^k, \qquad a,b,k\in\mathbb Z
+```
 
 determines **at most one pair** $(a-k,b-k)$. This is `QDomain.relative_exponents`. At $n=2$ the two pairs $(-1,0)$ and $(0,-1)$ both work for $x=y=\sqrt{4/9}$ and $k=0$.
 
@@ -90,19 +96,25 @@ These bounds apply to fixed positive operands. The grammar still admits infinite
 
 [DifferenceSplits](DifferenceSplits.lean) uses the same positive-sum argument. For $x,y>0$ the change of coordinates in `FourCost.move_iff` gives
 
-$$xn^a-yn^b=n^k \iff n^{k-a}+yn^{b-a}=x.$$
+```math
+xn^a-yn^b=n^k \iff n^{k-a}+yn^{b-a}=x.
+```
 
 The new target is $x$. Dividing through by $x$ gives coefficients $1/x$ and $y/x$, neither of which has to be writable using one four. The [general bound of two](../Shared/Trees/Carry.lean) still applies.
 
-Fix an integer $n\ge3$ and suppose either $x$ or $y$ is writable with one four. Define $G_h(q)=1+q+\cdots+q^{h-1}$. Then `QDomain.two_differences_iff` says there are **exactly two** distinct relative pairs $(a-k,b-k)$ if and only if
+Fix an integer $n ≥ 3$ and suppose either $x$ or $y$ is writable with one four. Define $G_h(q)=1+q+\cdots+q^{h-1}$. Then `QDomain.two_differences_iff` says there are **exactly two** distinct relative pairs $(a-k,b-k)$ if and only if
 
-$$x=n^rG_{h+1}(n^j),\qquad y=n^sG_h(n^j)$$
+```math
+x=n^rG_{h+1}(n^j),\qquad y=n^sG_h(n^j)
+```
 
 for some integers $r,s$ and positive integers $j,h$. In every other case there is at most one pair. This allows arbitrary positive real inputs. Two alignments force both to be rational.
 
 The two ways to split a geometric sum are $G_{h+1}(q)=1+qG_h(q)$ and $G_{h+1}(q)=q^h+G_h(q)$. At base 3, $13=1+3+9$ and $4=1+3$ give
 
-$$13-4\cdot3=1,\qquad 13\cdot3^{-2}-4\cdot3^{-2}=1.$$
+```math
+13-4\cdot3=1,\qquad 13\cdot3^{-2}-4\cdot3^{-2}=1.
+```
 
 For necessity, eliminating one operand from two splits gives $x=n^r(n^{i+j}-1)/(n^j-1)$ and $y=n^s(n^i-1)/(n^j-1)$ with $i,j>0$. The one-four hypothesis forces $j\mid i$ using the [rational magnitudes](Radicals.lean). For an integer magnitude, cancel the powers of $n$ modulo $n^j-1$. The fractional magnitudes obey the same divisibility condition by the interval and divisibility tests in [PositiveSplits](PositiveSplits.lean). At $n=3$, multiplying $4/9$ by $3^2$ first gives the integer 4.
 
@@ -112,7 +124,9 @@ This counts solutions of the scaling equation. Writing the scaled values in the 
 
 The bounds on the number of alignments still allow a single solution. To exclude even that solution, [`high_quotient`](AdditiveCut.lean) starts with the rational split $|x+y|=T$, where $x$ is writable with one four, $y$ is in the two-four projection and $T=n^{2^k}$. [`move_atom`](ResidueCharts.lean) moves the signed operand across the equality. For some $z$ equal to $x$ or $-x$,
 
-$$|y|=|T+z|,\qquad |u|=|T+z|^{2^s}.$$
+```math
+|y|=|T+z|,\qquad |u|=|T+z|^{2^s}.
+```
 
 Here $u$ is a two-four value before the last $s$ square roots. The same equation covers both orders of subtraction. The target $T$ ranges over the union of two squaring orbits, one starting at 91 and one starting at the common residue of the family. Each chart proves closure in its own modulus. For the inner depth $s$, a repeated square at indices $j$ and $j+12$ certifies every later index. Lean proves the repetition once for the whole ring and uses [a backward test](#meeting-at-the-start-of-the-cycle) for the repeating part.
 
@@ -125,9 +139,11 @@ Here $u$ is a two-four value before the last $s$ square roots. The same equation
 
 ### What a single prime can see
 
-For **every prime** $p\le265$ and every residue $r$, [`OnePrime.onto`](OnePrime.lean) constructs an integer congruent to $r$ using two fours. It suffices to add two signed one-four integers, each obtained from one of eleven seeds by at most four applications of the derangement operation $D$. Lean checks coverage and lifts each modular calculation to an actual expression. Adding a sufficiently large one-four factorial divisible by $p$ gives [`OnePrime.unbounded`](OnePrime.lean).
+For **every prime** $p ≤ 265$ and every residue $r$, [`OnePrime.onto`](OnePrime.lean) constructs an integer congruent to $r$ using two fours. It suffices to add two signed one-four integers, each obtained from one of eleven seeds by at most four applications of the derangement operation $D$. Lean checks coverage and lifts each modular calculation to an actual expression. Adding a sufficiently large one-four factorial divisible by $p$ gives [`OnePrime.unbounded`](OnePrime.lean).
 
-$$\forall L\ \exists n>L,\qquad \mathrm{Writes}(3,n)\ \land\ n\equiv r\pmod p.$$
+```math
+\forall L\ \exists n>L,\qquad \mathrm{Writes}(3,n)\ \land\ n\equiv r\pmod p.
+```
 
 For example, even for the missing number 91 each prime separately sees arbitrarily large possible outputs congruent to 91. The witness may change with the prime. A joint modulus forces the **same expression** to supply every coordinate. A test on an internal operand can also impose constraints invisible in the final residue.
 
@@ -135,12 +151,14 @@ For example, even for the missing number 91 each prime separately sees arbitrari
 
 Write $S(x)=x^2$. For a prime $q$ and $d>0$, [`wrap_prime_iff`](SquaringOrbits.lean) proves
 
-$$S^{j+d}=S^j\text{ on }\mathbb F_q
-\quad\Longleftrightarrow\quad q-1\mid 2^j(2^d-1).$$
+```math
+S^{j+d}=S^j\text{ on }\mathbb F_q
+\quad\Longleftrightarrow\quad q-1\mid 2^j(2^d-1).
+```
 
 Zero is fixed. For nonzero residues, sufficiency follows from Fermat's theorem and necessity by taking a generator of the multiplicative group. The Chinese remainder theorem combines all prime factors. A factor 4 needs one initial squaring, after which every residue is 0 or 1.
 
-Let $E$ be the least common multiple of the orders of the component unit groups. Writing $E=2^a b$ with $b$ odd, the exact condition becomes $j\ge a$ and $\operatorname{ord}_b(2)\mid d$. This gives a way to choose prime factors for an intended window. For period 12 the odd part of each $q-1$ must divide $4095=2^{12}-1$. The residue tests still have to separate the two sides of the equation.
+Let $E$ be the least common multiple of the orders of the component unit groups. Writing $E=2^a b$ with $b$ odd, the exact condition becomes $j ≥ a$ and $\mathrm{ord}_b(2)\mid d$. This gives a way to choose prime factors for an intended window. For period 12 the odd part of each $q-1$ must divide $4095=2^{12}-1$. The residue tests still have to separate the two sides of the equation.
 
 | Chart | $E$ | Least start $j$ | Least period $d$ | Distinct points before the first repeat at $T-4$ |
 |---|---|---|---|---|
@@ -165,7 +183,7 @@ The Lean proofs generate two lists of keys and propose a Boolean function that s
 | Additive | 14 → 3 | 77,168 → 16,536 | 3,331 of 21,488 |
 | Quotient | 17 → 6 | 419,016 → 147,888 | 702 of 55,932 |
 
-These are sizes of the checks, including both signs and the two quotient projections. The additive candidate count includes literals, factorials, pairs and integral powers. Fractional exponents have a separate test. Raising $y$ to the denominator $e\in\{3,5,9\}$ commutes with squaring, so the possible numerator values move forward by the same number of steps. For quotients, the choice $g^2=g$ ensures $S^i(gx)=gS^i(x)$ even when $g$ is a nonunit.
+These are sizes of the checks, including both signs and the two quotient projections. The additive candidate count includes literals, factorials, pairs and integral powers. Fractional exponents have a separate test. Raising $y$ to the denominator $e\in\lbrace 3,5,9\rbrace$ commutes with squaring, so the possible numerator values move forward by the same number of steps. For quotients, the choice $g^2=g$ ensures $S^i(gx)=gS^i(x)$ even when $g$ is a nonunit.
 
 The C++ search uses the same orbit identity with different moduli. It indexes the periodic candidates before scanning a batch of targets. [`Panel.filtered_scan_iff`](PanelFilter.lean) proves that a filter may overestimate this index and the fractional-power possibilities if every positive is checked exactly. [`Panel.windows`](PanelFilter.lean) proves that the three search panels have valid $(a,d)$ equal to $(2,36),(2,36),(5,12)$. Lean constructs and checks its own certificates independently of the C++ implementation.
 
@@ -175,7 +193,9 @@ Let $B=|T+z|>0$ with $z$ a signed rational one-four value. Suppose $B^{2^s}=X/Y$
 
 For a large even $t$ on such an orbit, [`Cancel.multiplier`](Unary.lean) gives $H(t)=tw$. Whenever $2q\mid t$,
 
-$$w\equiv u_q(u_q+1)\pmod q,\qquad u_q=D(2q-1)\bmod q.$$
+```math
+w\equiv u_q(u_q+1)\pmod q,\qquad u_q=D(2q-1)\bmod q.
+```
 
 The multiplier is even. At $q=7,11,13,23$ its residues are $2,0,-1,6$ respectively. These facts persist in a useful form under multiplication.
 
@@ -184,14 +204,16 @@ The multiplier is even. At $q=7,11,13,23$ its residues are $2,0,-1,6$ respective
 
 Why does the fourth-power condition descend to $B$ at every depth? If $q-1=ed$ with $d$ odd, [`dyadic_subgroup`](QuotientGeometry.lean) proves
 
-$$(x^{2^s})^e=1\quad\Longleftrightarrow\quad x^e=1\quad\text{in }\mathbb F_q.$$
+```math
+(x^{2^s})^e=1\quad\Longleftrightarrow\quad x^e=1\quad\text{in }\mathbb F_q.
+```
 
 Indeed the order of $x^e$ must divide both $d$ and $2^s$. At 13 we have $12=4\cdot3$. The earlier choices $78=26\cdot3$ at 79 and $130=10\cdot13$ at 131 used the same principle. The smaller primes suffice together for this branch.
 
 [The proof](QuotientGeometry.lean) checks a single list of **35 one-four magnitudes** modulo $2\cdot7\cdot11\cdot13\cdot23=46046$, with both signs. The resulting implications about $z$ exclude the conditions above for any $T$ in either region.
 
 - `OddTarget` consists of odd $T$ with $T\not\equiv0,\pm1\pmod{11}$, $T\equiv0\pmod{13}$ and $T\equiv\pm1\pmod{23}$. It contains 91 and is closed under squaring.
-- `EvenTarget` consists of even $T\equiv1\pmod{23}$ whose residues modulo $(7,13,11)$ have the form $(2,9,r)$ with $r\in\{5,9\}$ or $(4,3,r)$ with $r\in\{3,4\}$. Squaring exchanges the two forms. For $L>0$, $N(L)$ starts at $(2,9,5)$.
+- `EvenTarget` consists of even $T\equiv1\pmod{23}$ whose residues modulo $(7,13,11)$ have the form $(2,9,r)$ with $r\in\lbrace 5,9\rbrace$ or $(4,3,r)$ with $r\in\lbrace 3,4\rbrace$. Squaring exchanges the two forms. For $L>0$, $N(L)$ starts at $(2,9,5)$.
 
 For example, in the odd region an even $B$ vanishing modulo 11 forces $z$ to be odd and $z\not\equiv0,\pm1\pmod{11}$. The one-four check then gives $z^4\ne1$ modulo 13. Since $13\mid T$, this also gives $B^4\ne1$ there.
 

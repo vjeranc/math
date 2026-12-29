@@ -1,6 +1,6 @@
 # How far do a given number of fours reach?
 
-For each integer $t\ge0$, every integer $x$ with $|x|\le R$ can be written with the displayed number of fours. In particular, **four fours suffice through 877** and **five suffice through 1,597**. These bounds give constructions. The minimum for an individual target can be smaller.
+For each integer $t ≥ 0$, every integer $x$ with $|x|\le R$ can be written with the displayed number of fours. In particular, **four fours suffice through 877** and **five suffice through 1,597**. These bounds give constructions. The minimum for an individual target can be smaller.
 
 [Statement](Statement.lean) · [Proof](Proof.lean) · [Real grammar](../../../../Math/Shared/RealFours.lean)
 

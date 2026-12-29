@@ -6,7 +6,7 @@ Fix an operand $b$ and a leaf count $k$. The four binary operations are addition
 
 | Module | Result |
 |---|---|
-| [Grammar](Grammar.lean) | Specializes [graded derivations](../Shared/Graded.lean). A value has a fraction representation $a/d$ with $|a|\le B^k$ and $B|d|\le B^k$ whenever $B\ge\max(2,b)$. |
+| [Grammar](Grammar.lean) | Specializes [graded derivations](../Shared/Graded.lean). A value has a fraction representation $a/d$ with $\lvert a\rvert\le B^k$ and $B\lvert d\rvert\le B^k$ whenever $B\ge\max(2,b)$. |
 | [Magnitudes](Magnitude.lean) | Every nonnegative target can use entirely nonnegative intermediates at the same cost. The five outputs of a pair suffice. |
 | [One and two holes](Context.lean) | A determinant restricts the possible denominators of an integer hit. The primitive-row case and the reciprocal sum have exact divisibility tests. |
 | [Elimination](Elimination.lean) | Two resultants implement a binary relation given by a polynomial in the output and both inputs. Removing repeated factors preserves the represented set. |

@@ -27,7 +27,9 @@ All names are in the namespace `ThreeFours`.
 
 Start with A(0) = 4 and set A(i+1) = A(i)!. [Family](../../../../Math/ThreeFours/Family.lean) uses the Chinese remainder theorem to choose a positive bounded multiplier c(L) for
 
-$$N(L)=2^L\,59^{1000L+1}\,c(L).$$
+```math
+N(L)=2^L\,59^{1000L+1}\,c(L).
+```
 
 This construction forces the same finite collection of residue tests to work for every L in the stated range.
 

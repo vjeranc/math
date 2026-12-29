@@ -14,14 +14,14 @@ results may be negative or fractional. Division by zero is excluded.
 ## Formula and proof
 
 Let $P_{b,k}$ be the [spectrum polynomial](../../../../../Math/RationalExpressions/Spectrum.lean)
-for $k$ copies of $b$. For $n\ge1$,
+for $k$ copies of $b$. For $n ≥ 1$,
 
 ```math
 a(n)=\deg\gcd\left(P_{n,n}(T),\prod_{j=0}^{n^n}(T-j)\right).
 ```
 
 The [height bound](../../../../../Math/RationalExpressions/Grammar.lean) puts
-all nonnegative integer results in $[0,n^n]$ for $n\ge2$. For $n=1$ the
+all nonnegative integer results in $[0,n^n]$ for $n ≥ 2$. For $n=1$ the
 single input yields 1. Each integer in the interval occurs exactly once as a
 root of the product. The gcd has the attainable integers as its roots,
 each with multiplicity one, so its degree counts them. The

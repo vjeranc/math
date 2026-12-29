@@ -9,8 +9,8 @@ For natural numbers `x, y ≥ 4`, suppose `x² + y < D(min(x, y))`, where `D` co
 ```math
 C_{x,y}(x^2+y)=
 \begin{cases}
-2 & \text{if } y=x^2,\\
-3 & \text{otherwise.}
+2 & \text{if } y=x^2,
+\\ 3 & \text{otherwise.}
 \end{cases}
 ```
 

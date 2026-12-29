@@ -12,7 +12,7 @@
 For complex numbers $z_1,\ldots,z_n$ linearly independent over $\mathbb Q$, the theorem gives
 
 ```math
-\operatorname{trdeg}_{\mathbb Q}\,\mathbb Q(z_1,\ldots,z_n,e^{z_1},\ldots,e^{z_n})\ge n.
+\mathrm{trdeg}_{\mathbb Q}\,\mathbb Q(z_1,\ldots,z_n,e^{z_1},\ldots,e^{z_n})\ge n.
 ```
 
 The [library formulation](../../Math/ThreeFours/Radicals.lean) is `ThreeFours.Schanuel`. It is a proposition. For example, the [91 reduction](../../Proofs/Expressions/Real/MinimumFor91/Reduction91.lean) supplies the replayed proof when invoking lemmas that assume the proposition.

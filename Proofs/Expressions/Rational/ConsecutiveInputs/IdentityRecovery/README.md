@@ -8,13 +8,15 @@ For example, with five inputs the recovery theorem applies whenever $x+2>3^2$, s
 
 ## Recovering an identity at one start
 
-Fix $k\ge4$, $m=\lfloor(k-1)/2\rfloor$, $d=k-m$, and a nonnegative integer $x$ with
-$$
-x+m>d^{\lfloor k/2\rfloor}.
-$$
-Each label $i\in\{0,\ldots,k-1\}$ represents $X+i$. A tree may use any nonempty subset of labels at most once each, with $+,-,\times,/$ and parentheses. Its domain records every division by zero, even when cancellation in the final rational function would hide the failure.
+Fix $k ≥ 4$, $m=\lfloor(k-1)/2\rfloor$, $d=k-m$, and a nonnegative integer $x$ with
 
-**Theorem.** Suppose a tree with nonempty domain represents the constant rational function $t\ge0$. The Lean statement takes $t$ to be an integer. At the given start $x$ there exists a legal expression for $t$ using a subset of the original labels.
+```math
+x+m>d^{\lfloor k/2\rfloor}.
+```
+
+Each label $i\in\lbrace 0,\ldots,k-1\rbrace$ represents $X+i$. A tree may use any nonempty subset of labels at most once each, with $+,-,\times,/$ and parentheses. Its domain records every division by zero, even when cancellation in the final rational function would hide the failure.
+
+**Theorem.** Suppose a tree with nonempty domain represents the constant rational function $t ≥ 0$. The Lean statement takes $t$ to be an integer. At the given start $x$ there exists a legal expression for $t$ using a subset of the original labels.
 
 The replacement may depend on $x$. The original tree itself may have a hole. To prove the theorem it is enough to reconstruct values at the given start.
 
@@ -22,14 +24,18 @@ The replacement may depend on $x$. The original tree itself may have a hole. To 
 
 [Integer coefficient bound](../../../../../Math/RationalExpressions/Consecutive/CoefficientBudget.lean) · [Small-subtree proof](../../../../../Math/RationalExpressions/Consecutive/SmallTree.lean)
 
-Center the variable by writing $Y=X+m$. Use the ordinary raw polynomial pair $(P,Q)$ over $\mathbb Z[Y]$, without cancellation. Write $\|P\|_1$ for the sum of absolute coefficients. On a subtree with $s$ labels,
-$$
+Center the variable by writing $Y=X+m$. Use the ordinary raw polynomial pair $(P,Q)$ over $\mathbb Z[Y]$, without cancellation. Write $\lVert P\rVert_1$ for the sum of absolute coefficients. On a subtree with $s$ labels,
+
+```math
 \|P\|_1\le d^s,\qquad 2\|Q\|_1\le d^s.
-$$
+```
+
 A leaf has numerator $Y+i-m$ of norm $1+|i-m|\le d$ and denominator one. At a node with child pairs $(A,B)$ and $(C,D)$, the arithmetic rules are
-$$
+
+```math
 (AD\pm BC,BD),\qquad (AC,BD),\qquad (AD,BC).
-$$
+```
+
 They preserve the estimates by submultiplicativity of the norm. Each cross product in the sum uses one denominator, so their two half-bounds add to the required bound.
 
 A nonzero integer polynomial of norm at most $M$ has no real root larger than $\max(1,M)$. For positive degree $h$ the leading term at $y>M$ and $y>1$ has magnitude at least $y^h$, whereas all remaining terms together have magnitude at most $M y^{h-1}$. A nonzero constant cannot vanish.
@@ -57,10 +63,12 @@ For an identically zero function, induct separately. A zero product has a zero f
 
 ## Consequence for the proposed cutoff
 
-Let $t$ be the first missing nonnegative identity. Then $t\ge k$, since single differences realize $1$ through $k-1$, and $(X_1-X_0)-(X_3-X_2)$ realizes zero. Write $D=d^m$. At every start $x\ge1+tD-m$,
-$$
+Let $t$ be the first missing nonnegative identity. Then $t ≥ k$, since single differences realize $1$ through $k-1$, and $(X_1-X_0)-(X_3-X_2)$ realizes zero. Write $D=d^m$. At every start $x\ge1+tD-m$,
+
+```math
 x+m>tD\ge d^{\lfloor k/2\rfloor},
-$$
+```
+
 because $\lfloor k/2\rfloor\le m+1$ and $t\ge k\ge d$.
 
 Consequently all targets below $t$ are attainable at every such start. Proving the proposed cutoff now reduces entirely to excluding hits of $t$ itself there. The divisors of smaller identities require no further large-root estimates.

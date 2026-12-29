@@ -22,23 +22,23 @@ Suppose we want a large denominator without using an input twice. With $r$ disjo
 
 Leave one input for the numerator. Put $m=\lfloor(k-1)/2\rfloor$ and $d=k-m$. Pair offset $i$ with $i+d$ for $0\le i<m$. All $m$ differences equal $d$, and $x+m$ is unused. We can therefore make
 
-$$
+```math
 \frac{x+m}{d^m}=T_k \qquad \text{at } x=T_k d^m-m.
-$$
+```
 
-This proves the [lower bound](../../../../../Math/RationalExpressions/Consecutive/Cutoff.lean) for the permanent cutoff $C_k$ at every width $k\ge4$,
+This proves the [lower bound](../../../../../Math/RationalExpressions/Consecutive/Cutoff.lean) for the permanent cutoff $C_k$ at every width $k ≥ 4$,
 
-$$
+```math
 C_k \ge 1+T_k d^m-m.
-$$
+```
 
 With five inputs and $T_5=7$ this bound is $1+7\cdot3^2-2=62$.
 
 ## What remains to get equality?
 
-The [identity recovery theorem](../IdentityRecovery/README.md) proves that all smaller targets can be made from the proposed cutoff onward, including at holes of a particular formula. For every $k\ge4$ equality is now equivalent to just one exclusion, that $T_k$ can never be made after $T_k d^m-m$.
+The [identity recovery theorem](../IdentityRecovery/README.md) proves that all smaller targets can be made from the proposed cutoff onward, including at holes of a particular formula. For every $k ≥ 4$ equality is now equivalent to just one exclusion, that $T_k$ can never be made after $T_k d^m-m$.
 
-[One varying input](../MatchedInputs/README.md) proves in Lean that the displayed construction is optimal among all trees with one remaining input and matched constant blocks. A [separate bound](RootBounds.md) rules out any late root of a raw target polynomial of degree at least $\lfloor k/2\rfloor$ when $k\ge13$. It also applies to the polynomials recording forbidden divisions in identities for smaller targets.
+[One varying input](../MatchedInputs/README.md) proves in Lean that the displayed construction is optimal among all trees with one remaining input and matched constant blocks. A [separate bound](RootBounds.md) rules out any late root of a raw target polynomial of degree at least $\lfloor k/2\rfloor$ when $k ≥ 13$. It also applies to the polynomials recording forbidden divisions in identities for smaller targets.
 
 For the six widths in the [table](../README.md), we settle the full problem in two steps.
 

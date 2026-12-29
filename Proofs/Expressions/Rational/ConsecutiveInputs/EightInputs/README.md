@@ -6,17 +6,17 @@
 
 Use any subset of these eight numbers, each at most once, with $+,-,\times,/$ and parentheses. The following expression still gives 66 if you increase all eight inputs together.
 
-$$
+```math
 (8376-8373)((8378-8374)(8380-8375)+(8379-8377))
 =3(4\cdot5+2)=66.
-$$
+```
 
-**Every start $x\ge8373$ gives 67.** Gilles A. Fleury reported in [A143192](https://oeis.org/A143192) that 67 first appears at start 1,042. The last time 67 can still be made is 8,372.
+**Every start $x ≥ 8373$ gives 67.** Gilles A. Fleury reported in [A143192](https://oeis.org/A143192) that 67 first appears at start 1,042. The last time 67 can still be made is 8,372.
 
-$$
+```math
 \frac{8375}{(8377-8372)(8378-8373)(8379-8374)}
 =\frac{8375}{5^3}=67.
-$$
+```
 
 The expression leaves 8,376 unused. This is allowed because the rule is *at most once*.
 

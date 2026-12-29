@@ -15,7 +15,7 @@ The answer depends on what the alphabet must preserve.
 ## What changes with the literals?
 
 - [Pricing 4 and 7](LiteralPrices91/README.md) gives the exact cost of 91 for all nonnegative integer prices. The [comparison across grammars](../CompareGrammars91/README.md) combines this formula with the alphabet theorem and the real four puzzle.
-- [The target $x^2+y$](SquarePlusLiteral/README.md) has a two-literal shortcut precisely when $y=x^2$ under the stated size bound.
+- [The target x² + y](SquarePlusLiteral/README.md) has a two-literal shortcut precisely when $y=x^2$ under the stated size bound.
 - [Sums of squares · A078137](SumsOfSquares/README.md) characterizes reachability with the three literals 4, 44 and 444.
 
 The [shared library](../../../Math/Shared/NaturalExpressions/README.md) develops the substitution and cost arguments independently of these choices of literals.

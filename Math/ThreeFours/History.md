@@ -29,7 +29,9 @@ H. E. Dudeney recalled publishing the four fours puzzle in 1899 and subsequently
 
 In 1955 D. G. King-Hele showed how to reach every positive integer with three fours if logarithms are free. Let $R_n(4)$ stand for a four under $n$ successive square roots. The index counts root signs. Expanding them leaves exactly three fours in
 
-$$\frac{\log\bigl(\log 4/\log R_n(4)\bigr)}{\log\sqrt4}=n.$$
+```math
+\frac{\log\bigl(\log 4/\log R_n(4)\bigr)}{\log\sqrt4}=n.
+```
 
 The inner ratio is $2^n$. Thus the choice of unary operations alone can decide universality. [King-Hele, *The four 4’s problem*, note 2509, p. 135](https://archive.org/details/sim_mathematical-gazette_1955-05_39_328/page/135/mode/1up)
 

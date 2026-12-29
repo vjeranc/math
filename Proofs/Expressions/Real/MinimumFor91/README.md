@@ -6,7 +6,9 @@ In [May 1912, p. 290](https://archive.org/details/sim_mathematical-gazette_1912-
 
 **Three fours cannot express 91** under the [real-valued rules](../ThreeFoursGaps/README.md#rules). Four suffice.
 
-$$\frac{4}{0.\overline{4}-0.4}+D(\sqrt{4})=90+1=91.$$
+```math
+\frac{4}{0.\overline{4}-0.4}+D(\sqrt{4})=90+1=91.
+```
 
 The repeating decimal is 4/9, the terminating decimal is 2/5, and the number of derangements of two objects is 1.
 
@@ -26,9 +28,11 @@ The repeating decimal is 4/9, the terminating decimal is 2/5, and the number of 
 
 [Height](Height.lean) identifies the invariant $J(x)=\log x-v_7(x)\log 91$ with the logarithm of the [rational representative](../../../../Math/ThreeFours/TargetScale.lean). For $x,y>0$ rational, `Geo.J_eq_iff` gives
 
-$$J(x)=J(y) \iff x/y=91^k\text{ for some }k\in\mathbb Z.$$
+```math
+J(x)=J(y) \iff x/y=91^k\text{ for some }k\in\mathbb Z.
+```
 
-[Linked](Balance.lean) further requires $|k|$ to be a power of two. The [derangement gap](DerangementGap.lean) is used both to exclude a final derangement and to bound the quotients in [DerRatio](DerRatio.lean). In $D(m)=91^k b$ with $k,b>0$, either $b=163$ or $m\ge20$ and $b>(m-4)!$. Taking $b=1$ rules out a pure power.
+[Linked](Balance.lean) further requires $|k|$ to be a power of two. The [derangement gap](DerangementGap.lean) is used both to exclude a final derangement and to bound the quotients in [DerRatio](DerRatio.lean). In $D(m)=91^k b$ with $k,b>0$, either $b=163$ or $m ≥ 20$ and $b>(m-4)!$. Taking $b=1$ rules out a pure power.
 
 The lower bound uses the [Schanuel export](../../../../Exports/Schanuel/README.md) for powers such as $4^{4^{\sqrt{\sqrt{4}}}}$. The exponent of the outer power can itself be transcendental. The [nested-power lemma](../../../../Math/ThreeFours/Radicals.lean) handles that case.
 
@@ -50,8 +54,10 @@ The [additive](../../../../Math/ThreeFours/AdditiveSieve.lean) and [product](Pro
 
 The [shared radical](Rad.lean) has a different symmetry. If $Xq^h=Y$ and $X(1+q)^h=Q$, then
 
-$$Y(q^{-1})^h=X,\qquad Y(1+q^{-1})^h=Q.$$
+```math
+Y(q^{-1})^h=X,\qquad Y(1+q^{-1})^h=Q.
+```
 
-Both operands are positive, so $q\ne0$. [`Coordinates.swap`](Rad.lean) preserves exactly the equations needed by the residue tests. This lets the [intersection](RadicalCertificates/Intersection.lean) check 17,205 unordered pairs of 185 residues without assuming that reducing a rational number modulo a prime preserves its order.
+Both operands are positive, so $q ≠ 0$. [`Coordinates.swap`](Rad.lean) preserves exactly the equations needed by the residue tests. This lets the [intersection](RadicalCertificates/Intersection.lean) check 17,205 unordered pairs of 185 residues without assuming that reducing a rational number modulo a prime preserves its order.
 
 The kernel checks the table entries with `decide +kernel`. [`List.forall_mem_of_halves`](../../../../Math/Shared/FiniteChecks.lean) splits large lists into smaller checks to limit peak memory.
