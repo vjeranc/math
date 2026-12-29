@@ -6,7 +6,7 @@ Choose a family to see how its proofs fit together. The [full index](../README.m
 |---|---|---|
 | [Knuth](Knuth/README.md) | [`Proofs.Knuth`](Knuth.lean) | Which starting numbers reach every positive integer? |
 | [Collatz](Collatz/README.md) | [`Proofs.Collatz`](Collatz.lean) | Which paths exist under relaxed rules? What can we count along an ordinary path? |
-| [Arithmetic expressions](Expressions/README.md) | [`Proofs.Expressions`](Expressions.lean) | How do allowed digits and operations affect minimum cost in the [natural](Expressions/Natural/README.md) and [real](Expressions/Real/README.md) grammars? |
+| [Arithmetic expressions](Expressions/README.md) | [`Proofs.Expressions`](Expressions.lean) | What can we make with [natural](Expressions/Natural/README.md), [rational](Expressions/Rational/README.md) or [real](Expressions/Real/README.md) intermediate values? |
 
 To read a result without loading the proof, import its statement alone.
 
@@ -22,6 +22,6 @@ The [reusable library](../Math/README.md) and [open problems](../README.md#open-
 
 ## Directory layout
 
-A group has a guide and a Lean file next to the directory. For example, [`Expressions.lean`](Expressions.lean) imports the two branches and the comparison. A result has its own `Statement.lean`, `Proof.lean` and `README.md`. Its statement and proof use the directory path as their namespace.
+A group has a guide and a Lean file next to the directory. For example, [`Expressions.lean`](Expressions.lean) imports the three branches and the comparison. A result has its own `Statement.lean`, `Proof.lean` and `README.md`. Its statement and proof use the directory path as their namespace.
 
 The [check script](../check.sh) follows the groups recursively. It checks that each index imports exactly its children and stops at individual results, so proof-specific helpers can have their own subdirectories.

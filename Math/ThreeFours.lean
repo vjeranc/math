@@ -4,6 +4,7 @@ import Math.ThreeFours.DerangementMasks
 import Math.ThreeFours.DerangementSieve
 import Math.ThreeFours.DifferenceSplits
 import Math.ThreeFours.Exclusion
+import Math.ThreeFours.PanelFilter
 import Math.ThreeFours.PositiveSplits
 import Math.ThreeFours.PowerAxes
 import Math.ThreeFours.Profile

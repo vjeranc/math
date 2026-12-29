@@ -1,5 +1,6 @@
 import Math.Shared.FiniteChecks
 import Math.ThreeFours.ResidueSieve
+import Math.ThreeFours.SquaringOrbits
 
 set_option autoImplicit false
 
@@ -23,29 +24,37 @@ def inverses : List Nat := eval% (mag.filter (fun y => y.gcd M == 1)).map fun y 
   Depth.frac ps 1 y
 
 def bases := mag ++ inverses
-def bits : ℕ × ℕ × ℕ := eval% Depth.separate 40009 40013 40031 (Depth.points atlas 2)
+def bits : ℕ × ℕ × ℕ := eval% Depth.separate 40009 40013 40031 (prefixKeys atlas 2)
   ((pairKeys M mag ++
     ((List.range 62).map Nat.factorial) ++
     twoDigitResidues ps ++
-    (bases.flatMap fun x => reps.map fun n => ((x : ZMod M)^n).val)).map (Depth.key M))
+    (bases.flatMap fun x => reps.map fun n => ((x : ZMod M)^n).val)).flatMap (backwardKeys M))
 
 def tag (x : ℕ) : Bool :=
   bits.1.testBit (x%40009) ^^ bits.2.1.testBit (x%40013) ^^ bits.2.2.testBit (x%40031)
 
-def smallMask (p : ℕ) : ℕ := numeratorMask M bases p
-
-def smallTag (n : ℕ) : Bool :=
-  (eval% smallMask 10007).testBit (n%10007) && (eval% smallMask 10009).testBit (n%10009) &&
-  (eval% smallMask 10037).testBit (n%10037) && (eval% smallMask 10039).testBit (n%10039)
-
 abbrev R := ZMod M
 
-def small (x : R) : Bool := smallTag (min x.val (-x).val)
+/-- A fractional-power hit must keep hitting the numerator set carried
+forward by the same number of squarings. -/
+def fractionsAtDepth := bases.flatMap fun x => [2,4].flatMap fun e =>
+  (List.range 12).map fun i => Depth.key M (sqIter ((x : R)^e) i).val
 
-def side (x : R) : Bool := rootFilter tag small x
+def smallMask (p : ℕ) : ℕ :=
+  fractionsAtDepth.foldl (fun m x => m ||| (1 <<< (x%p))) 0
+
+def smallTag (n : ℕ) : Bool :=
+  (eval% smallMask 50021).testBit (n%50021) && (eval% smallMask 50023).testBit (n%50023) &&
+  (eval% smallMask 50033).testBit (n%50033) && (eval% smallMask 50047).testBit (n%50047)
+
+def small (x : R) : Bool := smallTag (min x.val (-x).val)
+def smallOrbit (x : R) := decide (∀ i : Fin 12, small (sqIter x i.val) = true)
+
+def entry := rootFilter tag small
+def side := backward entry
 
 @[simp] theorem side_neg (x : R) : side (-x) = side x :=
-  rootFilter_neg tag smallTag x
+  backward_neg _ (rootFilter_neg tag smallTag) x
 
 set_option maxRecDepth 8192
 set_option maxHeartbeats 150000000
@@ -61,11 +70,15 @@ theorem units : ∀ a ∈ mag, Nat.Coprime a M → ∃ d ∈ inverses, (a:R)*d =
 theorem fact_right : ∀ a : Fin 62, side ((a.val.factorial : ℕ):R) = false := by
   decide +kernel
 
-def Pass (x : R) : Prop := side x = true
+private theorem wrap : Wrap M 2 12 := by
+  change Wrap ps.prod 2 12
+  exact (wrap_parts_iff (by decide) (by decide) (by decide)).mpr (by decide +kernel)
+
+def Pass (x : R) : Prop := ∀ i : Fin 3, entry (sqIter x i.val) = true
 instance : DecidablePred Pass := fun x => by unfold Pass; infer_instance
 
 theorem left : ∀ t ∈ atlas.ts, ∀ z ∈ atlas.mag,
-    Window 2 Pass ((t:R)+z) ∧ Window 2 Pass ((t:R)-z) := by
+    Pass ((t:R)+z) ∧ Pass ((t:R)-z) := by
   iterate 5 all_goals apply List.forall_mem_of_halves
   all_goals decide +kernel
 
@@ -86,9 +99,18 @@ theorem Mark.of_abs {c : Bool} (h : Mark x c) (e : |y| = |x|) : Mark y c :=
 theorem Mark.outer {T : ℚ} {s : ℕ} {u : ℚ}
     (target : ∃ t ∈ atlas.ts, Rep T (t:R)) (w : Atom x)
     (cut : |y| = |T+x|) (e : |u| = |y|^(2^s : ℕ)) : Mark u true := by
-  obtain ⟨b,hb,hp⟩ := rectangle ok.1 target (test := Pass)
-    (by intro a; unfold Pass; rw [side_neg]; exact id) left s w cut
-  exact Mark.of_abs (x := y^(2^s:ℕ)) ⟨_,hb.pow _,hp⟩ (by rw [e,abs_pow])
+  obtain ⟨b,hp,hb⟩ := translated ok.1 target (test := Pass) left w cut
+  have lab : side (b^(2^s:ℕ)) = true := by
+    rw [← sqIter_eq]
+    exact backward_all entry (wrap b) hp s
+  have m : Mark (y^(2^s:ℕ)) true := by
+    rcases hb with hb|hb
+    · exact ⟨_,hb.pow _,lab⟩
+    refine ⟨_,hb.pow _,?_⟩
+    rcases Nat.even_or_odd (2^s) with ev|od
+    · rwa [ev.neg_pow]
+    rwa [od.neg_pow,side_neg]
+  exact Mark.of_abs m (by rw [e,abs_pow])
 
 private theorem period : ∀ a ∈ bases, a^(2520+5)%M = a^5%M := by decide +kernel
 
@@ -101,15 +123,24 @@ set_option maxHeartbeats 8000000
 private theorem table : ∀ a ∈ bases, ∀ n ∈ reps, side ((↑(a^n:ℕ)):R) = false := by
   decide +kernel
 
-private theorem fractions : ∀ a ∈ bases, small ((a:R)^2) = true ∧ small ((a:R)^4) = true := by
+private theorem fractions : ∀ a ∈ bases, smallOrbit ((a:R)^2) = true ∧ smallOrbit ((a:R)^4) = true := by
   decide +kernel
 
 theorem Mark.power {x v u : ℚ} (h : Mark u true) (wx : Atom x) (wv : Atom v)
     (hx : 0 < x) (eq : u^v.den = x^v.num) : False := by
   obtain ⟨r,hr,tr⟩ := h
+  obtain ⟨i,hi⟩ := backward_witness entry tr
+  have miss (d : ℕ) (h : small ((sqIter r i.val)^d) = false) : smallOrbit (r^d) = false := by
+    apply Bool.eq_false_iff.mpr
+    intro w
+    have same := of_decide_eq_true w i
+    rw [sqIter_eq] at h same
+    rw [← pow_mul,Nat.mul_comm,pow_mul,h] at same
+    contradiction
+  obtain ⟨h3,h5,h9⟩ := (rootFilter_pass hi).2
   exact ok.1.exclude_power (evaluate := fun a n => (a:R)^n) (label := side) (bit := false)
     units reduce_index (cast_power_table table) fractions
-    hr (by simp [tr]) (rootFilter_pass tr).2 wx wv hx eq
+    hr (by simp [tr]) ⟨miss 3 h3,miss 5 h5,miss 9 h9⟩ wx wv hx eq
 
 theorem Mark.sum (wx : Atom x) (wy : Atom y) : Mark (x+y) false :=
   ok.1.sum side_neg right wx wy

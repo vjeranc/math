@@ -23,6 +23,7 @@ The [relaxed Collatz question](https://mathoverflow.net/questions/216358/relaxed
 | Guide | Result |
 |---|---|
 | [Relaxed Collatz](Proofs/Collatz/RelaxedToOne/README.md) | Every positive integer has a path to 1 under the relaxed rules. |
+| [Rational Dyck paths](Proofs/Collatz/RationalDyck/README.md) | Every positive start can reach every positive target coprime to 3 strictly above the diagonal, with arbitrarily large coprime step counts. |
 | [Minimum relaxed steps from 1 · A125731](Proofs/Collatz/RelaxedFromOne/README.md) | From 1, exactly the positive targets coprime to 3 are reachable. |
 | [Generation of odd integers · A109732](Proofs/Collatz/OddGeneration/README.md) | The inverse rules generate every positive odd number. |
 | [Powers of two plus one · A261414](Proofs/Collatz/PowersOfTwoPlusOne/README.md) | Generation of every 2ⁿ + 1 for n ≥ 1 |
@@ -31,6 +32,24 @@ The [relaxed Collatz question](https://mathoverflow.net/questions/216358/relaxed
 ### [Arithmetic expressions](Proofs/Expressions/README.md)
 
 [Comparing the rules for 91](Proofs/Expressions/CompareGrammars91/README.md) shows how a change of digits or operations changes the minimum. The target costs three occurrences with the five-digit alphabet, four with real operations on 4 and six with natural operations on 4.
+
+#### [Rational intermediate values](Proofs/Expressions/Rational/README.md)
+
+[Repeated inputs](Proofs/Expressions/Rational/RepeatedOperand/README.md) must all be used. With [consecutive inputs](Proofs/Expressions/Rational/ConsecutiveInputs/README.md) each number is available at most once.
+
+| Question | Example inputs | Answer |
+|---|---|---:|
+| [A258097 · Count the distinct nonnegative integers](Proofs/Expressions/Rational/RepeatedOperand/CountIntegers/README.md) | 3, 3, 3 | 9 |
+| [A182002 · First missing positive integer with n copies of n](Proofs/Expressions/Rational/RepeatedOperand/FirstGapWithN/README.md) | 2, 2 | 2 |
+| [A066409 · First missing positive integer with n nines](Proofs/Expressions/Rational/RepeatedOperand/FirstGapWithNine/README.md) | 9, 9, 9 | 1 |
+| [A143190 · First gap with four consecutive inputs](Proofs/Expressions/Rational/ConsecutiveInputs/FourInputs/README.md) | 15 through 18 | 5 |
+| [A071110 · Five consecutive inputs](Proofs/Expressions/Rational/ConsecutiveInputs/FiveInputs/README.md) | 62 through 66 | 7 |
+| [A060316 · Six consecutive inputs](Proofs/Expressions/Rational/ConsecutiveInputs/SixInputs/README.md) | 207 through 212 | 13 |
+| [A143191 · Seven consecutive inputs](Proofs/Expressions/Rational/ConsecutiveInputs/SevenInputs/README.md) | 1,854 through 1,860 | 29 |
+| [A143192 · Eight consecutive inputs](Proofs/Expressions/Rational/ConsecutiveInputs/EightInputs/README.md) | 8,373 through 8,380 | 67 |
+| [A143193 · Nine consecutive inputs](Proofs/Expressions/Rational/ConsecutiveInputs/NineInputs/README.md) | 83,747 through 83,755 | 134 |
+
+Lean proves exact recurrences for the repeated inputs. For consecutive inputs it proves [why the first gap eventually stops changing](Proofs/Expressions/Rational/ConsecutiveInputs/Stabilization/README.md) and proves the [exact last start with one varying input](Proofs/Expressions/Rational/ConsecutiveInputs/MatchedInputs/README.md). For every width from four onward, [all smaller targets stay available](Proofs/Expressions/Rational/ConsecutiveInputs/IdentityRecovery/README.md) from the proposed cutoff. Lean also proves a [divisibility test at many points](Proofs/Expressions/Rational/ConsecutiveInputs/PolynomialProbes/README.md) for arbitrarily nested fractions. A [twelve-input counterexample](Proofs/Expressions/Rational/ConsecutiveInputs/DegreeObstruction/README.md) shows which cancellations cannot be simplified away. For the six examples, Lean checks that every smaller number can always be made. A [separate polynomial check](Proofs/Expressions/Rational/ConsecutiveInputs/Stabilization/scripts/README.md) verifies that each of the six examples starts the permanent run of that answer.
 
 #### [Three and four fours with real intermediate values](Proofs/Expressions/Real/README.md)
 
@@ -75,7 +94,7 @@ The [relaxed Collatz question](https://mathoverflow.net/questions/216358/relaxed
 - Import [`Math`](Math.lean) for the reusable library. It depends only on Lean and Mathlib.
 - Import [`Proofs`](Proofs.lean) for the library and every completed result.
 - Import [`OpenProblems`](OpenProblems.lean) for the open statements and their checked partial results.
-- Import a whole family with [`Proofs.Knuth`](Proofs/Knuth.lean), [`Proofs.Collatz`](Proofs/Collatz.lean) or [`Proofs.Expressions`](Proofs/Expressions.lean). The expression proofs also split into [`Natural`](Proofs/Expressions/Natural.lean) and [`Real`](Proofs/Expressions/Real.lean).
+- Import a whole family with [`Proofs.Knuth`](Proofs/Knuth.lean), [`Proofs.Collatz`](Proofs/Collatz.lean) or [`Proofs.Expressions`](Proofs/Expressions.lean). The expression proofs also split into [`Natural`](Proofs/Expressions/Natural.lean), [`Rational`](Proofs/Expressions/Rational.lean) and [`Real`](Proofs/Expressions/Real.lean).
 - For an individual result, follow its directory path and append `.Statement` for the statement alone or `.Proof` for the proof.
 
 ```lean
@@ -99,14 +118,14 @@ The script gets the Mathlib cache, prepares the external proof, builds `Math`, `
 
 ### Checking selected results
 
-The library and individual statements need only the Mathlib cache. The Knuth, Collatz and natural-expression families also build in full without the external export.
+The library and individual statements need only the Mathlib cache. The Knuth, Collatz, natural-expression and rational-expression families also build in full without the external export.
 
 ```sh
 lake exe cache get
 lake build Math
 lake build Proofs.Expressions.Real.MinimumFor91.Statement
 lake build OpenProblems.FixedRTRT.Proof
-lake build Proofs.Knuth Proofs.Collatz Proofs.Expressions.Natural
+lake build Proofs.Knuth Proofs.Collatz Proofs.Expressions.Natural Proofs.Expressions.Rational
 ```
 
 For [proofs that require Schanuel](Exports/README.md), run `./Exports/Schanuel/prepare.sh` after obtaining the cache. Then use `lake build Proofs.Expressions.Real.MinimumFor91.Proof` or the corresponding target for the result of interest.

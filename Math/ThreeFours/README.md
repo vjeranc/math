@@ -28,7 +28,8 @@
 | [SumOrbits](SumOrbits.lean) | The exceptional exponent pair when the output orbit varies |
 | [Family](Family.lean) | Target tests and the Chinese remainder construction for infinitely many gaps |
 | [ResidueCharts](ResidueCharts.lean), [ResidueSieve](ResidueSieve.lean) | Rational residues modulo composite numbers, repeated squaring and finite tests for whole families of powers |
-| [SquaringPeriods](SquaringPeriods.lean) | Exact conditions for a whole residue ring to repeat under squaring and sharpness at the translated target $T-4$ |
+| [SquaringOrbits](SquaringOrbits.lean), [SquaringPeriods](SquaringPeriods.lean) | Reachability in a squaring orbit, exact periods and sharpness at the translated target $T-4$ |
+| [PanelFilter](PanelFilter.lean) | Correctness of the projected tests in the E3 search and periods of its three moduli |
 | [OnePrime](OnePrime.lean) | Integer witnesses for every output residue at every prime up to 265 |
 | [QuotientGeometry](QuotientGeometry.lean), [QuotientWitnesses](QuotientWitnesses.lean) | A single obstruction to large denominators for two regions closed under squaring and a witness for each necessary prime |
 | [ScalingResidues](ScalingResidues.lean), [DerangementMasks](DerangementMasks.lean) | Products and ratios of possible residues, and the period of the signed derangement sequence |
@@ -113,11 +114,11 @@ The bounds on the number of alignments still allow a single solution. To exclude
 
 $$|y|=|T+z|,\qquad |u|=|T+z|^{2^s}.$$
 
-Here $u$ is a two-four value before the last $s$ square roots. The same equation covers both orders of subtraction. The target $T$ ranges over the union of two squaring orbits, one starting at 91 and one starting at the common residue of the family. Each chart proves closure in its own modulus. For the inner depth $s$, a repeated square at indices $j$ and $j+12$ certifies every later index. Lean checks the repetition for each starting point.
+Here $u$ is a two-four value before the last $s$ square roots. The same equation covers both orders of subtraction. The target $T$ ranges over the union of two squaring orbits, one starting at 91 and one starting at the common residue of the family. Each chart proves closure in its own modulus. For the inner depth $s$, a repeated square at indices $j$ and $j+12$ certifies every later index. Lean proves the repetition once for the whole ring and uses [a backward test](#meeting-at-the-start-of-the-cycle) for the repeating part.
 
 1. [`Sieve.remaining`](AdditiveSieve.lean) rules out a literal, factorial, sum, product or power. Its chart uses $4,11,13,19,31,37,43,61$ as coprime factors. The two orbits together give 26 target residues. The inner check uses $j=2$.
 2. [`Der.excludes`](DerangementSieve.lean) rules out a derangement using a separate certificate for each target set. A nontrivial square derangement must be 9 modulo 16. The same proof of this restriction serves both certificates.
-3. For $|u|=X/Y$, the [quotient chart](QuotientSieve.lean) uses $2,7,31,61,73,127,131,97$ and $j=5$. If $Y$ is nonzero modulo 31 the certificate finds $c$ with $Yc=g$, where $g$ is 854 or 1834. Then $Xc=g|u|$ would have two incompatible labels. Thus $Y$ vanishes modulo 31, and [`Growth.high`](Residues.lean) gives $v_{199}(Y)>0$ for this one-four denominator.
+3. For $|u|=X/Y$, the [quotient chart](QuotientSieve.lean) uses $2,7,31,61,73,127,131,97$ and $j=5$. If $Y$ is nonzero modulo 31 the certificate finds $c$ with $Yc=g$. The idempotent $g$ is zero on the prime factors of 854 or of 1834, respectively, and one on all other factors of the chart modulus. Then $Xc=g|u|$ would have two incompatible labels. Thus $Y$ vanishes modulo 31, and [`Growth.high`](Residues.lean) gives $v_{199}(Y)>0$ for this one-four denominator.
 4. [`QuotientGeometry.excludes`](QuotientGeometry.lean) now rules out that last quotient for both proofs. It works for all $k,s$ and every target in either of the regions described below.
 
 ## Why these primes work
@@ -132,7 +133,7 @@ For example, even for the missing number 91 each prime separately sees arbitrari
 
 ### Exact periods of the two remaining charts
 
-Write $S(x)=x^2$. For a prime $q$ and $d>0$, [`wrap_prime_iff`](SquaringPeriods.lean) proves
+Write $S(x)=x^2$. For a prime $q$ and $d>0$, [`wrap_prime_iff`](SquaringOrbits.lean) proves
 
 $$S^{j+d}=S^j\text{ on }\mathbb F_q
 \quad\Longleftrightarrow\quad q-1\mid 2^j(2^d-1).$$
@@ -147,6 +148,26 @@ Let $E$ be the least common multiple of the orders of the component unit groups.
 | [Quotient](QuotientSieve.lean) | $2^5\cdot4095$ | 5 | 12 | 17 |
 
 The same bounds are sharp for one actual input to each chart. For **both** $T=91$ and $T=N(L)$, [`additive_shift_iff` and `quotient_shift_iff`](SquaringPeriods.lean) prove that $S^{j+d}(T-4)=S^j(T-4)$ holds exactly for the starts and positive periods specified above. For instance, $91-4=87$ has orders 96 and 130 modulo 97 and 131. Their least common multiple $6240=2^5\cdot195$ already forces the full quotient window. This sharpness concerns equality of residues. Checking a coarser property can take less work.
+
+### Meeting at the start of the cycle
+
+Suppose $S^{a+d}(x)=S^a(x)$ with $d>0$. A candidate $y$ occurs somewhere on the forward orbit of $x$ exactly when one of the following holds.
+
+1. $y=S^i(x)$ for some $i<a$.
+2. $S^d(y)=y$ and $S^j(y)=S^a(x)$ for some $j<d$.
+
+In the second case the two points lie on the same cycle. Advancing $d-j$ more times from $S^a(x)$ reaches $y$. This is [`reaches_iff`](SquaringOrbits.lean). The companion result `hits_iff` works with any set of candidates, including a union of sums, products, quotients and powers.
+
+The Lean proofs generate two lists of keys and propose a Boolean function that separates them. The kernel checks the function on the required inputs. On the target side it suffices to check through the first position of the cycle. On the candidate side only a possible periodic point needs a full scan. Since the keys identify opposite signs, [`backward`](SquaringOrbits.lean) conservatively allows $S^{12}(y)=y$ or $S^{12}(y)=-y$.
+
+| Chart | Target positions per start, before and after | Forward label checks, before and after | Candidate entries requiring the periodic test to continue |
+|---|---|---|---|
+| Additive | 14 → 3 | 77,168 → 16,536 | 3,331 of 21,488 |
+| Quotient | 17 → 6 | 419,016 → 147,888 | 702 of 55,932 |
+
+These are sizes of the checks, including both signs and the two quotient projections. The additive candidate count includes literals, factorials, pairs and integral powers. Fractional exponents have a separate test. Raising $y$ to the denominator $e\in\{3,5,9\}$ commutes with squaring, so the possible numerator values move forward by the same number of steps. For quotients, the choice $g^2=g$ ensures $S^i(gx)=gS^i(x)$ even when $g$ is a nonunit.
+
+The C++ search uses the same orbit identity with different moduli. It indexes the periodic candidates before scanning a batch of targets. [`Panel.filtered_scan_iff`](PanelFilter.lean) proves that a filter may overestimate this index and the fractional-power possibilities if every positive is checked exactly. [`Panel.windows`](PanelFilter.lean) proves that the three search panels have valid $(a,d)$ equal to $(2,36),(2,36),(5,12)$. Lean constructs and checks its own certificates independently of the C++ implementation.
 
 ### Avoiding the depth table for large denominators
 

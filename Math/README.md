@@ -10,6 +10,7 @@ Import [`Math`](../Math.lean) for the library alone. Individual modules keep pre
 | [Collatz](Collatz/README.md) | Integer walks, a signed staircase certificate, conversions and step counts |
 | [Ordered forests](Forests/README.md) | Tree involutions, primitive reduction, symmetric lifts, the A-orbit and composition families |
 | [Digits](Digits/README.md) | Restricted alphabets, reinterpreting a tree and repricing its leaves |
+| [Rational expressions](RationalExpressions/README.md) | Height bounds, spectra, first gaps, consecutive inputs and sharp products of differences |
 | [Three fours](ThreeFours/README.md) | Real and rational grammar, root depths, residue checks, growth estimates and cancellation |
 | [Real reductions](ThreeFours/README.md#normal-forms) | Rational projection and forms of the final operation |
 | [Decimal digits](Decimal/README.md) | Inventories of freely chosen digits and the shape of two-digit expressions |

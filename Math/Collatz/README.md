@@ -1,6 +1,6 @@
 # Relaxed Collatz paths and ordinary halving counts
 
-Four proofs allow a choice of moves at even values. The fifth counts steps on the **ordinary** Collatz trajectory and assumes the trajectory reaches 1. None establishes termination of the ordinary map.
+Five proofs allow a choice of moves at even values. The sixth counts steps on the **ordinary** Collatz trajectory and assumes the trajectory reaches 1. None establishes termination of the ordinary map.
 
 [Alf van der Poorten’s 2005 generation question](https://oeis.org/A109732) leads to a path problem with the move 3x − 1. David Applegate and N. J. A. Sloane recorded minimum path lengths for 3x + 1 in February 2007, both [from 1](https://oeis.org/A125731) and [to 1](https://oeis.org/A127885). In [September 2015](https://mathoverflow.net/questions/216358/relaxed-collatz-3x1-conjecture), Max Alekseyev explicitly asked whether every positive start has a relaxed path to 1.
 
@@ -9,6 +9,7 @@ Four proofs allow a choice of moves at even values. The fifth counts steps on th
 | Question | Import | Theorem |
 |---|---|---|
 | [Can every positive start reach 1 under the relaxed rules?](../../Proofs/Collatz/RelaxedToOne/README.md) | `Proofs.Collatz.RelaxedToOne.Proof` | `RelaxedCollatz.reach_one` |
+| [Can the word stay strictly above its diagonal?](../../Proofs/Collatz/RationalDyck/README.md) | `Proofs.Collatz.RationalDyck.Proof` | `RelaxedCollatz.Dyck.reach` |
 | [Which targets can 1 reach?](../../Proofs/Collatz/RelaxedFromOne/README.md) | `Proofs.Collatz.RelaxedFromOne.Proof` | `RelaxedCollatz.from_one_iff` |
 | [Does the generation rule cover every positive odd integer?](../../Proofs/Collatz/OddGeneration/README.md) | `Proofs.Collatz.OddGeneration.Proof` | `InverseCollatz.all_odd` |
 | [Does it cover every 2ⁿ + 1 for positive n?](../../Proofs/Collatz/PowersOfTwoPlusOne/README.md) | `Proofs.Collatz.PowersOfTwoPlusOne.Proof` | `InverseCollatz.power_plus_one` |

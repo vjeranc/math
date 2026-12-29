@@ -1,12 +1,13 @@
 # Collatz paths and step counts
 
-[Import `Proofs.Collatz`](../Collatz.lean) for all five results. Four use the same [staircase construction](../../Math/Shared/CollatzStaircase/README.md). The fifth concerns the ordinary Collatz map.
+[Import `Proofs.Collatz`](../Collatz.lean) for all six results. Five use the same [staircase construction](../../Math/Shared/CollatzStaircase/README.md). The last concerns the ordinary Collatz map.
 
 ## Relaxed paths
 
 At an even input we may halve or apply $3x+1$. The direction of the path matters.
 
 - [To 1](RelaxedToOne/README.md). Every positive integer can reach 1.
+- [Rational Dyck paths](RationalDyck/README.md). Every positive start can reach every positive target coprime to 3 along a path strictly above its diagonal, with arbitrarily large coprime step counts.
 - [From 1 · A125731](RelaxedFromOne/README.md). Exactly the positive integers coprime to 3 can be reached from 1. This proof reuses the path construction in the first result.
 
 ## Generating odd numbers

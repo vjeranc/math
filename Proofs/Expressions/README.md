@@ -5,10 +5,11 @@ How many literal occurrences does a target require? To answer that question we h
 | Question | Lean import |
 |---|---|
 | [Natural values](Natural/README.md) · Which digit sets preserve every minimum? What happens when prices vary? | [`Proofs.Expressions.Natural`](Natural.lean) |
+| [Rational intermediate values](Rational/README.md) · Which integers can repeated or consecutive inputs make? When does the first gap stabilize? | [`Proofs.Expressions.Rational`](Rational.lean) |
 | [Real intermediate values](Real/README.md) · Which targets can three fours express? Which costs can we certify? | [`Proofs.Expressions.Real`](Real.lean) |
 | [Comparing grammars for 91](CompareGrammars91/README.md) · Why can the minimum be three, four or six? | [`Proofs.Expressions.CompareGrammars91.Proof`](CompareGrammars91/Proof.lean) |
 
-[Import `Proofs.Expressions`](../Expressions.lean) for both branches and their comparison. Each branch can also be imported independently. Only the comparison draws on results from both.
+[Import `Proofs.Expressions`](../Expressions.lean) for all three branches and the comparison of the natural and real grammars. Each branch can also be imported independently.
 
 ## How the proofs fit together
 
@@ -20,4 +21,4 @@ For 91, the [alphabet theorem](Natural/MinimalAlphabet34578/README.md) preserves
 4\cdot4\cdot4+D(4)+D(4)+D(4)=91.
 ```
 
-The [export index](../../Exports/README.md) tracks which proofs use Schanuel. All natural-expression results and all statements build without that export.
+The [export index](../../Exports/README.md) tracks which proofs use Schanuel. Natural and rational results and all statements build without that export.
